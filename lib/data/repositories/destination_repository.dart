@@ -1,5 +1,5 @@
 import 'dart:developer' as developer;
-import 'package:arabic_tour/core/supabase_services.dart';
+import 'package:arabic_tour/core/services/supabase_services.dart';
 import 'package:arabic_tour/data/models/destination_model.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
