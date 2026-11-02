@@ -7,7 +7,7 @@ import 'package:arabic_tour/core/widget/custom_button.dart';
 import 'package:arabic_tour/core/widget/custom_loading.dart';
 import 'package:arabic_tour/core/widget/custom_textfield.dart';
 import 'package:arabic_tour/ui/auth/register_page.dart';
-import 'package:arabic_tour/ui/profile/setting_page.dart';
+// import 'package:arabic_tour/ui/profile/setting_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart'; 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -60,11 +60,11 @@ class _LoginPageState extends State<LoginPage> {
                 backgroundColor: AppColors.success,
               ),
             );
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (_) => SettingPage(),
-              ),
-            );
+            // Navigator.pushReplacement(
+            //   context,
+            //   MaterialPageRoute(builder: (_) => SettingPage(),
+            //   ),
+            // );
           }
           if (state is AuthError) {
             AppLoadingWidget.hideLoadingDialog(context);
