@@ -33,8 +33,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.0.4"
-<<<<<<< HEAD
-=======
   args:
     dependency: transitive
     description:
@@ -43,7 +41,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.7.0"
->>>>>>> origin/develop
   async:
     dependency: transitive
     description:
@@ -156,8 +153,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.2.0"
-<<<<<<< HEAD
-=======
   ffi_leak_tracker:
     dependency: transitive
     description:
@@ -166,7 +161,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.1.2"
->>>>>>> origin/develop
   file:
     dependency: transitive
     description:
@@ -286,8 +280,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.2.0"
-<<<<<<< HEAD
-=======
   hive_ce:
     dependency: transitive
     description:
@@ -304,7 +296,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.0.2"
->>>>>>> origin/develop
   http:
     dependency: transitive
     description:
@@ -321,8 +312,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "4.1.2"
-<<<<<<< HEAD
-=======
   hydrated_bloc:
     dependency: "direct main"
     description:
@@ -371,7 +360,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.0.0"
->>>>>>> origin/develop
   json_annotation:
     dependency: transitive
     description:
@@ -424,23 +412,10 @@ packages:
     dependency: transitive
     description:
       name: matcher
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
->>>>>>> origin/feat/mosque
       sha256: "12956d0ad8390bbcc63ca2e1469c0619946ccb52809807067a7020d57e647aa6"
       url: "https://pub.dev"
     source: hosted
     version: "0.12.18"
-<<<<<<< HEAD
-=======
-      sha256: dc0b7dc7651697ea4ff3e69ef44b0407ea32c487a39fff6a4004fa585e901861
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.12.19"
->>>>>>> origin/develop
-=======
->>>>>>> origin/feat/mosque
   material_color_utilities:
     dependency: transitive
     description:
@@ -473,8 +448,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.0.0"
-<<<<<<< HEAD
-=======
   objective_c:
     dependency: transitive
     description:
@@ -491,7 +464,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.0"
->>>>>>> origin/develop
   passkeys_platform_interface:
     dependency: transitive
     description:
@@ -508,8 +480,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.9.1"
-<<<<<<< HEAD
-=======
   path_provider:
     dependency: transitive
     description:
@@ -534,7 +504,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.6.0"
->>>>>>> origin/develop
   path_provider_linux:
     dependency: transitive
     description:
@@ -599,8 +568,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "6.1.5+1"
-<<<<<<< HEAD
-=======
   pub_semver:
     dependency: transitive
     description:
@@ -609,7 +576,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.2.1"
->>>>>>> origin/develop
   realtime_client:
     dependency: transitive
     description:
@@ -618,8 +584,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.13.0"
-<<<<<<< HEAD
-=======
   record_use:
     dependency: transitive
     description:
@@ -628,7 +592,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.6.0"
->>>>>>> origin/develop
   shared_preferences:
     dependency: transitive
     description:
@@ -754,8 +717,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.18.0"
-<<<<<<< HEAD
-=======
   synchronized:
     dependency: transitive
     description:
@@ -764,7 +725,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.4.0+1"
->>>>>>> origin/develop
   term_glyph:
     dependency: transitive
     description:
@@ -777,21 +737,10 @@ packages:
     dependency: transitive
     description:
       name: test_api
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
->>>>>>> origin/feat/mosque
       sha256: "93167629bfc610f71560ab9312acdda4959de4df6fac7492c89ff0d3886f6636"
       url: "https://pub.dev"
     source: hosted
     version: "0.7.9"
-<<<<<<< HEAD
-=======
-      sha256: "8161c84903fd860b26bfdefb7963b3f0b68fee7adea0f59ef805ecca346f0c7a"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.7.10"
->>>>>>> origin/develop
   typed_data:
     dependency: transitive
     description:
@@ -864,8 +813,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.1.6"
-=======
->>>>>>> origin/feat/mosque
   vector_math:
     dependency: transitive
     description:
@@ -906,8 +853,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.3"
-<<<<<<< HEAD
-=======
   win32:
     dependency: transitive
     description:
@@ -916,7 +861,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "6.4.0"
->>>>>>> origin/develop
   xdg_directories:
     dependency: transitive
     description:
@@ -925,8 +869,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.1.0"
-<<<<<<< HEAD
-=======
   yaml:
     dependency: transitive
     description:
@@ -935,7 +877,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.1.4"
->>>>>>> origin/develop
   yet_another_json_isolate:
     dependency: transitive
     description:

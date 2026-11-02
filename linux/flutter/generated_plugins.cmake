@@ -3,10 +3,7 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
-<<<<<<< HEAD
-=======
   flutter_secure_storage_linux
->>>>>>> origin/develop
   gtk
   url_launcher_linux
 )
