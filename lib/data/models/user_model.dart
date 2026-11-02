@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-class UserModel extends Equatable{
+class UserModel extends Equatable {
   final String id;
   final String full_name;
   final String email;
@@ -8,7 +8,7 @@ class UserModel extends Equatable{
   final String nationality;
   final String avatar_url;
   final String preferred_language;
-  final String is_active;
+  final bool is_active; 
   final String role;
 
   const UserModel({
@@ -20,10 +20,10 @@ class UserModel extends Equatable{
     required this.avatar_url,
     required this.preferred_language,
     required this.is_active,
-    required this.role
-    
+    required this.role,
   });
-  factory UserModel.fromJson(Map<String,dynamic> json){
+
+  factory UserModel.fromJson(Map<String, dynamic> json) {
     return UserModel(
       id: json['id'] ?? '',
       full_name: json['full_name'] ?? '',
@@ -32,11 +32,21 @@ class UserModel extends Equatable{
       nationality: json['nationality'] ?? '',
       avatar_url: json['avatar_url'] ?? '',
       preferred_language: json['preferred_language'] ?? 'ar',
-      is_active: json['is_active'] ?? 'TRUE',
+      is_active: json['is_active'] ?? true, 
       role: json['role'] ?? 'traveler',
-
     );
   }
+
   @override
-  List<Object?> get props=>[id,full_name, email, phone, nationality, avatar_url, preferred_language, is_active, role];
+  List<Object?> get props => [
+        id,
+        full_name,
+        email,
+        phone,
+        nationality,
+        avatar_url,
+        preferred_language,
+        is_active,
+        role,
+      ];
 }
