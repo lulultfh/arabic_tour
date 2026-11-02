@@ -66,11 +66,11 @@ class AuthRepository {
   Future<UserModel> _fetchUserFromTable(String uid, String email) async {
     print('[DEBUG] uid yang dicari: $uid');
     print('[DEBUG] email yang dicari: $email');
-    final allData = await _supabase.from('profile').select();
-    print('[DEBUG] Semua data di tabel profile: $allData');
+    final allData = await _supabase.from('profiles').select();
+    print('[DEBUG] Semua data di tabel profiles: $allData');
 
     final data = await _supabase
-        .from('profile')
+        .from('profiles')
         .select()
         .eq('id', uid)
         .single();
@@ -105,7 +105,7 @@ class AuthRepository {
   }) async {
     try {
       await _supabase
-          .from('profile')
+          .from('profiles')
           .update({
             'full_name': full_name,
             'phone': phone,
@@ -117,7 +117,7 @@ class AuthRepository {
 
       return await _fetchUserFromTable(id, _supabase.auth.currentUser!.email ?? '');
     } catch (e) {
-      throw Exception('Gagal update profile: $e');
+      throw Exception('Gagal update profiles: $e');
     }
   }
 
