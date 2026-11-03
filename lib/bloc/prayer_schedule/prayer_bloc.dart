@@ -7,7 +7,16 @@ class PrayerBloc extends Bloc<PrayerEvent, PrayerState> {
   final PrayerRepository repository;
 
   PrayerBloc({required this.repository}) : super(PrayerInitial()) {
-    
+    on<FetchAllPrayerSchedules>((event, emit) async {
+      emit(PrayerLoading());
+      try {
+        final schedules = await repository.getAllPrayerSchedules();
+        emit(PrayerLoaded(schedulesList: schedules, hasMore: false));
+      } catch (e) {
+        emit(PrayerError("Gagal memuat jadwal sholat: $e"));
+      }
+    });
+
     // 1. Fetch by City & Date
     on<FetchPrayerScheduleByCityAndDate>((event, emit) async {
       emit(PrayerLoading());
@@ -20,7 +29,11 @@ class PrayerBloc extends Bloc<PrayerEvent, PrayerState> {
         if (schedule != null) {
           emit(PrayerLoaded(schedule: schedule));
         } else {
-          emit(PrayerError("Jadwal sholat untuk kota ${event.city} pada tanggal tersebut tidak ditemukan."));
+          emit(
+            PrayerError(
+              "Jadwal sholat untuk kota ${event.city} pada tanggal tersebut tidak ditemukan.",
+            ),
+          );
         }
       } catch (e) {
         emit(PrayerError("Gagal memuat jadwal sholat: $e"));
@@ -31,7 +44,9 @@ class PrayerBloc extends Bloc<PrayerEvent, PrayerState> {
     on<FetchPrayerSchedulesByCityList>((event, emit) async {
       emit(PrayerLoading());
       try {
-        final list = await repository.getPrayerSchedulesByCity(city: event.city);
+        final list = await repository.getPrayerSchedulesByCity(
+          city: event.city,
+        );
         emit(PrayerLoaded(schedulesList: list));
       } catch (e) {
         emit(PrayerError("Gagal memuat daftar jadwal sholat: $e"));
@@ -45,7 +60,7 @@ class PrayerBloc extends Bloc<PrayerEvent, PrayerState> {
         await repository.addPrayerSchedule(event.schedule);
         emit(PrayerActionSuccess("Jadwal sholat berhasil ditambahkan"));
         // Refresh data list kota terkait
-        add(FetchPrayerSchedulesByCityList(event.schedule.city));
+        add(FetchAllPrayerSchedules());
       } catch (e) {
         emit(PrayerError("Gagal menambah jadwal sholat: $e"));
       }
@@ -58,7 +73,7 @@ class PrayerBloc extends Bloc<PrayerEvent, PrayerState> {
         await repository.updatePrayerSchedule(event.id, event.schedule);
         emit(PrayerActionSuccess("Jadwal sholat berhasil diperbarui"));
         // Refresh data list kota terkait
-        add(FetchPrayerSchedulesByCityList(event.schedule.city));
+        add(FetchAllPrayerSchedules());
       } catch (e) {
         emit(PrayerError("Gagal memperbarui jadwal sholat: $e"));
       }
@@ -71,7 +86,7 @@ class PrayerBloc extends Bloc<PrayerEvent, PrayerState> {
         await repository.deletePrayerSchedule(event.id);
         emit(PrayerActionSuccess("Jadwal sholat berhasil dihapus"));
         // Refresh data list kota terkait
-        add(FetchPrayerSchedulesByCityList(event.currentCity));
+        add(FetchAllPrayerSchedules());
       } catch (e) {
         emit(PrayerError("Gagal menghapus jadwal sholat: $e"));
       }

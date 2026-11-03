@@ -1,5 +1,3 @@
-
-
 import 'package:arabic_tour/data/models/prayer_schedule.dart';
 
 abstract class PrayerState {}

@@ -1,5 +1,5 @@
 import 'package:arabic_tour/data/models/prayer_schedule.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';// Sesuaikan path project kamu
+import 'package:supabase_flutter/supabase_flutter.dart'; // Sesuaikan path project kamu
 
 class PrayerRepository {
   final _client = Supabase.instance.client;
@@ -12,7 +12,7 @@ class PrayerRepository {
     required DateTime date,
   }) async {
     final formattedDate = date.toIso8601String().split('T')[0];
-    
+
     final response = await _client
         .from('prayer_schedules')
         .select()
@@ -45,6 +45,18 @@ class PrayerRepository {
         .toList();
   }
 
+  Future<List<PrayerScheduleModel>> getAllPrayerSchedules() async {
+    final response = await _client
+        .from('prayer_schedules')
+        .select()
+        .order('schedule_date', ascending: false)
+        .order('city', ascending: true);
+
+    return response
+        .map((value) => PrayerScheduleModel.fromJson(value))
+        .toList();
+  }
+
   // --- CRUD FUNCTIONS (Admin Role) ---
 
   // Menambah jadwal sholat baru
@@ -53,7 +65,10 @@ class PrayerRepository {
   }
 
   // Memperbarui jadwal sholat berdasarkan ID (UUID)
-  Future<void> updatePrayerSchedule(String id, PrayerScheduleModel schedule) async {
+  Future<void> updatePrayerSchedule(
+    String id,
+    PrayerScheduleModel schedule,
+  ) async {
     await _client
         .from('prayer_schedules')
         .update(schedule.toJson())
@@ -62,9 +77,6 @@ class PrayerRepository {
 
   // Menghapus jadwal sholat berdasarkan ID (UUID)
   Future<void> deletePrayerSchedule(String id) async {
-    await _client
-        .from('prayer_schedules')
-        .delete()
-        .eq('id', id);
+    await _client.from('prayer_schedules').delete().eq('id', id);
   }
 }

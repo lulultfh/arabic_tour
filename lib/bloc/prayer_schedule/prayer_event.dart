@@ -1,18 +1,15 @@
-
-
 import 'package:arabic_tour/data/models/prayer_schedule.dart';
 
 abstract class PrayerEvent {}
+
+class FetchAllPrayerSchedules extends PrayerEvent {}
 
 // User / Admin: Ambil jadwal berdasarkan kota & tanggal
 class FetchPrayerScheduleByCityAndDate extends PrayerEvent {
   final String city;
   final DateTime date;
 
-  FetchPrayerScheduleByCityAndDate({
-    required this.city,
-    required this.date,
-  });
+  FetchPrayerScheduleByCityAndDate({required this.city, required this.date});
 }
 
 // User / Admin: Ambil list jadwal berdasarkan kota
