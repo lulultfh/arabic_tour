@@ -1,13 +1,13 @@
 import 'dart:io';
+import 'package:arabic_tour/bloc/profile/profile_bloc.dart';
+import 'package:arabic_tour/bloc/profile/profile_event.dart';
 import 'package:arabic_tour/bloc/profile/profile_state.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
-import 'profile_bloc.dart';
-import 'profile_event.dart';
-import 'profile_state.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class EditProfilePage extends StatefulWidget {
   const EditProfilePage({super.key});
@@ -49,10 +49,12 @@ class _EditProfilePageState extends State<EditProfilePage> {
         final bytes = await image.readAsBytes();
         setState(() {
           _selectedImageBytes = bytes;
+          _selectedImageFile = null;
         });
       } else {
         setState(() {
           _selectedImageFile = File(image.path);
+          _selectedImageBytes = null;
         });
       }
     }
@@ -86,7 +88,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
           if (state is ProfileLoaded && !_isInitialized) {
             _nameController.text = state.user.full_name;
             _phoneController.text = state.user.phone;
-            _emailController.text = state.user.email;
+            
+            final currentUserEmail = Supabase.instance.client.auth.currentUser?.email ?? '';
+            _emailController.text = currentUserEmail;
+
             _nationalityController.text = state.user.nationality;
             _currentAvatarUrl = state.user.avatar_url;
             _isInitialized = true;
@@ -126,7 +131,12 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                   ? FileImage(_selectedImageFile!) as ImageProvider
                                   : (_currentAvatarUrl != null && _currentAvatarUrl!.isNotEmpty
                                       ? NetworkImage(_currentAvatarUrl!) as ImageProvider
-                                      : const AssetImage('assets/profile_placeholder.png')),
+                                      : null),
+                          child: (_selectedImageBytes == null && 
+                                  _selectedImageFile == null && 
+                                  (_currentAvatarUrl == null || _currentAvatarUrl!.isEmpty))
+                              ? const Icon(Icons.person, size: 50, color: Colors.white)
+                              : null,
                         ),
                         Positioned(
                           bottom: 0,
@@ -164,22 +174,21 @@ class _EditProfilePageState extends State<EditProfilePage> {
                   ),
                   const SizedBox(height: 16),
 
-                  // Email
                   TextFormField(
                     controller: _emailController,
-                    keyboardType: TextInputType.emailAddress,
-                    decoration: _inputDecoration('Email'),
+                    readOnly: true, 
+                    decoration: _inputDecoration('Email').copyWith(
+                      fillColor: Colors.grey.shade200, 
+                    ),
                   ),
                   const SizedBox(height: 16),
 
-                  // Nationality
                   TextFormField(
                     controller: _nationalityController,
                     decoration: _inputDecoration('Nationality'),
                   ),
                   const SizedBox(height: 30),
 
-                  // Tombol Simpan
                   SizedBox(
                     width: double.infinity,
                     height: 50,
@@ -192,7 +201,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                       UpdateProfileRequested(
                                         fullName: _nameController.text.trim(),
                                         phone: _phoneController.text.trim(),
-                                        email: _emailController.text.trim(),
                                         nationality: _nationalityController.text.trim(),
                                         selectedImageFile: _selectedImageFile,
                                         selectedImageBytes: _selectedImageBytes,
