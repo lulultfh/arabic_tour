@@ -3,13 +3,14 @@ import 'package:arabic_tour/bloc/auth/auth_event.dart';
 import 'package:arabic_tour/bloc/auth/auth_state.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/core/theme/text.dart';
+import 'package:arabic_tour/core/widget/bottom_bar.dart';
 import 'package:arabic_tour/core/widget/custom_button.dart';
 import 'package:arabic_tour/core/widget/custom_loading.dart';
 import 'package:arabic_tour/core/widget/custom_textfield.dart';
 import 'package:arabic_tour/ui/auth/register_page.dart';
 // import 'package:arabic_tour/ui/profile/setting_page.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart'; 
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class LoginPage extends StatefulWidget {
@@ -39,14 +40,16 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     final double screenHeight = MediaQuery.of(context).size.height;
-    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.light,
-    ));
+    SystemChrome.setSystemUIOverlayStyle(
+      const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+      ),
+    );
 
     return Scaffold(
       backgroundColor: AppColors.lightSage,
-      resizeToAvoidBottomInset: false, 
+      resizeToAvoidBottomInset: false,
       body: BlocListener<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state is AuthLoading) {
@@ -56,15 +59,16 @@ class _LoginPageState extends State<LoginPage> {
             AppLoadingWidget.hideLoadingDialog(context);
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text('Selamat datang kembali, ${state.user.full_name}!'),
+                content: Text(
+                  'Selamat datang kembali, ${state.user.full_name}!',
+                ),
                 backgroundColor: AppColors.success,
               ),
             );
-            // Navigator.pushReplacement(
-            //   context,
-            //   MaterialPageRoute(builder: (_) => SettingPage(),
-            //   ),
-            // );
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
+            );
           }
           if (state is AuthError) {
             AppLoadingWidget.hideLoadingDialog(context);
@@ -72,7 +76,7 @@ class _LoginPageState extends State<LoginPage> {
               context: context,
               builder: (_) => AlertDialog(
                 title: const Text("Gagal Masuk"),
-                content: Text(state.message), 
+                content: Text(state.message),
               ),
             );
           }
@@ -95,10 +99,10 @@ class _LoginPageState extends State<LoginPage> {
                   clipper: CurveClipper(),
                   child: Container(
                     height: screenHeight * 0.50,
-                    width: MediaQuery.of(context).size.width + 2.0, 
+                    width: MediaQuery.of(context).size.width + 2.0,
                     color: AppColors.darkRed,
                     child: SafeArea(
-                      bottom: false, 
+                      bottom: false,
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [
@@ -111,7 +115,8 @@ class _LoginPageState extends State<LoginPage> {
                           //   ),
                           // ),
                           const SizedBox(height: 8),
-                          const Text('Welcome Back!!!',
+                          const Text(
+                            'Welcome Back!!!',
                             style: TextStyle(
                               fontSize: 28,
                               fontWeight: FontWeight.bold,
@@ -138,7 +143,12 @@ class _LoginPageState extends State<LoginPage> {
                 top: false,
                 child: SingleChildScrollView(
                   physics: const BouncingScrollPhysics(),
-                  padding: EdgeInsets.only(left: 24.0, right: 24.0, top: 16.0, bottom: MediaQuery.of(context).viewInsets.bottom + 24.0),
+                  padding: EdgeInsets.only(
+                    left: 24.0,
+                    right: 24.0,
+                    top: 16.0,
+                    bottom: MediaQuery.of(context).viewInsets.bottom + 24.0,
+                  ),
                   child: Card(
                     color: Colors.white,
                     elevation: 5,
@@ -147,7 +157,10 @@ class _LoginPageState extends State<LoginPage> {
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 28.0,),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20.0,
+                        vertical: 28.0,
+                      ),
                       child: Form(
                         key: _formKey,
                         child: Column(
@@ -157,16 +170,20 @@ class _LoginPageState extends State<LoginPage> {
                             const Text(
                               'Login',
                               textAlign: TextAlign.left,
-                              style: AppTextStyles.headlineLarge                            ),
+                              style: AppTextStyles.headlineLarge,
+                            ),
                             const SizedBox(height: 4),
                             const Text(
                               'Silakan masuk untuk menikmati burger terbaik',
                               textAlign: TextAlign.left,
-                              style: AppTextStyles.titleMedium
+                              style: AppTextStyles.titleMedium,
                             ),
                             const SizedBox(height: 28),
 
-                            const Text('Email',style:AppTextStyles.badgeLabel),
+                            const Text(
+                              'Email',
+                              style: AppTextStyles.badgeLabel,
+                            ),
                             const SizedBox(height: 6),
                             CustomTextField(
                               controller: _emailController,
@@ -185,7 +202,10 @@ class _LoginPageState extends State<LoginPage> {
                             ),
                             const SizedBox(height: 16),
 
-                            const Text('Password',style:AppTextStyles.badgeLabel),
+                            const Text(
+                              'Password',
+                              style: AppTextStyles.badgeLabel,
+                            ),
                             const SizedBox(height: 6),
                             CustomTextField(
                               controller: _passwordController,
@@ -246,8 +266,12 @@ class _LoginPageState extends State<LoginPage> {
                                     thickness: 0.5,
                                   ),
                                 ),
-                                Padding( padding: EdgeInsets.symmetric(horizontal: 12.0),
-                                  child: Text('atau',
+                                Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 12.0,
+                                  ),
+                                  child: Text(
+                                    'atau',
                                     style: TextStyle(
                                       color: AppColors.darkBrown,
                                       fontSize: 13,
@@ -278,11 +302,13 @@ class _LoginPageState extends State<LoginPage> {
                                     borderRadius: BorderRadius.circular(12),
                                   ),
                                 ),
-                                icon: const Icon(Icons.g_mobiledata_rounded,
+                                icon: const Icon(
+                                  Icons.g_mobiledata_rounded,
                                   size: 32,
                                   color: AppColors.mediumBrown,
                                 ),
-                                label: const Text('Masuk dengan Google',
+                                label: const Text(
+                                  'Masuk dengan Google',
                                   style: TextStyle(
                                     fontSize: 15,
                                     fontWeight: FontWeight.bold,
@@ -295,12 +321,15 @@ class _LoginPageState extends State<LoginPage> {
                                 },
                               ),
                             ),
-                           const SizedBox(height: 24),
+                            const SizedBox(height: 24),
 
                             Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                const Text('Belum punya akun? ',style: AppTextStyles.bodySmall),
+                                const Text(
+                                  'Belum punya akun? ',
+                                  style: AppTextStyles.bodySmall,
+                                ),
                                 GestureDetector(
                                   onTap: () {
                                     Navigator.push(
@@ -310,7 +339,10 @@ class _LoginPageState extends State<LoginPage> {
                                       ),
                                     );
                                   },
-                                  child: const Text('Daftar Sekarang',style: AppTextStyles.badgeLabel),
+                                  child: const Text(
+                                    'Daftar Sekarang',
+                                    style: AppTextStyles.badgeLabel,
+                                  ),
                                 ),
                               ],
                             ),
