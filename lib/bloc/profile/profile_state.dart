@@ -1,5 +1,5 @@
+import 'package:arabic_tour/data/models/user_model.dart';
 import 'package:equatable/equatable.dart';
-import 'package:arabic_tour/data/models/user_model.dart'; 
 
 abstract class ProfileState extends Equatable {
   const ProfileState();
