@@ -179,8 +179,8 @@ class _RegisterPageState extends State<RegisterPage> {
                                         _phoneController.text.trim(),
                                         _emailController.text.trim().toLowerCase(),
                                         _passwordController.text,
-                                        'Indonesia', // Parameter nationality
-                                        'Arabic',    // Parameter preferred_language
+                                        'Indonesia',
+                                        'Arabic',    
                                       ),
                                     );
                                   }

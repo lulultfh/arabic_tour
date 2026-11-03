@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:arabic_tour/bloc/auth/auth_bloc.dart';
+import 'package:arabic_tour/bloc/profile/profile_bloc.dart';
+import 'package:arabic_tour/data/repositories/profile_repository.dart';
 import 'package:arabic_tour/data/repositories/user_repository.dart';
 import 'package:arabic_tour/ui/auth/login_page.dart';
 import 'package:flutter/material.dart';
@@ -62,6 +64,7 @@ class MyApp extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (context) => AuthBloc(repository: AuthRepository())),
+        BlocProvider(create: (context) => ProfileBloc(repository: ProfileRepository())),
       ],
       child: const MaterialApp(
         debugShowCheckedModeBanner: false,
