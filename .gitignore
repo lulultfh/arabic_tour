@@ -43,5 +43,8 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
-
 .env
+
+# Generated files
+*.g.dart
+*.freezed.dart
