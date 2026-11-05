@@ -1,3 +1,4 @@
+import 'package:arabic_tour/ui/profile/profile_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart';
@@ -26,7 +27,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     DashboardPage(),
     DashboardPage(),
     DashboardPage(),
-    DashboardPage(),
+    ProfilePage()
   ];
 
   void toggleBottomBar(bool visible) {
