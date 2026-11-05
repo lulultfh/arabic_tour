@@ -1,3 +1,4 @@
+import 'package:arabic_tour/ui/destination/destination_page.dart';
 import 'package:arabic_tour/ui/profile/profile_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -24,7 +25,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   UserModel? user;
   final List<Widget> pages = const [
     DashboardPage(),
-    DashboardPage(),
+    DestinationPage(),
     DashboardPage(),
     DashboardPage(),
     ProfilePage()
