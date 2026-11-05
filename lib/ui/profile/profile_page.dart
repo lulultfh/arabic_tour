@@ -92,11 +92,6 @@ class _ProfilePageState extends State<ProfilePage> {
                               _name, 
                               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.black87),
                             ),
-                            const SizedBox(height: 4),
-                            Text(
-                              _username,
-                              style: const TextStyle(fontSize: 14, color: Colors.grey),
-                            ),
                             const SizedBox(height: 8),
                             OutlinedButton(
                               onPressed: () {
