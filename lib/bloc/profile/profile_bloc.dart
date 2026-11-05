@@ -1,15 +1,14 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'profile_event.dart';
 import 'profile_state.dart';
-import 'package:arabic_tour/data/models/user_model.dart'; 
+import 'package:arabic_tour/data/repositories/profile_repository.dart';
 
 class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
-  final SupabaseClient supabase = Supabase.instance.client;
+  final ProfileRepository repository;
 
-  ProfileBloc() : super(ProfileInitial()) {
+  ProfileBloc({required this.repository}) : super(ProfileInitial()) {
     on<LoadUserProfile>(_onLoadUserProfile);
     on<UpdateProfileRequested>(_onUpdateProfileRequested);
   }
@@ -20,19 +19,8 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
   ) async {
     emit(ProfileLoading());
     try {
-      final user = supabase.auth.currentUser;
-      if (user != null) {
-        final response = await supabase
-            .from('profiles')
-            .select()
-            .eq('id', user.id)
-            .single();
-
-        UserModel userModel = UserModel.fromJson(response);
-        emit(ProfileLoaded(user: userModel));
-      } else {
-        emit(const ProfileError('Pengguna tidak ditemukan'));
-      }
+      final userModel = await repository.getUserProfile();
+      emit(ProfileLoaded(user: userModel));
     } catch (e) {
       emit(ProfileError(e.toString()));
     }
@@ -44,38 +32,18 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
   ) async {
     emit(const ProfileUpdating());
     try {
-      final user = supabase.auth.currentUser;
-      if (user == null) {
-        emit(const ProfileError('Sesi pengguna berakhir'));
-        return;
-      }
-
-      String? avatarUrl = event.currentAvatarUrl;
-
-      if (event.selectedImageFile != null || event.selectedImageBytes != null) {
-        final fileName = '${user.id}_${DateTime.now().millisecondsSinceEpoch}.jpg';
-        final storageResponse = supabase.storage.from('avatars');
-
-        if (kIsWeb) {
-          await storageResponse.uploadBinary(fileName, event.selectedImageBytes!);
-        } else {
-          await storageResponse.upload(fileName, event.selectedImageFile!);
-        }
-
-        avatarUrl = storageResponse.getPublicUrl(fileName);
-      }
-      
-      await supabase.from('profiles').update({
-        'full_name': event.fullName,
-        'phone': event.phone,
-        'email': event.email,
-        'nationality': event.nationality,
-        'avatar_url': avatarUrl,
-      }).eq('id', user.id);
+      await repository.updateProfile(
+        fullName: event.fullName,
+        phone: event.phone,
+        nationality: event.nationality,
+        selectedImageFile: event.selectedImageFile,
+        selectedImageBytes: event.selectedImageBytes,
+        currentAvatarUrl: event.currentAvatarUrl,
+      );
 
       emit(const ProfileUpdateSuccess());
     } catch (e) {
-      emit(ProfileError(e.toString()));
+      emit(ProfileError('Gagal memperbarui profil: $e'));
     }
   }
 }

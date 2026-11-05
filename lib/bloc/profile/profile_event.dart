@@ -14,7 +14,6 @@ class LoadUserProfile extends ProfileEvent {}
 class UpdateProfileRequested extends ProfileEvent {
   final String fullName;
   final String phone;
-  final String email;
   final String nationality;
   final File? selectedImageFile;
   final Uint8List? selectedImageBytes;
@@ -23,7 +22,6 @@ class UpdateProfileRequested extends ProfileEvent {
   const UpdateProfileRequested({
     required this.fullName,
     required this.phone,
-    required this.email,
     required this.nationality,
     this.selectedImageFile,
     this.selectedImageBytes,
@@ -34,7 +32,6 @@ class UpdateProfileRequested extends ProfileEvent {
   List<Object?> get props => [
         fullName,
         phone,
-        email,
         nationality,
         selectedImageFile,
         selectedImageBytes,
