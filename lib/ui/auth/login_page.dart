@@ -104,15 +104,8 @@ class _LoginPageState extends State<LoginPage> {
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [
                           const SizedBox(height: 120),
-                          // SizedBox(
-                          //   height: 100,
-                          //   child: Image.asset(
-                          //     'assets/logo1.png',
-                          //     fit: BoxFit.contain,
-                          //   ),
-                          // ),
-                          const SizedBox(height: 8),
-                          const Text('Welcome Back!!!',
+                          const Text(
+                            'Welcome Back!!!',
                             style: TextStyle(
                               fontSize: 28,
                               fontWeight: FontWeight.bold,
@@ -155,10 +148,7 @@ class _LoginPageState extends State<LoginPage> {
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            const Text(
-                              'Login',
-                              textAlign: TextAlign.left,
-                              style: AppTextStyles.headlineLarge                            ),
+                            const Text('Login',textAlign: TextAlign.left,style: AppTextStyles.headlineLarge),
                             const SizedBox(height: 4),
                             const Text(
                               'Silakan masuk untuk menikmati burger terbaik',
@@ -167,7 +157,7 @@ class _LoginPageState extends State<LoginPage> {
                             ),
                             const SizedBox(height: 28),
 
-                            const Text('Email',style:AppTextStyles.badgeLabel),
+                            const Text('Email',style: AppTextStyles.badgeLabel),
                             const SizedBox(height: 6),
                             CustomTextField(
                               controller: _emailController,
@@ -186,7 +176,7 @@ class _LoginPageState extends State<LoginPage> {
                             ),
                             const SizedBox(height: 16),
 
-                            const Text('Password',style:AppTextStyles.badgeLabel),
+                            const Text('Password',style: AppTextStyles.badgeLabel),
                             const SizedBox(height: 6),
                             CustomTextField(
                               controller: _passwordController,
