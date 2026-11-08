@@ -5,27 +5,43 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 class DestinationRepository {
   final SupabaseClient _supabase = SupabaseServices.client;
+  String? get currentUserId => _supabase.auth.currentUser?.id;
 
-  Future<List<DestinationModel>> getAllDestination() async {
+  Future<List<DestinationModel>> getDestinations({
+    String? city,
+    String? destinationType,
+    bool? isFeatured,
+    bool includeInactive = false,
+    int page = 1,
+    int limit = 10,
+  }) async {
     try {
-      final response = await _supabase
-          .from('destinations')
-          .select()
-          .eq('is_active', true)
-          .order('is_featured', ascending: false)
-          .order('rating_avg', ascending: false);
+      final from = (page - 1) * limit;
+      final to = from + limit - 1;
+      var query = _supabase.from('destinations').select();
+      if (!includeInactive) {
+        query = query.eq('is_active', true);
+      }
+      if (city != null && city.isNotEmpty) {
+        query = query.eq('city', city);
+      }
+      if (destinationType != null && destinationType.isNotEmpty) {
+        query = query.eq('destination_type', destinationType);
+      }
+      if (isFeatured != null) {
+        query = query.eq('is_featured', isFeatured);
+      }
 
+      final response = await query
+          .order('is_featured', ascending: false)
+          .order('rating_avg', ascending: false)
+          .range(from, to);
       developer.log('Berhasil mengambil semua destinasi',name: 'DestinationRepository');
-      return response
+      return (response as List)
           .map<DestinationModel>((json) => DestinationModel.fromJson(json))
           .toList();
     } catch (e, stackTrace) {
-      developer.log(
-        'Gagal mengambil semua destinasi',
-        name: 'DestinationRepository',
-        error: e,
-        stackTrace: stackTrace,
-      );
+      developer.log('Gagal mengambil semua destinasi', name: 'DestinationRepository', error: e, stackTrace: stackTrace);
       throw 'Gagal mengambil data destinasi';
     }
   }
@@ -36,95 +52,70 @@ class DestinationRepository {
           .from('destinations')
           .select()
           .eq('id', id)
-          .eq('is_active', true)
           .single();
       developer.log('Berhasil mengambil destinasi dengan id: $id', name: 'DestinationRepository');
       return DestinationModel.fromJson(response);
     } catch (e, stackTrace) {
-      developer.log(
-        'Gagal mengambil destinasi dengan id: $id',
-        name: 'DestinationRepository',
-        error: e,
-        stackTrace: stackTrace,
-      );
-
+      developer.log( 'Gagal mengambil destinasi dengan id: $id', name: 'DestinationRepository', error: e, stackTrace: stackTrace);
       throw 'Destinasi tidak ditemukan';
     }
   }
-
-  Future<List<DestinationModel>> getFeaturedDestinations() async {
+  
+  Future<void> createDestination(DestinationModel destination) async {
     try {
-      final response = await _supabase
-          .from('destinations')
-          .select()
-          .eq('is_active', true)
-          .eq('is_featured', true)
-          .order('rating_avg', ascending: false);
-      developer.log('Berhasil mengambil destinasi unggulan', name: 'DestinationRepository');
-
-      return response
-          .map<DestinationModel>((json) => DestinationModel.fromJson(json))
-          .toList();
+      final data = destination.toJson()..remove('id');
+      await _supabase.from('destinations').insert(data);
+      developer.log('Berhasil menambahkan destinasi baru', name: 'DestinationRepository');
     } catch (e, stackTrace) {
-      developer.log(
-        'Gagal mengambil destinasi unggulan',
-        name: 'DestinationRepository',
-        error: e,
-        stackTrace: stackTrace,
-      );
-      throw 'Gagal mengambil destinasi unggulan';
+      developer.log('Gagal membuat destinasi baru', name: 'DestinationRepository', error: e, stackTrace: stackTrace);
+      throw 'Gagal menambahkan destinasi';
+    }
+  }
+  Future<void> updateDestination(DestinationModel destination) async {
+    try {
+      await _supabase
+          .from('destinations')
+          .update(destination.toJson())
+          .eq('id', destination.id);
+      developer.log('Berhasil memperbarui destinasi id: ${destination.id}', name: 'DestinationRepository');
+    } catch (e, stackTrace) {
+      developer.log('Gagal memperbarui destinasi', name: 'DestinationRepository', error: e, stackTrace: stackTrace);
+      throw 'Gagal memperbarui destinasi';
     }
   }
 
-  Future<List<DestinationModel>> getDestinationsByCity(String city) async {
+  Future<void> deleteDestination(String id) async {
     try {
-      final response = await _supabase
-          .from('destinations')
-          .select()
-          .eq('is_active', true)
-          .eq('city', city)
-          .order('rating_avg', ascending: false);
-
-      developer.log('Berhasil mengambil destinasi di kota: $city', name: 'DestinationRepository');
-
-      return response
-          .map<DestinationModel>((json) => DestinationModel.fromJson(json))
-          .toList();
+      await _supabase.from('destinations').delete().eq('id', id);
+      developer.log('Berhasil menghapus destinasi id: $id', name: 'DestinationRepository');
     } catch (e, stackTrace) {
-      developer.log(
-        'Gagal mengambil destinasi di kota: $city',
-        name: 'DestinationRepository',
-        error: e,
-        stackTrace: stackTrace,
-      );
-
-      throw 'Gagal mengambil destinasi berdasarkan kota';
+      developer.log('Gagal menghapus destinasi id: $id', name: 'DestinationRepository', error: e, stackTrace: stackTrace);
+      throw 'Gagal menghapus destinasi';
     }
   }
 
-  Future<List<DestinationModel>> getDestinationsByType(String destinationType) async {
+  Future<void> toggleFavorite({
+    required String userId,
+    required String destinationId,
+    required bool isFavorite,
+  }) async {
     try {
-      final response = await _supabase
-          .from('destinations')
-          .select()
-          .eq('is_active', true)
-          .eq('destination_type', destinationType)
-          .order('rating_avg', ascending: false);
-
-      developer.log('Berhasil mengambil destinasi dengan tipe: $destinationType', name: 'DestinationRepository');
-
-      return response
-          .map<DestinationModel>((json) => DestinationModel.fromJson(json))
-          .toList();
+      if (isFavorite) {
+        await _supabase.from('favorites').insert({
+          'user_id': userId,
+          'destination_id': destinationId,
+        });
+      } else {
+        await _supabase
+            .from('favorites')
+            .delete()
+            .eq('user_id', userId)
+            .eq('destination_id', destinationId);
+      }
+      developer.log('Toggle favorite berhasil ($destinationId: $isFavorite)', name: 'DestinationRepository');
     } catch (e, stackTrace) {
-      developer.log(
-        'Gagal mengambil destinasi dengan tipe: $destinationType',
-        name: 'DestinationRepository',
-        error: e,
-        stackTrace: stackTrace,
-      );
-
-      throw 'Gagal mengambil destinasi berdasarkan tipe';
+      developer.log('Gagal toggle favorite', name: 'DestinationRepository', error: e, stackTrace: stackTrace);
+      throw 'Gagal memperbarui favorit';
     }
   }
 }

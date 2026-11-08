@@ -73,4 +73,30 @@ class DestinationModel {
       isActive: json['is_active'] as bool,
     );
   }
+  Map<String, dynamic> toJson() {
+    return {
+      if (id.isNotEmpty) 'id': id,
+      'name_ar': nameAr,
+      'name_en': nameEn,
+      'name_id': nameId,
+      'description_ar': descriptionAr,
+      'description_en': descriptionEn,
+      'description_id': descriptionId,
+      'destination_type': destinationType,
+      'address': address,
+      'city': city,
+      'province': province,
+      'country': country,
+      'latitude': latitude,
+      'longitude': longitude,
+      'ticket_price': ticketPrice,
+      'currency': currency,
+      'opening_hours': openingHours,
+      'navigation_url': navigationUrl,
+      'rating_avg': ratingAvg,
+      'review_count': reviewCount,
+      'is_featured': isFeatured,
+      'is_active': isActive,
+    };
+  }
 }
