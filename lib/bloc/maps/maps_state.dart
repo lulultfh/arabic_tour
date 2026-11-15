@@ -14,15 +14,17 @@ class MapsLoadSuccess extends MapsState {
   final LatLng userLocation;
   final List<Marker> markers;
   final List<PlaceModel> places;
+  final String cityName;
 
   const MapsLoadSuccess({
     required this.userLocation,
     required this.markers,
     required this.places,
+    required this.cityName,
   });
 
   @override
-  List<Object?> get props => [userLocation, markers, places];
+  List<Object?> get props => [userLocation, markers, places, cityName];
 }
 
 class MapsLoadFailure extends MapsState {
