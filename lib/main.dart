@@ -1,9 +1,11 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:arabic_tour/bloc/auth/auth_bloc.dart';
+import 'package:arabic_tour/bloc/destination/destination_bloc.dart';
 import 'package:arabic_tour/bloc/maps/maps_bloc.dart';
 import 'package:arabic_tour/bloc/profile/profile_bloc.dart';
 import 'package:arabic_tour/bloc/language/language_bloc.dart';
+import 'package:arabic_tour/data/repositories/destination_repository.dart';
 import 'package:arabic_tour/data/repositories/maps_repository.dart';
 import 'package:arabic_tour/data/repositories/profile_repository.dart';
 import 'package:arabic_tour/core/widget/bottom_bar.dart';
@@ -81,6 +83,7 @@ class MyApp extends StatelessWidget {
         BlocProvider(create: (context) => ProfileBloc(repository: ProfileRepository())),
         BlocProvider(create: (context) => LanguageBloc()),
         BlocProvider(create: (context) => MapsBloc(mapsRepository: MapsRepository(),)..add(const LoadMapsData())),
+        BlocProvider(create: (context) => DestinationBloc(repository: DestinationRepository())),
       ],
       child: BlocBuilder<LanguageBloc, LanguageState>(
         builder: (context, languageState) {
