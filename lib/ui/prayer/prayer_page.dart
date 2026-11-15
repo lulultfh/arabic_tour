@@ -2,15 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:arabic_tour/bloc/maps/maps_bloc.dart';
-import 'package:arabic_tour/bloc/prayer_schedule/prayer_bloc.dart';
-import 'package:arabic_tour/bloc/prayer_schedule/prayer_event.dart';
-import 'package:arabic_tour/bloc/prayer_schedule/prayer_state.dart';
 import 'package:arabic_tour/bloc/prayer_today/prayer_today_bloc.dart';
 import 'package:arabic_tour/bloc/prayer_today/prayer_today_event.dart';
 import 'package:arabic_tour/bloc/prayer_today/prayer_today_state.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/core/theme/text.dart';
-import 'package:arabic_tour/core/widget/custom_alert_dialog.dart';
 import 'package:arabic_tour/data/models/prayer_schedule.dart';
 import 'package:arabic_tour/ui/prayer/prayer_form_page.dart';
 import 'package:arabic_tour/ui/qibla/qibla_page.dart';
@@ -30,7 +26,6 @@ class _PrayerPageState extends State<PrayerPage> {
   @override
   void initState() {
     super.initState();
-    context.read<PrayerBloc>().add(FetchAllPrayerSchedules());
 
     // MapsBloc sudah dimuat saat app start; muat lagi hanya bila belum ada hasil
     final mapsState = context.read<MapsBloc>().state;
@@ -61,146 +56,63 @@ class _PrayerPageState extends State<PrayerPage> {
     );
   }
 
-  Future<void> _openForm({PrayerScheduleModel? schedule}) async {
-    final result = await Navigator.push<PrayerScheduleModel>(
-      context,
-      MaterialPageRoute(builder: (_) => PrayerFormPage(schedule: schedule)),
-    );
-
-    if (!mounted || result == null) return;
-
-    if (result.id == null) {
-      context.read<PrayerBloc>().add(AddPrayerScheduleEvent(result));
-    } else {
-      context.read<PrayerBloc>().add(
-        UpdatePrayerScheduleEvent(id: result.id!, schedule: result),
-      );
-    }
-  }
-
-  Future<void> _deleteSchedule(PrayerScheduleModel schedule) async {
-    final confirmed = await CustomAlertDialog.showDeleteDialog(
-      context: context,
-      title: 'Hapus jadwal?',
-      content: 'Jadwal ${schedule.city} akan dihapus dari database.',
-    );
-
-    if (confirmed == true && mounted && schedule.id != null) {
-      context.read<PrayerBloc>().add(
-        DeletePrayerScheduleEvent(id: schedule.id!, currentCity: schedule.city),
-      );
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return BlocListener<MapsBloc, MapsState>(
       listenWhen: (previous, current) => current is MapsLoadSuccess,
       listener: (context, state) => _resolvePlace(state as MapsLoadSuccess),
-      child: _buildPage(),
-    );
-  }
-
-  Widget _buildPage() {
-    return BlocConsumer<PrayerBloc, PrayerState>(
-      listener: (context, state) {
-        if (state is PrayerActionSuccess) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(state.message)));
-        }
-        if (state is PrayerError) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.message),
-              backgroundColor: AppColors.error,
-            ),
+      child: BlocBuilder<MapsBloc, MapsState>(
+        builder: (context, mapsState) {
+          return BlocBuilder<PrayerTodayBloc, PrayerTodayState>(
+            builder: (context, todayState) {
+              return Scaffold(
+                backgroundColor: AppColors.lightSage,
+                appBar: AppBar(
+                  backgroundColor: AppColors.darkRed,
+                  foregroundColor: AppColors.white,
+                  title: const Text('Prayer Schedule'),
+                  actions: [
+                    IconButton(
+                      tooltip: 'Muat ulang',
+                      onPressed: () =>
+                          context.read<MapsBloc>().add(const LoadMapsData()),
+                      icon: const Icon(Icons.refresh),
+                    ),
+                  ],
+                ),
+                body: _ScheduleContent(
+                  todayState: todayState,
+                  mapsState: mapsState,
+                  place: _place,
+                  resolving: _resolving,
+                  onRefreshLocation: () =>
+                      context.read<MapsBloc>().add(const LoadMapsData()),
+                  onOpenSettings: Geolocator.openAppSettings,
+                ),
+              );
+            },
           );
-        }
-      },
-      builder: (context, state) {
-        final schedules = state is PrayerLoaded
-            ? state.schedulesList
-            : <PrayerScheduleModel>[];
-
-        return BlocBuilder<MapsBloc, MapsState>(
-          builder: (context, mapsState) {
-            return BlocBuilder<PrayerTodayBloc, PrayerTodayState>(
-              builder: (context, todayState) {
-                return Scaffold(
-                  backgroundColor: AppColors.lightSage,
-                  appBar: AppBar(
-                    backgroundColor: AppColors.darkRed,
-                    foregroundColor: AppColors.white,
-                    title: const Text('Prayer Schedule'),
-                    actions: [
-                      IconButton(
-                        tooltip: 'Muat ulang',
-                        onPressed: () {
-                          context.read<PrayerBloc>().add(
-                            FetchAllPrayerSchedules(),
-                          );
-                          context.read<MapsBloc>().add(const LoadMapsData());
-                        },
-                        icon: const Icon(Icons.refresh),
-                      ),
-                    ],
-                  ),
-                  floatingActionButton: FloatingActionButton.extended(
-                    backgroundColor: AppColors.mediumBrown,
-                    foregroundColor: AppColors.white,
-                    onPressed: state is PrayerLoading
-                        ? null
-                        : () => _openForm(),
-                    icon: const Icon(Icons.add),
-                    label: const Text('Tambah'),
-                  ),
-                  body: state is PrayerLoading
-                      ? const Center(child: CircularProgressIndicator())
-                      : _ScheduleContent(
-                          schedules: schedules,
-                          todayState: todayState,
-                          mapsState: mapsState,
-                          place: _place,
-                          resolving: _resolving,
-                          onRefreshLocation: () => context.read<MapsBloc>().add(
-                            const LoadMapsData(),
-                          ),
-                          onOpenSettings: Geolocator.openAppSettings,
-                          onEdit: _openForm,
-                          onDelete: _deleteSchedule,
-                        ),
-                );
-              },
-            );
-          },
-        );
-      },
+        },
+      ),
     );
   }
 }
 
 class _ScheduleContent extends StatelessWidget {
-  final List<PrayerScheduleModel> schedules;
   final PrayerTodayState todayState;
   final MapsState mapsState;
   final GpsPlace? place;
   final bool resolving;
   final VoidCallback onRefreshLocation;
   final VoidCallback onOpenSettings;
-  final Future<void> Function({PrayerScheduleModel? schedule}) onEdit;
-  final Future<void> Function(PrayerScheduleModel schedule) onDelete;
 
   const _ScheduleContent({
-    required this.schedules,
     required this.todayState,
     required this.mapsState,
     required this.place,
     required this.resolving,
     required this.onRefreshLocation,
     required this.onOpenSettings,
-    required this.onEdit,
-    required this.onDelete,
   });
 
   @override
@@ -241,33 +153,6 @@ class _ScheduleContent extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         ..._todaySection(),
-        const SizedBox(height: 28),
-        // Row(
-        //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        //   children: [
-        //     Text(
-        //       'Semua jadwal',
-        //       style: AppTextStyles.titleMedium.copyWith(
-        //         color: AppColors.darkOlive,
-        //       ),
-        //     ),
-        //     Text(
-        //       '${schedules.length} jadwal',
-        //       style: const TextStyle(color: AppColors.mediumBrown),
-        //     ),
-        //   ],
-        // ),
-        // const SizedBox(height: 12),
-        // if (schedules.isEmpty)
-        //   const _EmptySchedule()
-        // else
-        //   ...schedules.map(
-        //     (schedule) => _ScheduleTile(
-        //       schedule: schedule,
-        //       onEdit: () => onEdit(schedule: schedule),
-        //       onDelete: () => onDelete(schedule),
-        //     ),
-        //   ),
         const SizedBox(height: 80),
       ],
     );
@@ -509,79 +394,3 @@ class _PrayerTime extends StatelessWidget {
     );
   }
 }
-
-class _ScheduleTile extends StatelessWidget {
-  final PrayerScheduleModel schedule;
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
-
-  const _ScheduleTile({
-    required this.schedule,
-    required this.onEdit,
-    required this.onDelete,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      elevation: 0,
-      color: AppColors.white,
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        leading: CircleAvatar(
-          backgroundColor: AppColors.lightSage,
-          child: const Icon(Icons.mosque_outlined, color: AppColors.darkOlive),
-        ),
-        title: Text(
-          schedule.city,
-          style: const TextStyle(
-            color: AppColors.darkOlive,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        subtitle: Text(
-          '${schedule.scheduleDate.day}/${schedule.scheduleDate.month}/${schedule.scheduleDate.year}'
-          ' • ${schedule.fajr} - ${schedule.isha}',
-        ),
-        trailing: PopupMenuButton<String>(
-          onSelected: (value) {
-            if (value == 'edit') onEdit();
-            if (value == 'delete') onDelete();
-          },
-          itemBuilder: (_) => const [
-            PopupMenuItem(value: 'edit', child: Text('Edit')),
-            PopupMenuItem(value: 'delete', child: Text('Hapus')),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// class _EmptySchedule extends StatelessWidget {
-//   const _EmptySchedule();
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return Card(
-//       elevation: 0,
-//       color: AppColors.white,
-//       child: Padding(
-//         padding: const EdgeInsets.all(28),
-//         child: Column(
-//           children: [
-//             const Icon(Icons.event_busy, size: 44, color: AppColors.earthTan),
-//             const SizedBox(height: 12),
-//             Text(
-//               'Belum ada jadwal',
-//               style: AppTextStyles.titleMedium.copyWith(
-//                 color: AppColors.darkOlive,
-//               ),
-//             ),
-//           ],
-//         ),
-//       ),
-//     );
-//   }
-// }
