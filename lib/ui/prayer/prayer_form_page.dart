@@ -6,12 +6,12 @@ import 'package:arabic_tour/bloc/maps/maps_bloc.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/core/widget/custom_button.dart';
 import 'package:arabic_tour/core/widget/custom_textfield.dart';
+import 'package:arabic_tour/data/repositories/prayer_repository.dart';
 import 'package:arabic_tour/data/models/prayer_schedule.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 typedef GpsPlace = ({String city, String country});
 
-// Koordinat dari MapsBloc -> nama kota & negara (geocoder bawaan perangkat).
-// Kalau gagal, city/country kosong tapi tidak melempar error.
 Future<GpsPlace> reverseGeocodeCity(LatLng position) async {
   try {
     final placemarks = await Geocoding().placemarkFromCoordinates(
@@ -30,9 +30,10 @@ Future<GpsPlace> reverseGeocodeCity(LatLng position) async {
 }
 
 class PrayerFormPage extends StatefulWidget {
-  final PrayerScheduleModel? schedule;
+  final PrayerScheduleModel? initialSchedule; // Dari search Aladhan
+  final PrayerScheduleModel? existingSchedule; // Dari DB (edit)
 
-  const PrayerFormPage({super.key, this.schedule});
+  const PrayerFormPage({super.key, this.initialSchedule, this.existingSchedule});
 
   @override
   State<PrayerFormPage> createState() => _PrayerFormPageState();
@@ -40,6 +41,7 @@ class PrayerFormPage extends StatefulWidget {
 
 class _PrayerFormPageState extends State<PrayerFormPage> {
   final _formKey = GlobalKey<FormState>();
+  final _repo = PrayerRepository();
   late final TextEditingController _cityController;
   late final TextEditingController _countryController;
   late final TextEditingController _timezoneController;
@@ -48,29 +50,20 @@ class _PrayerFormPageState extends State<PrayerFormPage> {
   late final TextEditingController _sourceController;
   late final Map<String, TextEditingController> _timeControllers;
   late DateTime _scheduleDate;
-  // True hanya setelah user menekan tombol GPS, supaya state lama tidak menimpa input
   bool _waitingForGps = false;
+  bool _isSaving = false;
 
   @override
   void initState() {
     super.initState();
-    final schedule = widget.schedule;
+    final schedule = widget.existingSchedule ?? widget.initialSchedule;
     _scheduleDate = schedule?.scheduleDate ?? DateTime.now();
     _cityController = TextEditingController(text: schedule?.city);
-    _countryController = TextEditingController(
-      text: schedule?.country ?? 'Indonesia',
-    );
-    _timezoneController = TextEditingController(
-      text: schedule?.timezone ?? 'Asia/Jakarta',
-    );
+    _countryController = TextEditingController(text: schedule?.country ?? 'Indonesia');
+    _timezoneController = TextEditingController(text: schedule?.timezone ?? 'Asia/Jakarta');
     _dateController = TextEditingController(text: _formatDate(_scheduleDate));
-    _calculationMethodController = TextEditingController(
-      text:
-          schedule?.calculationMethod ?? 'Kementerian Agama Republik Indonesia',
-    );
-    _sourceController = TextEditingController(
-      text: schedule?.source ?? 'Manual',
-    );
+    _calculationMethodController = TextEditingController(text: schedule?.calculationMethod ?? 'Kementerian Agama Republik Indonesia');
+    _sourceController = TextEditingController(text: schedule?.source ?? 'Manual');
     _timeControllers = {
       'fajr': TextEditingController(text: schedule?.fajr),
       'sunrise': TextEditingController(text: schedule?.sunrise),
@@ -83,16 +76,8 @@ class _PrayerFormPageState extends State<PrayerFormPage> {
 
   @override
   void dispose() {
-    for (final controller in [
-      _cityController,
-      _countryController,
-      _timezoneController,
-      _dateController,
-      _calculationMethodController,
-      _sourceController,
-      ..._timeControllers.values,
-    ]) {
-      controller.dispose();
+    for (final c in [_cityController, _countryController, _timezoneController, _dateController, _calculationMethodController, _sourceController, ..._timeControllers.values]) {
+      c.dispose();
     }
     super.dispose();
   }
@@ -104,44 +89,22 @@ class _PrayerFormPageState extends State<PrayerFormPage> {
 
   Future<void> _onMapsState(BuildContext context, MapsState state) async {
     if (!_waitingForGps) return;
-
     if (state is MapsLoadSuccess) {
       final place = await reverseGeocodeCity(state.userLocation);
       if (!mounted) return;
       setState(() {
         _waitingForGps = false;
-        if (place.city.isNotEmpty) {
-          _cityController.text = place.city.replaceFirst(
-            RegExp(r'^(Kota|Kabupaten|Kab\.?)\s+', caseSensitive: false),
-            '',
-          );
-        }
-        if (place.country.isNotEmpty) {
-          _countryController.text = place.country;
-        }
+        if (place.city.isNotEmpty) _cityController.text = place.city.replaceFirst(RegExp(r'^(Kota|Kabupaten|Kab\.?)\s+', caseSensitive: false), '');
+        if (place.country.isNotEmpty) _countryController.text = place.country;
       });
-      if (place.city.isEmpty) {
-        _showMessage('Nama kota tidak terdeteksi, isi manual');
-      }
     } else if (state is MapsLoadFailure) {
       setState(() => _waitingForGps = false);
-      _showMessage(state.errorMessage);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(state.errorMessage)));
     }
   }
 
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
-  }
-
   Future<void> _selectDate() async {
-    final selected = await showDatePicker(
-      context: context,
-      initialDate: _scheduleDate,
-      firstDate: DateTime(2020),
-      lastDate: DateTime(2100),
-    );
+    final selected = await showDatePicker(context: context, initialDate: _scheduleDate, firstDate: DateTime(2020), lastDate: DateTime(2100));
     if (selected == null) return;
     setState(() {
       _scheduleDate = selected;
@@ -149,32 +112,51 @@ class _PrayerFormPageState extends State<PrayerFormPage> {
     });
   }
 
-  void _save() {
+  Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
+    setState(() => _isSaving = true);
 
-    Navigator.pop(
-      context,
-      PrayerScheduleModel(
-        id: widget.schedule?.id,
-        city: _cityController.text.trim(),
-        country: _countryController.text.trim(),
-        timezone: _timezoneController.text.trim(),
-        scheduleDate: _scheduleDate,
-        fajr: _timeControllers['fajr']!.text.trim(),
-        sunrise: _timeControllers['sunrise']!.text.trim(),
-        dhuhr: _timeControllers['dhuhr']!.text.trim(),
-        asr: _timeControllers['asr']!.text.trim(),
-        maghrib: _timeControllers['maghrib']!.text.trim(),
-        isha: _timeControllers['isha']!.text.trim(),
-        calculationMethod: _calculationMethodController.text.trim(),
-        source: _sourceController.text.trim(),
-      ),
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('User tidak login')));
+      setState(() => _isSaving = false);
+      return;
+    }
+
+    final schedule = PrayerScheduleModel(
+      id: widget.existingSchedule?.id,
+      city: _cityController.text.trim(),
+      country: _countryController.text.trim(),
+      timezone: _timezoneController.text.trim(),
+      scheduleDate: _scheduleDate,
+      fajr: _timeControllers['fajr']!.text.trim(),
+      sunrise: _timeControllers['sunrise']!.text.trim(),
+      dhuhr: _timeControllers['dhuhr']!.text.trim(),
+      asr: _timeControllers['asr']!.text.trim(),
+      maghrib: _timeControllers['maghrib']!.text.trim(),
+      isha: _timeControllers['isha']!.text.trim(),
+      calculationMethod: _calculationMethodController.text.trim(),
+      source: _sourceController.text.trim(),
+      profileId: user.id,
     );
+
+    try {
+      if (widget.existingSchedule != null) {
+        await _repo.updatePrayerSchedule(widget.existingSchedule!.id!, schedule);
+      } else {
+        await _repo.addPrayerSchedule(schedule);
+      }
+      if (mounted) Navigator.pop(context, true);
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Gagal menyimpan: $e')));
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final isEditing = widget.schedule != null;
+    final isEditing = widget.existingSchedule != null;
 
     return BlocListener<MapsBloc, MapsState>(
       listener: _onMapsState,
@@ -183,7 +165,7 @@ class _PrayerFormPageState extends State<PrayerFormPage> {
         appBar: AppBar(
           backgroundColor: AppColors.darkRed,
           foregroundColor: AppColors.white,
-          title: Text(isEditing ? 'Edit Jadwal' : 'Tambah Jadwal'),
+          title: Text(isEditing ? 'Edit Jadwal' : 'Simpan Jadwal'),
         ),
         body: Form(
           key: _formKey,
@@ -196,29 +178,12 @@ class _PrayerFormPageState extends State<PrayerFormPage> {
                 padding: const EdgeInsets.only(bottom: 14),
                 child: OutlinedButton.icon(
                   onPressed: _waitingForGps ? null : _useCurrentLocation,
-                  icon: _waitingForGps
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.my_location),
-                  label: Text(
-                    _waitingForGps
-                        ? 'Mencari lokasi...'
-                        : 'Gunakan lokasi saya (GPS)',
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.darkOlive,
-                    minimumSize: const Size.fromHeight(48),
-                  ),
+                  icon: _waitingForGps ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.my_location),
+                  label: Text(_waitingForGps ? 'Mencari lokasi...' : 'Gunakan lokasi saya (GPS)'),
+                  style: OutlinedButton.styleFrom(foregroundColor: AppColors.darkOlive, minimumSize: const Size.fromHeight(48)),
                 ),
               ),
-              _field(
-                _cityController,
-                'Nama kota',
-                Icons.location_city_outlined,
-              ),
+              _field(_cityController, 'Nama kota', Icons.location_city_outlined),
               _field(_countryController, 'Negara', Icons.public_outlined),
               _field(
                 _timezoneController,
