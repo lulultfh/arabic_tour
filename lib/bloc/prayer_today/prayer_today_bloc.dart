@@ -4,8 +4,6 @@ import 'package:arabic_tour/data/repositories/prayer_repository.dart';
 import 'prayer_today_event.dart';
 import 'prayer_today_state.dart';
 
-// Jadwal sholat hari ini dari Aladhan. Hasil terakhir disimpan (HydratedBloc)
-// supaya tetap tampil saat offline.
 class PrayerTodayBloc extends HydratedBloc<PrayerTodayEvent, PrayerTodayState> {
   final PrayerRepository repository;
 
