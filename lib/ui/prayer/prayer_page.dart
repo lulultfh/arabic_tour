@@ -13,7 +13,7 @@ import 'package:arabic_tour/core/theme/text.dart';
 import 'package:arabic_tour/core/widget/custom_alert_dialog.dart';
 import 'package:arabic_tour/data/models/prayer_schedule.dart';
 import 'package:arabic_tour/ui/prayer/prayer_form_page.dart';
-import 'package:arabic_tour/ui/prayer/qibla_page.dart';
+import 'package:arabic_tour/ui/qibla/qibla_page.dart';
 
 class PrayerPage extends StatefulWidget {
   const PrayerPage({super.key});
