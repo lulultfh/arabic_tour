@@ -1,12 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:arabic_tour/bloc/location/location_bloc.dart';
-import 'package:arabic_tour/bloc/location/location_event.dart';
-import 'package:arabic_tour/bloc/location/location_state.dart';
+import 'package:geocoding/geocoding.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:arabic_tour/bloc/maps/maps_bloc.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/core/widget/custom_button.dart';
 import 'package:arabic_tour/core/widget/custom_textfield.dart';
 import 'package:arabic_tour/data/models/prayer_schedule.dart';
+
+typedef GpsPlace = ({String city, String country});
+
+// Koordinat dari MapsBloc -> nama kota & negara (geocoder bawaan perangkat).
+// Kalau gagal, city/country kosong tapi tidak melempar error.
+Future<GpsPlace> reverseGeocodeCity(LatLng position) async {
+  try {
+    final placemarks = await Geocoding().placemarkFromCoordinates(
+      position.latitude,
+      position.longitude,
+    );
+    if (placemarks.isNotEmpty) {
+      final p = placemarks.first;
+      final city = p.subAdministrativeArea?.isNotEmpty == true
+          ? p.subAdministrativeArea!
+          : (p.locality ?? '');
+      return (city: city, country: p.country ?? '');
+    }
+  } catch (_) {}
+  return (city: '', country: '');
+}
 
 class PrayerFormPage extends StatefulWidget {
   final PrayerScheduleModel? schedule;
@@ -78,42 +99,33 @@ class _PrayerFormPageState extends State<PrayerFormPage> {
 
   void _useCurrentLocation() {
     setState(() => _waitingForGps = true);
-    context.read<LocationBloc>().add(FetchCurrentLocation());
+    context.read<MapsBloc>().add(const LoadMapsData());
   }
 
-  void _onLocationState(BuildContext context, LocationState state) {
+  Future<void> _onMapsState(BuildContext context, MapsState state) async {
     if (!_waitingForGps) return;
 
-    if (state is LocationLoaded) {
-      final location = state.location;
+    if (state is MapsLoadSuccess) {
+      final place = await reverseGeocodeCity(state.userLocation);
+      if (!mounted) return;
       setState(() {
         _waitingForGps = false;
-        if (location.city.isNotEmpty) {
-          _cityController.text = location.city.replaceFirst(
+        if (place.city.isNotEmpty) {
+          _cityController.text = place.city.replaceFirst(
             RegExp(r'^(Kota|Kabupaten|Kab\.?)\s+', caseSensitive: false),
             '',
           );
         }
-        if (location.country.isNotEmpty) {
-          _countryController.text = location.country;
+        if (place.country.isNotEmpty) {
+          _countryController.text = place.country;
         }
       });
-      if (location.city.isEmpty) {
+      if (place.city.isEmpty) {
         _showMessage('Nama kota tidak terdeteksi, isi manual');
       }
-    } else if (state is LocationServiceDisabled) {
+    } else if (state is MapsLoadFailure) {
       setState(() => _waitingForGps = false);
-      _showMessage('GPS tidak aktif');
-    } else if (state is LocationPermissionDenied) {
-      setState(() => _waitingForGps = false);
-      _showMessage(
-        state.permanent
-            ? 'Izin lokasi ditolak permanen, ubah lewat pengaturan aplikasi'
-            : 'Izin lokasi ditolak',
-      );
-    } else if (state is LocationError) {
-      setState(() => _waitingForGps = false);
-      _showMessage(state.message);
+      _showMessage(state.errorMessage);
     }
   }
 
@@ -164,8 +176,8 @@ class _PrayerFormPageState extends State<PrayerFormPage> {
   Widget build(BuildContext context) {
     final isEditing = widget.schedule != null;
 
-    return BlocListener<LocationBloc, LocationState>(
-      listener: _onLocationState,
+    return BlocListener<MapsBloc, MapsState>(
+      listener: _onMapsState,
       child: Scaffold(
         backgroundColor: AppColors.lightSage,
         appBar: AppBar(
