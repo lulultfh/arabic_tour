@@ -1,12 +1,12 @@
 import 'dart:io';
 import 'dart:ui' as ui;
-
 import 'package:arabic_tour/bloc/auth/auth_bloc.dart';
 import 'package:arabic_tour/bloc/maps/maps_bloc.dart';
 import 'package:arabic_tour/bloc/profile/profile_bloc.dart';
 import 'package:arabic_tour/bloc/language/language_bloc.dart';
 import 'package:arabic_tour/data/repositories/maps_repository.dart';
 import 'package:arabic_tour/data/repositories/profile_repository.dart';
+import 'package:arabic_tour/core/widget/bottom_bar.dart';
 import 'package:arabic_tour/data/repositories/user_repository.dart';
 import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:arabic_tour/ui/auth/login_page.dart';
@@ -27,7 +27,8 @@ class MyHttpOverrides extends HttpOverrides {
   @override
   HttpClient createHttpClient(SecurityContext? context) {
     return super.createHttpClient(context)
-      ..badCertificateCallback = (X509Certificate cert, String host, int port) => true;
+      ..badCertificateCallback =
+          (X509Certificate cert, String host, int port) => true;
   }
 }
 
@@ -35,14 +36,14 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   HttpOverrides.global = MyHttpOverrides();
-  
+
   await initializeDateFormatting('id_ID', null);
   Intl.defaultLocale = 'id_ID';
 
   await dotenv.load(fileName: ".env");
 
   await Supabase.initialize(
-    url: dotenv.env['SUPABASE_URL'] ?? '', 
+    url: dotenv.env['SUPABASE_URL'] ?? '',
     anonKey: dotenv.env['SUPABASE_ANON_KEY'] ?? '',
   );
 
@@ -63,7 +64,7 @@ void main() async {
       token = null;
     }
   }
-  
+
   runApp(MyApp(isLoggedIn: token != null, userRole: role));
 }
 

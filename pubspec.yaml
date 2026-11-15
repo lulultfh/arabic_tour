@@ -44,12 +44,16 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   hydrated_bloc: ^11.0.0
   flutter_dotenv: ^6.0.1
-  image_picker: ^1.2.4
+  image_picker: 1.1.2
   http: ^1.6.0
   geolocator: ^14.1.2
   flutter_gen: ^5.15.0
   flutter_map: ^8.3.2
   latlong2: ^0.10.1
+  lucide_icons: ^0.257.0
+  flutter_floating_bottom_bar: ^1.4.0
+  flutter_compass: ^0.8.1
+  geocoding: ^5.0.1
 
 dev_dependencies:
   flutter_test:
