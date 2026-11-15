@@ -58,15 +58,68 @@ class PrayerRepository {
     );
   }
 
-  // --- READ FUNCTIONS (User & Admin) ---
+// ============ BUAT SEARCH ======================================================
+  Future<PrayerScheduleModel?> fetchFromAladhanByCity({
+    required String city,
+    required String country,
+    required DateTime date,
+  }) async {
+    final day =
+        '${date.day.toString().padLeft(2, '0')}-'
+        '${date.month.toString().padLeft(2, '0')}-${date.year}';
 
-  // Mengambil jadwal sholat berdasarkan kota dan tanggal tertentu
+    final uri = Uri.https('api.aladhan.com', '/v1/timingsByCity/$day', {
+      'city': city,
+      'country': country,
+      if (country.toLowerCase() == 'indonesia') 'method': '20',
+    });
+
+    final response = await http.get(uri).timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) {
+      throw Exception('Aladhan mengembalikan status ${response.statusCode}');
+    }
+
+    final data =
+        (jsonDecode(response.body) as Map<String, dynamic>)['data']
+            as Map<String, dynamic>;
+    final timings = data['timings'] as Map<String, dynamic>;
+    final meta = data['meta'] as Map<String, dynamic>;
+
+    String time(String key) => (timings[key] as String? ?? '').split(' ').first;
+
+    return PrayerScheduleModel(
+      city: city,
+      country: country,
+      timezone: meta['timezone'] as String? ?? '',
+      scheduleDate: DateTime(date.year, date.month, date.day),
+      fajr: time('Fajr'),
+      sunrise: time('Sunrise'),
+      dhuhr: time('Dhuhr'),
+      asr: time('Asr'),
+      maghrib: time('Maghrib'),
+      isha: time('Isha'),
+      calculationMethod: (meta['method'] as Map<String, dynamic>?)?['name'],
+      source: 'Aladhan',
+    );
+  }
+
+  //  ================== KELOLA PRAYER (GET MY DI KELOLA PAGE) ==========================
+  Future<List<PrayerScheduleModel>> getMyPrayerSchedules(String profileId) async {
+    final response = await _client
+        .from('prayer_schedules')
+        .select()
+        .eq('profile_id', profileId)
+        .order('schedule_date', ascending: false)
+        .order('city', ascending: true);
+
+    return response.map((v) => PrayerScheduleModel.fromJson(v)).toList();
+  }
+
   Future<PrayerScheduleModel?> getPrayerScheduleByCityAndDate({
     required String city,
     required DateTime date,
   }) async {
     final formattedDate = date.toIso8601String().split('T')[0];
-
     final response = await _client
         .from('prayer_schedules')
         .select()
@@ -78,59 +131,23 @@ class PrayerRepository {
     return PrayerScheduleModel.fromJson(response);
   }
 
-  // Mengambil semua daftar jadwal sholat berdasarkan kota (dengan pagination opsional)
-  Future<List<PrayerScheduleModel>> getPrayerSchedulesByCity({
-    required String city,
-    int page = 0,
-    int pageSize = 10,
-  }) async {
-    final from = page * pageSize;
-    final to = from + pageSize - 1;
-
-    final response = await _client
-        .from('prayer_schedules')
-        .select()
-        .ilike('city', '%$city%')
-        .order('schedule_date', ascending: true)
-        .range(from, to);
-
-    return (response as List)
-        .map((v) => PrayerScheduleModel.fromJson(v))
-        .toList();
-  }
-
-  Future<List<PrayerScheduleModel>> getAllPrayerSchedules() async {
-    final response = await _client
-        .from('prayer_schedules')
-        .select()
-        .order('schedule_date', ascending: false)
-        .order('city', ascending: true);
-
-    return response
-        .map((value) => PrayerScheduleModel.fromJson(value))
-        .toList();
-  }
-
   // --- CRUD FUNCTIONS (Admin Role) ---
 
-  // Menambah jadwal sholat baru
   Future<void> addPrayerSchedule(PrayerScheduleModel schedule) async {
     await _client.from('prayer_schedules').insert(schedule.toJson());
   }
 
-  // Memperbarui jadwal sholat berdasarkan ID (UUID)
-  Future<void> updatePrayerSchedule(
-    String id,
-    PrayerScheduleModel schedule,
-  ) async {
-    await _client
-        .from('prayer_schedules')
-        .update(schedule.toJson())
-        .eq('id', id);
+  Future<void> updatePrayerSchedule(String id, PrayerScheduleModel schedule) async {
+    await _client.from('prayer_schedules').update(schedule.toJson()).eq('id', id);
   }
 
-  // Menghapus jadwal sholat berdasarkan ID (UUID)
   Future<void> deletePrayerSchedule(String id) async {
     await _client.from('prayer_schedules').delete().eq('id', id);
+  }
+
+  // Bulk delete untuk fitur ceklis
+  Future<void> deleteMultiplePrayerSchedules(List<String> ids) async {
+    if (ids.isEmpty) return;
+    await _client.from('prayer_schedules').delete().inFilter('id', ids);
   }
 }

@@ -1,3 +1,5 @@
+import 'package:arabic_tour/data/repositories/prayer_repository.dart';
+import 'package:arabic_tour/core/widget/prayer_schedule_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geolocator/geolocator.dart';
@@ -9,6 +11,7 @@ import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/core/theme/text.dart';
 import 'package:arabic_tour/data/models/prayer_schedule.dart';
 import 'package:arabic_tour/ui/prayer/prayer_form_page.dart';
+import 'package:arabic_tour/ui/prayer/prayer_manage_page.dart';
 import 'package:arabic_tour/ui/qibla/qibla_page.dart';
 
 class PrayerPage extends StatefulWidget {
@@ -25,15 +28,22 @@ class _PrayerPageState extends State<PrayerPage> {
 
   @override
   void initState() {
+    // super.initState();
+
+    // // MapsBloc sudah dimuat saat app start; muat lagi hanya bila belum ada hasil
+    // final mapsState = context.read<MapsBloc>().state;
+    // if (mapsState is MapsLoadSuccess) {
+    //   _resolvePlace(mapsState);
+    // } else if (mapsState is! MapsLoadInProgress) {
+    //   context.read<MapsBloc>().add(const LoadMapsData());
+    // }
     super.initState();
 
-    // MapsBloc sudah dimuat saat app start; muat lagi hanya bila belum ada hasil
-    final mapsState = context.read<MapsBloc>().state;
-    if (mapsState is MapsLoadSuccess) {
-      _resolvePlace(mapsState);
-    } else if (mapsState is! MapsLoadInProgress) {
-      context.read<MapsBloc>().add(const LoadMapsData());
-    }
+  final mapsState = context.read<MapsBloc>().state;
+  // Jika belum ada data dan tidak sedang loading, minta load GPS
+  if (mapsState is! MapsLoadSuccess && mapsState is! MapsLoadInProgress) {
+    context.read<MapsBloc>().add(const LoadMapsData());
+  }
   }
 
   Future<void> _resolvePlace(MapsLoadSuccess state) async {
@@ -72,6 +82,18 @@ class _PrayerPageState extends State<PrayerPage> {
                   foregroundColor: AppColors.white,
                   title: const Text('Prayer Schedule'),
                   actions: [
+                    IconButton(
+                      tooltip: 'Tambah Jadwal',
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const ManagePrayerPage(),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.add),
+                    ),
                     IconButton(
                       tooltip: 'Muat ulang',
                       onPressed: () =>

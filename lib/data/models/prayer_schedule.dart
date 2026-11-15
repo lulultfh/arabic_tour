@@ -12,6 +12,7 @@ class PrayerScheduleModel {
   final String isha;
   final String? calculationMethod;
   final String? source;
+  final String? profileId;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -29,9 +30,16 @@ class PrayerScheduleModel {
     required this.isha,
     this.calculationMethod,
     this.source,
+    this.profileId,
     this.createdAt,
     this.updatedAt,
   });
+
+// ntar formattime dibuat component aja
+  static String _formatTime(String? time) {
+    if (time == null || time.isEmpty) return '';
+    return time.split(':').take(2).join(':');
+  }
 
   factory PrayerScheduleModel.fromJson(Map<String, dynamic> json) {
     return PrayerScheduleModel(
@@ -42,14 +50,15 @@ class PrayerScheduleModel {
       scheduleDate: json['schedule_date'] != null
           ? DateTime.parse(json['schedule_date'])
           : DateTime.now(),
-      fajr: json['fajr'] ?? '',
-      sunrise: json['sunrise'],
-      dhuhr: json['dhuhr'] ?? '',
-      asr: json['asr'] ?? '',
-      maghrib: json['maghrib'] ?? '',
-      isha: json['isha'] ?? '',
+      fajr: _formatTime(json['fajr']),
+      sunrise: _formatTime(json['sunrise']),
+      dhuhr: _formatTime(json['dhuhr']),
+      asr: _formatTime(json['asr']),
+      maghrib: _formatTime(json['maghrib']),
+      isha: _formatTime(json['isha']),
       calculationMethod: json['calculation_method'],
       source: json['source'],
+      profileId: json['profile_id'],
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'])
           : null,
@@ -61,6 +70,7 @@ class PrayerScheduleModel {
 
   Map<String, dynamic> toJson() {
     return {
+      if (id != null) 'id': id,
       'city': city,
       'country': country,
       'timezone': timezone,
@@ -73,6 +83,7 @@ class PrayerScheduleModel {
       'isha': isha,
       'calculation_method': calculationMethod,
       'source': source,
+      'profile_id': profileId,
     };
   }
 }
