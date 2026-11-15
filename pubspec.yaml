@@ -52,6 +52,8 @@ dependencies:
   latlong2: ^0.10.1
   lucide_icons: ^0.257.0
   flutter_floating_bottom_bar: ^1.4.0
+  flutter_compass: ^0.8.1
+  geocoding: ^5.0.1
 
 dev_dependencies:
   flutter_test:
