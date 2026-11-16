@@ -13,6 +13,7 @@ class DestinationRepository {
     String? city,
     String? destinationType,
     bool? isFeatured,
+    String? searchQuery,
     bool includeInactive = false,
     int page = 1,
     int limit = 10,
@@ -34,6 +35,16 @@ class DestinationRepository {
       }
       if (isFeatured != null) {
         query = query.eq('is_featured', isFeatured);
+      }
+      if (searchQuery != null && searchQuery.trim().isNotEmpty) {
+        final sanitized = searchQuery.trim().replaceAll(RegExp(r'[,()]'), ' ');
+        query = query.or(
+          'name_id.ilike.%$sanitized%,'
+          'name_en.ilike.%$sanitized%,'
+          'name_ar.ilike.%$sanitized%,'
+          'city.ilike.%$sanitized%,'
+          'address.ilike.%$sanitized%',
+        );
       }
 
       final response = await query

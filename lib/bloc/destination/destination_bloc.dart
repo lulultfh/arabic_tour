@@ -30,6 +30,7 @@ class DestinationBloc extends Bloc<DestinationEvent, DestinationState> {
           city: event.city,
           destinationType: event.destinationType,
           isFeatured: event.isFeatured,
+          searchQuery: event.searchQuery,
           includeInactive: event.includeInactive,
           page: targetPage,
           limit: event.limit,

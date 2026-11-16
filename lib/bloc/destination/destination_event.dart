@@ -12,6 +12,7 @@ class FetchDestinations extends DestinationEvent {
   final String? city;
   final String? destinationType;
   final bool? isFeatured;
+  final String? searchQuery;
   final bool includeInactive;
   final bool isRefresh;
   final int page;
@@ -21,6 +22,7 @@ class FetchDestinations extends DestinationEvent {
     this.city,
     this.destinationType,
     this.isFeatured,
+    this.searchQuery,
     this.includeInactive = false,
     this.isRefresh = false,
     this.page = 1,
