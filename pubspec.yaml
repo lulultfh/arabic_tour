@@ -53,6 +53,7 @@ dependencies:
   lucide_icons: ^0.257.0
   flutter_floating_bottom_bar: ^1.4.0
   geocoding: ^3.0.0
+  uuid: ^4.5.1
 
 dev_dependencies:
   flutter_test:
