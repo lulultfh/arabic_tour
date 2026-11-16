@@ -2,7 +2,6 @@ import 'package:arabic_tour/bloc/destination/destination_bloc.dart';
 import 'package:arabic_tour/bloc/destination/destination_event.dart';
 import 'package:arabic_tour/bloc/destination/destination_state.dart';
 import 'package:arabic_tour/bloc/maps/maps_bloc.dart';
-import 'package:arabic_tour/core/services/supabase_services.dart';
 import 'package:arabic_tour/core/widget/custom_card.dart';
 import 'package:arabic_tour/core/widget/search_bar.dart';
 import 'package:arabic_tour/ui/destination/destination_form_page.dart';
@@ -24,7 +23,7 @@ class _DestinationPageState extends State<DestinationPage> {
     super.initState();
     context.read<DestinationBloc>().add(FetchDestinations());
   }
- 
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -112,9 +111,7 @@ class _DestinationPageState extends State<DestinationPage> {
                           final destination = destinations[index];
                           return CustomCard(
                             fallbackColor: const Color(0xFF7A4341),
-                            imageUrl: SupabaseServices.client.storage
-                                .from('destination-image')
-                                .getPublicUrl('destinations/${destination.id}.jpg'),
+                            imageUrl: destination.primaryImageUrl ?? '',
                             onTap: () {
                               Navigator.push(
                                 context,
