@@ -1,5 +1,5 @@
 class MosqueModel {
-  final String? id; 
+  final String? id;
   final String nameAr;
   final String? nameEn;
   final String? nameId;
@@ -10,7 +10,7 @@ class MosqueModel {
   final String city;
   final String? province;
   final String country;
-  final String? location; 
+  final String? location;
   final double? qiblaDirectionDeg;
   final bool womenPrayerArea;
   final bool ablutionFacility;
@@ -41,6 +41,13 @@ class MosqueModel {
     this.updatedAt,
   });
 
+  /// Nama yang ditampilkan di UI: prioritas Indonesia, lalu Inggris, lalu Arab.
+  String get displayName {
+    if (nameId != null && nameId!.isNotEmpty) return nameId!;
+    if (nameEn != null && nameEn!.isNotEmpty) return nameEn!;
+    return nameAr;
+  }
+
   factory MosqueModel.fromJson(Map<String, dynamic> json) {
     return MosqueModel(
       id: json['id'],
@@ -68,6 +75,67 @@ class MosqueModel {
       updatedAt: json['updated_at'] != null
           ? DateTime.parse(json['updated_at'])
           : null,
+    );
+  }
+
+  /// Konversi elemen Overpass API (OpenStreetMap) menjadi draft masjid.
+  /// Hanya mengisi field yang ada di tabel `mosques`; koordinat dipakai
+  /// terpisah (lihat OsmMosque) dan tidak disimpan.
+  factory MosqueModel.fromOsm(
+    Map<String, dynamic> tags, {
+    required String city,
+    required String country,
+    String? navigationUrl,
+  }) {
+    final name = (tags['name'] ?? tags['name:id'] ?? tags['name:en'] ?? 'Masjid tanpa nama') as String;
+    final street = [
+      tags['addr:street'],
+      tags['addr:housenumber'],
+    ].whereType<String>().join(' ');
+
+    return MosqueModel(
+      nameAr: (tags['name:ar'] as String?) ?? name,
+      nameEn: tags['name:en'] as String?,
+      nameId: (tags['name:id'] as String?) ?? name,
+      address: street.isNotEmpty ? street : (tags['addr:full'] as String? ?? ''),
+      city: (tags['addr:city'] as String?) ?? city,
+      province: tags['addr:state'] as String?,
+      country: country,
+      navigationUrl: navigationUrl,
+      womenPrayerArea: false,
+      ablutionFacility: false,
+      isActive: true,
+    );
+  }
+
+  /// Salinan dengan field tertentu diganti. Parameter null = pakai nilai lama.
+  MosqueModel copyWith({
+    String? address,
+    String? city,
+    String? province,
+    String? country,
+    String? navigationUrl,
+  }) {
+    return MosqueModel(
+      id: id,
+      nameAr: nameAr,
+      nameEn: nameEn,
+      nameId: nameId,
+      descriptionAr: descriptionAr,
+      descriptionEn: descriptionEn,
+      descriptionId: descriptionId,
+      address: address ?? this.address,
+      city: city ?? this.city,
+      province: province ?? this.province,
+      country: country ?? this.country,
+      location: location,
+      qiblaDirectionDeg: qiblaDirectionDeg,
+      womenPrayerArea: womenPrayerArea,
+      ablutionFacility: ablutionFacility,
+      navigationUrl: navigationUrl ?? this.navigationUrl,
+      isActive: isActive,
+      createdAt: createdAt,
+      updatedAt: updatedAt,
     );
   }
 

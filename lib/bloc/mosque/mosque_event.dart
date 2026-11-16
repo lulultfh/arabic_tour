@@ -29,3 +29,8 @@ class DeleteMosqueEvent extends MosqueEvent {
   final String id;
   DeleteMosqueEvent(this.id);
 }
+
+class DeleteMultipleMosquesEvent extends MosqueEvent {
+  final List<String> ids;
+  DeleteMultipleMosquesEvent(this.ids);
+}

@@ -63,4 +63,10 @@ class MosqueRepository {
         .delete()
         .eq('id', id);
   }
+
+  // Bulk delete untuk fitur ceklis (seperti kelola jadwal sholat)
+  Future<void> deleteMultipleMosques(List<String> ids) async {
+    if (ids.isEmpty) return;
+    await _client.from('mosques').delete().inFilter('id', ids);
+  }
 }

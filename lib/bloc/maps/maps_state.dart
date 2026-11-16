@@ -32,3 +32,13 @@ class MapsLoadFailure extends MapsState {
   @override
   List<Object?> get props => [errorMessage];
 }
+
+class MapsOsmMosquesLoaded extends MapsState {
+  final LatLng center;
+  final List<OsmMosque> mosques;
+
+  const MapsOsmMosquesLoaded({required this.center, required this.mosques});
+
+  @override
+  List<Object?> get props => [center, mosques];
+}
