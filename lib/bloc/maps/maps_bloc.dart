@@ -1,3 +1,4 @@
+import 'package:arabic_tour/data/models/osm_mosque.dart';
 import 'package:arabic_tour/data/models/place_model.dart';
 import 'package:arabic_tour/data/repositories/maps_repository.dart';
 import 'package:bloc/bloc.dart';
@@ -15,6 +16,54 @@ class MapsBloc extends Bloc<MapsEvent, MapsState> {
 
   MapsBloc({required this.mapsRepository}) : super(MapsInitial()) {
     on<LoadMapsData>(_onLoadMapsData);
+    on<SearchOsmMosques>(_onSearchOsmMosques);
+    on<SearchNearbyOsmMosques>(_onSearchNearbyOsmMosques);
+  }
+
+  Future<void> _onSearchOsmMosques(
+    SearchOsmMosques event,
+    Emitter<MapsState> emit,
+  ) async {
+    emit(MapsLoadInProgress());
+    try {
+      final result = await mapsRepository.searchMosquesByCity(
+        city: event.city,
+        country: event.country,
+      );
+      emit(MapsOsmMosquesLoaded(center: result.center, mosques: result.mosques));
+    } catch (e) {
+      emit(MapsLoadFailure('Gagal mencari masjid di OpenStreetMap: $e'));
+    }
+  }
+
+  Future<void> _onSearchNearbyOsmMosques(
+    SearchNearbyOsmMosques event,
+    Emitter<MapsState> emit,
+  ) async {
+    emit(MapsLoadInProgress());
+    try {
+      final position = await _currentPosition();
+      final result = await mapsRepository.searchNearbyMosques(
+        center: LatLng(position.latitude, position.longitude),
+      );
+      emit(MapsOsmMosquesLoaded(center: result.center, mosques: result.mosques));
+    } catch (e) {
+      emit(MapsLoadFailure('Gagal mencari masjid terdekat: $e'));
+    }
+  }
+
+  Future<Position> _currentPosition() async {
+    if (!await Geolocator.isLocationServiceEnabled()) {
+      throw Exception('Layanan GPS perangkat tidak aktif.');
+    }
+    var permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied) {
+        throw Exception('Izin akses lokasi ditolak.');
+      }
+    }
+    return Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
   }
 
   Future<void> _onLoadMapsData(
