@@ -2,6 +2,14 @@ class AppErrorMessage {
   static String from(Object error) {
     final message = error.toString().toLowerCase();
 
+    if (message.contains('gagal menambahkan destinasi')) {
+      return 'Gagal menambahkan destinasi: ${_detail(error)}';
+    }
+
+    if (message.contains('gagal memperbarui destinasi')) {
+      return 'Gagal memperbarui destinasi: ${_detail(error)}';
+    }
+
     if (message.contains('destinasi tidak ditemukan')) {
       return 'Destinasi tidak ditemukan.';
     }
@@ -38,13 +46,11 @@ class AppErrorMessage {
       return 'Kamu tidak memiliki izin mengakses data ini.';
     }
 
-    if (message.contains('relation') &&
-        message.contains('does not exist')) {
+    if (message.contains('relation') && message.contains('does not exist')) {
       return 'Data destinasi belum tersedia.';
     }
 
-    if (message.contains('column') &&
-        message.contains('does not exist')) {
+    if (message.contains('column') && message.contains('does not exist')) {
       return 'Terjadi kesalahan pada struktur data destinasi.';
     }
 
@@ -80,8 +86,7 @@ class AppErrorMessage {
       return 'Permintaan melebihi batas waktu. Silakan coba lagi.';
     }
 
-    if (message.contains('type') &&
-        message.contains('is not a subtype')) {
+    if (message.contains('type') && message.contains('is not a subtype')) {
       return 'Format data destinasi tidak sesuai.';
     }
 
@@ -94,5 +99,14 @@ class AppErrorMessage {
     }
 
     return 'Terjadi kesalahan saat memuat destinasi. Silakan coba lagi.';
+  }
+
+  static String _detail(Object error) {
+    final value = error.toString();
+    final separator = value.indexOf('(');
+    if (separator >= 0 && value.endsWith(')')) {
+      return value.substring(separator + 1, value.length - 1);
+    }
+    return 'periksa izin database dan upload gambar';
   }
 }
