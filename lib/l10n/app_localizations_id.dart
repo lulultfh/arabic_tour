@@ -78,6 +78,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get selectNationality => 'Pilih kewarganegaraan';
 
   @override
+  String get nationalityRequired => 'Silakan pilih kewarganegaraan';
+
+  @override
   String get saveChanges => 'Simpan Perubahan';
 
   @override
@@ -102,4 +105,121 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get termsContent =>
       'Dengan mengunduh, mendaftar, atau menggunakan aplikasi Arabic Tour, Anda dianggap telah membaca, memahami, dan menyetujui seluruh syarat dan ketentuan yang berlaku. Anda bertanggung jawab penuh atas kerahasiaan akun dan data pribadi Anda selama menggunakan layanan kami. Kami senantiasa berupaya menjaga keamanan informasi serta memberikan layanan terbaik, namun Arabic Tour tidak bertanggung jawab atas kendala di luar kendali wajar kami. Ketentuan ini dapat diperbarui sewaktu-waktu demi meningkatkan kenyamanan dan keamanan pengguna di dalam aplikasi.';
+
+  @override
+  String get chooseLanguage => 'Pilih bahasa';
+
+  @override
+  String get continueLabel => 'Lanjutkan';
+
+  @override
+  String get languageChangeLater =>
+      'Kamu bisa mengubahnya kapan saja di Pengaturan.';
+
+  @override
+  String get onboardingSkip => 'Lewati';
+
+  @override
+  String get onboardingNext => 'Berikutnya';
+
+  @override
+  String get onboardingDiscoverTitle => 'Jelajahi Indonesia';
+
+  @override
+  String get onboardingDiscoverDesc =>
+      'Temukan destinasi populer, atraksi terdekat, dan favorit lokal dalam satu tempat.';
+
+  @override
+  String get onboardingHalalTitle => 'Wisata Ramah Muslim';
+
+  @override
+  String get onboardingHalalDesc =>
+      'Temukan makanan halal, masjid, jadwal salat, dan arah kiblat di mana pun kamu berada.';
+
+  @override
+  String get onboardingStartTitle => 'Mulai Perjalananmu';
+
+  @override
+  String get onboardingStartDesc =>
+      'Masuk untuk menyimpan favoritmu, atau jelajahi sebagai tamu.';
+
+  @override
+  String get continueWithGoogle => 'Lanjutkan dengan Google';
+
+  @override
+  String get continueWithApple => 'Lanjutkan dengan Apple';
+
+  @override
+  String get continueWithEmail => 'Lanjutkan dengan Email';
+
+  @override
+  String get browseAsGuest => 'Jelajahi sebagai Tamu';
+
+  @override
+  String get loginTitle => 'Masuk ke akun Anda';
+
+  @override
+  String get loginSubtitle =>
+      'Masukkan email dan kata sandi untuk melanjutkan.';
+
+  @override
+  String get emailRequired => 'Email tidak boleh kosong';
+
+  @override
+  String get invalidEmailFormat => 'Format email tidak valid';
+
+  @override
+  String get password => 'Kata sandi';
+
+  @override
+  String get passwordRequired => 'Kata sandi tidak boleh kosong';
+
+  @override
+  String get passwordMinLength => 'Kata sandi minimal 6 karakter';
+
+  @override
+  String get forgotPassword => 'Lupa kata sandi?';
+
+  @override
+  String get noAccount => 'Belum punya akun? ';
+
+  @override
+  String get signIn => 'Masuk';
+
+  @override
+  String get signUp => 'Daftar';
+
+  @override
+  String loginSuccess(Object name) {
+    return 'Selamat datang kembali, $name!';
+  }
+
+  @override
+  String get registerTitle => 'Buat akun';
+
+  @override
+  String get registerSubtitle =>
+      'Bergabung untuk menyimpan destinasi favoritmu.';
+
+  @override
+  String get confirmPassword => 'Konfirmasi kata sandi';
+
+  @override
+  String get confirmPasswordRequired =>
+      'Konfirmasi kata sandi tidak boleh kosong';
+
+  @override
+  String get passwordMismatch => 'Kata sandi tidak cocok';
+
+  @override
+  String get alreadyHaveAccount => 'Sudah punya akun? ';
+
+  @override
+  String get registrationSuccess => 'Registrasi berhasil!';
+
+  @override
+  String get nameTooShort => 'Nama minimal 2 karakter';
+
+  @override
+  String get invalidPhoneNumber => 'Nomor telepon minimal 10 digit';
 }
