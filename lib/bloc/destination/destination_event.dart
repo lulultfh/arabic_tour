@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:arabic_tour/data/models/destination_model.dart';
 import 'package:equatable/equatable.dart';
 
@@ -11,7 +13,7 @@ class FetchDestinations extends DestinationEvent {
   final String? destinationType;
   final bool? isFeatured;
   final bool includeInactive;
-  final bool isRefresh; // true jika user melakukan pull-to-refresh
+  final bool isRefresh;
   final int page;
   final int limit;
 
@@ -39,18 +41,20 @@ class FetchDestinationById extends DestinationEvent {
 
 class CreateDestination extends DestinationEvent {
   final DestinationModel destination;
-  CreateDestination(this.destination);
+  final File? imageFile;
+  CreateDestination(this.destination, {this.imageFile});
 
   @override
-  List<Object?> get props => [destination];
+  List<Object?> get props => [destination, imageFile];
 }
 
 class UpdateDestination extends DestinationEvent {
   final DestinationModel destination;
-  UpdateDestination(this.destination);
+  final File? imageFile;
+  UpdateDestination(this.destination, {this.imageFile});
 
   @override
-  List<Object?> get props => [destination];
+  List<Object?> get props => [destination, imageFile];
 }
 
 class DeleteDestination extends DestinationEvent {
