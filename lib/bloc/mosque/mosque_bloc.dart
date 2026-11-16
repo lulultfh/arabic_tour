@@ -7,13 +7,16 @@ class MosqueBloc extends Bloc<MosqueEvent, MosqueState> {
   final MosqueRepository repository;
   final int _pageSize = 10;
 
+  // Dipakai ulang saat refresh & paginasi agar filter aktif/nonaktif tidak berubah
+  bool _onlyActive = true;
+
   MosqueBloc({required this.repository}) : super(MosqueInitial()) {
-    
     on<FetchAllMosques>((event, emit) async {
+      _onlyActive = event.onlyActive;
       emit(MosqueLoading());
       try {
         final mosques = await repository.getAllMosques(
-          onlyActive: event.onlyActive,
+          onlyActive: _onlyActive,
           page: 0,
           pageSize: _pageSize,
         );
@@ -23,7 +26,7 @@ class MosqueBloc extends Bloc<MosqueEvent, MosqueState> {
           currentPage: 0,
         ));
       } catch (e) {
-        emit(MosqueError("Gagal mengambil data masjid: $e"));
+        emit(MosqueError('Gagal mengambil data masjid: $e'));
       }
     });
 
@@ -34,6 +37,7 @@ class MosqueBloc extends Bloc<MosqueEvent, MosqueState> {
       try {
         final nextPage = current.currentPage + 1;
         final more = await repository.getAllMosques(
+          onlyActive: _onlyActive,
           page: nextPage,
           pageSize: _pageSize,
         );
@@ -43,7 +47,7 @@ class MosqueBloc extends Bloc<MosqueEvent, MosqueState> {
           hasMore: more.length == _pageSize,
         ));
       } catch (e) {
-        emit(MosqueError("Gagal memuat lebih banyak masjid: $e"));
+        emit(MosqueError('Gagal memuat lebih banyak masjid: $e'));
       }
     });
 
@@ -53,7 +57,7 @@ class MosqueBloc extends Bloc<MosqueEvent, MosqueState> {
         final mosques = await repository.searchMosques(event.query);
         emit(MosqueLoaded(mosques: mosques, hasMore: false));
       } catch (e) {
-        emit(MosqueError("Pencarian masjid gagal: $e"));
+        emit(MosqueError('Pencarian masjid gagal: $e'));
       }
     });
 
@@ -61,10 +65,10 @@ class MosqueBloc extends Bloc<MosqueEvent, MosqueState> {
       emit(MosqueLoading());
       try {
         await repository.addMosque(event.mosque);
-        emit(MosqueActionSuccess("Masjid berhasil ditambahkan"));
-        add(FetchAllMosques());
+        emit(MosqueActionSuccess('Masjid berhasil ditambahkan'));
+        add(FetchAllMosques(onlyActive: _onlyActive));
       } catch (e) {
-        emit(MosqueError("Gagal menambah masjid: $e"));
+        emit(MosqueError('Gagal menambah masjid: $e'));
       }
     });
 
@@ -72,10 +76,10 @@ class MosqueBloc extends Bloc<MosqueEvent, MosqueState> {
       emit(MosqueLoading());
       try {
         await repository.updateMosque(event.id, event.mosque);
-        emit(MosqueActionSuccess("Masjid berhasil diperbarui"));
-        add(FetchAllMosques());
+        emit(MosqueActionSuccess('Masjid berhasil diperbarui'));
+        add(FetchAllMosques(onlyActive: _onlyActive));
       } catch (e) {
-        emit(MosqueError("Gagal memperbarui masjid: $e"));
+        emit(MosqueError('Gagal memperbarui masjid: $e'));
       }
     });
 
@@ -83,10 +87,21 @@ class MosqueBloc extends Bloc<MosqueEvent, MosqueState> {
       emit(MosqueLoading());
       try {
         await repository.deleteMosque(event.id);
-        emit(MosqueActionSuccess("Masjid berhasil dihapus"));
-        add(FetchAllMosques());
+        emit(MosqueActionSuccess('Masjid berhasil dihapus'));
+        add(FetchAllMosques(onlyActive: _onlyActive));
       } catch (e) {
-        emit(MosqueError("Gagal menghapus masjid: $e"));
+        emit(MosqueError('Gagal menghapus masjid: $e'));
+      }
+    });
+
+    on<DeleteMultipleMosquesEvent>((event, emit) async {
+      emit(MosqueLoading());
+      try {
+        await repository.deleteMultipleMosques(event.ids);
+        emit(MosqueActionSuccess('${event.ids.length} masjid berhasil dihapus'));
+        add(FetchAllMosques(onlyActive: _onlyActive));
+      } catch (e) {
+        emit(MosqueError('Gagal menghapus masjid: $e'));
       }
     });
   }
