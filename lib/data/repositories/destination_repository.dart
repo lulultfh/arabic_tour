@@ -1,7 +1,9 @@
 import 'dart:developer' as developer;
+import 'dart:io';
 import 'package:arabic_tour/core/services/supabase_services.dart';
 import 'package:arabic_tour/data/models/destination_model.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uuid/uuid.dart';
 
 class DestinationRepository {
   final SupabaseClient _supabase = SupabaseServices.client;
@@ -18,7 +20,9 @@ class DestinationRepository {
     try {
       final from = (page - 1) * limit;
       final to = from + limit - 1;
-      var query = _supabase.from('destinations').select();
+      var query = _supabase
+          .from('destinations')
+          .select('*, destination_media(*)');
       if (!includeInactive) {
         query = query.eq('is_active', true);
       }
@@ -36,13 +40,21 @@ class DestinationRepository {
           .order('is_featured', ascending: false)
           .order('rating_avg', ascending: false)
           .range(from, to);
-      developer.log('Berhasil mengambil semua destinasi',name: 'DestinationRepository');
+      developer.log(
+        'Berhasil mengambil semua destinasi',
+        name: 'DestinationRepository',
+      );
       return (response as List)
           .map<DestinationModel>((json) => DestinationModel.fromJson(json))
           .toList();
     } catch (e, stackTrace) {
-      developer.log('Gagal mengambil semua destinasi', name: 'DestinationRepository', error: e, stackTrace: stackTrace);
-      throw 'Gagal mengambil data destinasi';
+      developer.log(
+        'Gagal mengambil semua destinasi',
+        name: 'DestinationRepository',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      throw 'Gagal mengambil data destinasi: ${_extractErrorMessage(e)}';
     }
   }
 
@@ -50,47 +62,185 @@ class DestinationRepository {
     try {
       final response = await _supabase
           .from('destinations')
-          .select()
+          .select('*, destination_media(*)')
           .eq('id', id)
           .single();
-      developer.log('Berhasil mengambil destinasi dengan id: $id', name: 'DestinationRepository');
+      developer.log(
+        'Berhasil mengambil destinasi dengan id: $id',
+        name: 'DestinationRepository',
+      );
       return DestinationModel.fromJson(response);
     } catch (e, stackTrace) {
-      developer.log( 'Gagal mengambil destinasi dengan id: $id', name: 'DestinationRepository', error: e, stackTrace: stackTrace);
-      throw 'Destinasi tidak ditemukan';
+      developer.log(
+        'Gagal mengambil destinasi dengan id: $id',
+        name: 'DestinationRepository',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      throw 'Destinasi tidak ditemukan: ${_extractErrorMessage(e)}';
     }
   }
-  
-  Future<void> createDestination(DestinationModel destination) async {
+
+  String _getMimeType(String ext) {
+    switch (ext.toLowerCase()) {
+      case 'png':
+        return 'image/png';
+      case 'webp':
+        return 'image/webp';
+      case 'gif':
+        return 'image/gif';
+      case 'jpg':
+      case 'jpeg':
+      default:
+        return 'image/jpeg';
+    }
+  }
+
+  String _extractErrorMessage(Object e) {
+    if (e is StorageException) return 'Storage: ${e.message}';
+    if (e is PostgrestException) return 'Database (${e.code}): ${e.message}';
+    return e.toString();
+  }
+
+  Future<String> _uploadAndSaveMedia({
+    required String destinationId,
+    required File imageFile,
+    String? altText,
+  }) async {
+    final rawExt = imageFile.path.split('.').last.toLowerCase();
+    final ext = (rawExt.isEmpty || rawExt.length > 5) ? 'jpg' : rawExt;
+    final fileName = '${const Uuid().v4()}.$ext';
+    final storagePath = 'destinations/$destinationId/$fileName';
+
+    await _supabase.storage
+        .from('destination-image')
+        .upload(
+          storagePath,
+          imageFile,
+          fileOptions: FileOptions(
+            contentType: _getMimeType(ext),
+            upsert: true,
+          ),
+        );
+
+    try {
+      await _supabase.from('destination_media').insert({
+        'destination_id': destinationId,
+        'media_type': 'photo',
+        'storage_path': storagePath,
+        'alt_text': altText,
+        'sort_order': 0,
+        'is_primary': true,
+      });
+    } catch (e) {
+      await _supabase.storage.from('destination-image').remove([storagePath]);
+      rethrow;
+    }
+
+    return storagePath;
+  }
+
+  Future<void> createDestination(
+    DestinationModel destination, {
+    File? imageFile,
+  }) async {
+    final newDestinationId = const Uuid().v4();
+    try {
+      final data = destination.toJson()..['id'] = newDestinationId;
+      await _supabase.from('destinations').insert(data);
+
+      if (imageFile != null) {
+        await _uploadAndSaveMedia(
+          destinationId: newDestinationId,
+          imageFile: imageFile,
+          altText: destination.nameId ?? destination.nameAr,
+        );
+      }
+      developer.log(
+        'Berhasil menambahkan destinasi baru',
+        name: 'DestinationRepository',
+      );
+    } catch (e, stackTrace) {
+      try {
+        await _supabase
+            .from('destinations')
+            .delete()
+            .eq('id', newDestinationId);
+        developer.log(
+          'Rollback berhasil menghapus destinasi id: $newDestinationId',
+          name: 'DestinationRepository',
+        );
+      } catch (rollbackError) {
+        developer.log(
+          'Gagal melakukan rollback destinasi id: $newDestinationId',
+          name: 'DestinationRepository',
+          error: rollbackError,
+        );
+      }
+
+      developer.log(
+        'Gagal membuat destinasi baru',
+        name: 'DestinationRepository',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      throw 'Gagal menambahkan destinasi (${_extractErrorMessage(e)})';
+    }
+  }
+
+  Future<void> updateDestination(
+    DestinationModel destination, {
+    File? imageFile,
+  }) async {
     try {
       final data = destination.toJson()..remove('id');
-      await _supabase.from('destinations').insert(data);
-      developer.log('Berhasil menambahkan destinasi baru', name: 'DestinationRepository');
-    } catch (e, stackTrace) {
-      developer.log('Gagal membuat destinasi baru', name: 'DestinationRepository', error: e, stackTrace: stackTrace);
-      throw 'Gagal menambahkan destinasi';
-    }
-  }
-  Future<void> updateDestination(DestinationModel destination) async {
-    try {
       await _supabase
           .from('destinations')
-          .update(destination.toJson())
+          .update(data)
           .eq('id', destination.id);
-      developer.log('Berhasil memperbarui destinasi id: ${destination.id}', name: 'DestinationRepository');
+
+      if (imageFile != null) {
+        await _supabase
+            .from('destination_media')
+            .update({'is_primary': false})
+            .eq('destination_id', destination.id);
+
+        await _uploadAndSaveMedia(
+          destinationId: destination.id,
+          imageFile: imageFile,
+          altText: destination.nameId ?? destination.nameAr,
+        );
+      }
+      developer.log(
+        'Berhasil memperbarui destinasi id: ${destination.id}',
+        name: 'DestinationRepository',
+      );
     } catch (e, stackTrace) {
-      developer.log('Gagal memperbarui destinasi', name: 'DestinationRepository', error: e, stackTrace: stackTrace);
-      throw 'Gagal memperbarui destinasi';
+      developer.log(
+        'Gagal memperbarui destinasi',
+        name: 'DestinationRepository',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      throw 'Gagal memperbarui destinasi (${_extractErrorMessage(e)})';
     }
   }
 
   Future<void> deleteDestination(String id) async {
     try {
       await _supabase.from('destinations').delete().eq('id', id);
-      developer.log('Berhasil menghapus destinasi id: $id', name: 'DestinationRepository');
+      developer.log(
+        'Berhasil menghapus destinasi id: $id',
+        name: 'DestinationRepository',
+      );
     } catch (e, stackTrace) {
-      developer.log('Gagal menghapus destinasi id: $id', name: 'DestinationRepository', error: e, stackTrace: stackTrace);
-      throw 'Gagal menghapus destinasi';
+      developer.log(
+        'Gagal menghapus destinasi id: $id',
+        name: 'DestinationRepository',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      throw 'Gagal menghapus destinasi (${_extractErrorMessage(e)})';
     }
   }
 
@@ -112,10 +262,18 @@ class DestinationRepository {
             .eq('user_id', userId)
             .eq('destination_id', destinationId);
       }
-      developer.log('Toggle favorite berhasil ($destinationId: $isFavorite)', name: 'DestinationRepository');
+      developer.log(
+        'Toggle favorite berhasil ($destinationId: $isFavorite)',
+        name: 'DestinationRepository',
+      );
     } catch (e, stackTrace) {
-      developer.log('Gagal toggle favorite', name: 'DestinationRepository', error: e, stackTrace: stackTrace);
-      throw 'Gagal memperbarui favorit';
+      developer.log(
+        'Gagal toggle favorite',
+        name: 'DestinationRepository',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      throw 'Gagal memperbarui favorit (${_extractErrorMessage(e)})';
     }
   }
 }
