@@ -1,4 +1,3 @@
-import 'package:arabic_tour/core/services/supabase_services.dart';
 import 'package:arabic_tour/core/widget/scrollable_info.dart';
 import 'package:arabic_tour/data/models/destination_model.dart';
 import 'package:flutter/material.dart';
@@ -25,7 +24,6 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
               child: Icon(Icons.map, size: 100, color: Colors.black12),
             ),
           ),
-          
           Positioned(
             top: 40,
             left: 16,
@@ -49,11 +47,9 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
                 timeStatus: widget.destination.openingHours['status'] ?? 'Buka Saat Ini',
                 description: widget.destination.descriptionId ?? 'Belum ada deskripsi untuk destinasi ini.',
                 rating: widget.destination.ratingAvg,
-                features: const ['Mushola', 'Restoran', 'Area Parkir'], 
+                features: const ['Mushola', 'Restoran', 'Area Parkir'],
                 actionButtonText: 'Rute Jalan',
-                imageUrl: SupabaseServices.client.storage
-                    .from('destination-image')
-                    .getPublicUrl('destinations/${widget.destination.id}.jpg'), 
+                imageUrl: widget.destination.primaryImageUrl ?? '',
                 onActionPressed: () {
                   if (widget.destination.navigationUrl != null) {
                     debugPrint('Membuka rute ke: ${widget.destination.navigationUrl}');
