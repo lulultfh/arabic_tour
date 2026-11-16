@@ -6,12 +6,15 @@ class CustomTextField extends StatelessWidget {
   final TextEditingController controller;
   final String hintText;
   final IconData? prefixIcon;
+  final String? prefixText;
   final Widget? suffixIcon;
   final bool obscureText;
+  final bool readOnly;
+  final VoidCallback? onTap;
   final TextInputType keyboardType;
   final String? Function(String?)? validator;
   final List<TextInputFormatter>? inputFormatters;
-  final int? minLines; 
+  final int? minLines;
   final int? maxLines;
 
   const CustomTextField({
@@ -19,13 +22,16 @@ class CustomTextField extends StatelessWidget {
     required this.controller,
     required this.hintText,
     this.prefixIcon,
+    this.prefixText,
+    this.suffixIcon,
     this.obscureText = false,
+    this.readOnly = false,
+    this.onTap,
     this.keyboardType = TextInputType.text,
     this.validator,
     this.inputFormatters,
-    this.maxLines=1,
-    this.minLines=1,
-    this.suffixIcon
+    this.maxLines = 1,
+    this.minLines = 1,
   });
 
   @override
@@ -33,29 +39,48 @@ class CustomTextField extends StatelessWidget {
     return TextFormField(
       controller: controller,
       obscureText: obscureText,
+      readOnly: readOnly,
+      onTap: onTap,
       keyboardType: keyboardType,
       validator: validator,
       inputFormatters: inputFormatters,
       minLines: minLines,
       maxLines: maxLines,
       autovalidateMode: AutovalidateMode.onUserInteraction,
-      style: const TextStyle(color: AppColors.lightSage, fontSize: 16),
+      style: const TextStyle(
+        color: Colors.black87,
+        fontSize: 16,
+        fontWeight: FontWeight.w500,
+      ),
       decoration: InputDecoration(
         hintText: hintText,
-        hintStyle: const TextStyle(color: AppColors.darkOlive, fontSize: 15),
-        prefixIcon: prefixIcon != null ? Icon(prefixIcon, color: AppColors.darkRed) : null,
-        suffixIcon:suffixIcon,
+        hintStyle: TextStyle(
+          color: AppColors.darkOlive.withOpacity(0.6),
+          fontSize: 15,
+          fontWeight: FontWeight.normal,
+        ),
+        prefixIcon: prefixIcon != null
+            ? Icon(prefixIcon, color: AppColors.darkRed)
+            : null,
+        prefixText: prefixText,
+        prefixStyle: const TextStyle(
+          color: Colors.black87,
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+        ),
+        suffixIcon: suffixIcon,
         floatingLabelBehavior: FloatingLabelBehavior.never,
         filled: true,
         fillColor: AppColors.white,
-        contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
-
+        contentPadding: const EdgeInsets.symmetric(
+          vertical: 16,
+          horizontal: 20,
+        ),
         errorStyle: const TextStyle(
           color: AppColors.error,
           fontSize: 12,
           fontWeight: FontWeight.w500,
         ),
-
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: AppColors.darkOlive, width: 1),
