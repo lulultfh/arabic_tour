@@ -11,6 +11,7 @@ import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/core/theme/text.dart';
 import 'package:arabic_tour/data/models/prayer_schedule.dart';
 import 'package:arabic_tour/ui/prayer/prayer_form_page.dart';
+import 'package:arabic_tour/ui/mosque/mosque_manage_page.dart';
 import 'package:arabic_tour/ui/prayer/prayer_manage_page.dart';
 import 'package:arabic_tour/ui/qibla/qibla_page.dart';
 
@@ -149,21 +150,40 @@ class _ScheduleContent extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        SizedBox(
-          width: double.infinity,
-          child: FilledButton.icon(
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.darkOlive,
-              foregroundColor: AppColors.white,
-              padding: const EdgeInsets.symmetric(vertical: 14),
+        Row(
+          children: [
+            Expanded(
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.darkOlive,
+                  foregroundColor: AppColors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const QiblaPage()),
+                ),
+                icon: const Icon(Icons.explore_outlined),
+                label: const Text('Qiblat'),
+              ),
             ),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const QiblaPage()),
+            const SizedBox(width: 12),
+            Expanded(
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.darkOlive,
+                  foregroundColor: AppColors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const MosqueManagePage()),
+                ),
+                icon: const Icon(Icons.mosque_outlined),
+                label: const Text('Kelola Masjid'),
+              ),
             ),
-            icon: const Icon(Icons.explore_outlined),
-            label: const Text('Qiblat'),
-          ),
+          ],
         ),
         const SizedBox(height: 12),
         _LocationCard(
