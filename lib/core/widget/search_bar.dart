@@ -5,8 +5,12 @@ class CustomSearchBar extends StatelessWidget {
   final String hintText;
   final IconData locationIcon;
   final Color iconColor;
+  final TextEditingController? controller;
   final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
   final VoidCallback? onSearchTap;
+  final VoidCallback? onClearTap;
+  final VoidCallback? onLocationTap;
 
   const CustomSearchBar({
     super.key,
@@ -14,12 +18,18 @@ class CustomSearchBar extends StatelessWidget {
     required this.hintText,
     this.locationIcon = Icons.location_on,
     this.iconColor = const Color(0xFFD9534F),
+    this.controller,
     this.onChanged,
+    this.onSubmitted,
     this.onSearchTap,
+    this.onClearTap,
+    this.onLocationTap,
   });
 
   @override
   Widget build(BuildContext context) {
+    final hasText = controller != null && controller!.text.isNotEmpty;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       decoration: BoxDecoration(
@@ -28,21 +38,38 @@ class CustomSearchBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(locationIcon, color: iconColor, size: 20),
-          const SizedBox(width: 8),
-          Text(
-            locationText,
-            style: const TextStyle(
-              fontWeight: FontWeight.w600,
-              color: Colors.black87,
+          GestureDetector(
+            onTap: onLocationTap,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(locationIcon, color: iconColor, size: 20),
+                const SizedBox(width: 6),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 110),
+                  child: Text(
+                    locationText,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black87,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
           Container(width: 1, height: 24, color: Colors.grey.shade300),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
           Expanded(
             child: TextField(
+              controller: controller,
               onChanged: onChanged,
+              onSubmitted: onSubmitted,
+              textInputAction: TextInputAction.search,
+              style: const TextStyle(color: Colors.black87, fontSize: 14),
               decoration: InputDecoration(
                 hintText: hintText,
                 hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
@@ -51,6 +78,14 @@ class CustomSearchBar extends StatelessWidget {
               ),
             ),
           ),
+          if (hasText)
+            GestureDetector(
+              onTap: onClearTap,
+              child: const Padding(
+                padding: EdgeInsets.only(right: 6),
+                child: Icon(Icons.close, color: Colors.grey, size: 18),
+              ),
+            ),
           GestureDetector(
             onTap: onSearchTap,
             child: const Icon(Icons.search, color: Colors.grey, size: 22),
