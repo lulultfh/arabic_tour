@@ -1,8 +1,9 @@
+import 'dart:async';
 import 'package:arabic_tour/bloc/destination/destination_bloc.dart';
 import 'package:arabic_tour/bloc/destination/destination_event.dart';
 import 'package:arabic_tour/bloc/destination/destination_state.dart';
 import 'package:arabic_tour/bloc/maps/maps_bloc.dart';
-import 'package:arabic_tour/core/widget/custom_card.dart';
+import 'package:arabic_tour/core/widget/destination_card.dart';
 import 'package:arabic_tour/core/widget/search_bar.dart';
 import 'package:arabic_tour/ui/destination/destination_form_page.dart';
 import 'package:flutter/material.dart';
@@ -18,10 +19,54 @@ class DestinationPage extends StatefulWidget {
 }
 
 class _DestinationPageState extends State<DestinationPage> {
+  final TextEditingController _searchController = TextEditingController();
+  Timer? _debounce;
+  String _currentQuery = '';
+
   @override
   void initState() {
     super.initState();
     context.read<DestinationBloc>().add(FetchDestinations());
+
+    final mapsBloc = context.read<MapsBloc>();
+    if (mapsBloc.state is MapsInitial || mapsBloc.state is MapsLoadFailure) {
+      mapsBloc.add(LoadMapsData());
+    }
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _onSearchChanged(String value) {
+    setState(() {}); // Perbarui tombol clear (X)
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 400), () {
+      _executeSearch(value);
+    });
+  }
+
+  void _executeSearch(String query) {
+    final trimmed = query.trim();
+    if (_currentQuery == trimmed) return;
+
+    _currentQuery = trimmed;
+    context.read<DestinationBloc>().add(
+          FetchDestinations(
+            searchQuery: trimmed.isEmpty ? null : trimmed,
+            isRefresh: true,
+          ),
+        );
+  }
+
+  void _clearSearch() {
+    _debounce?.cancel();
+    _searchController.clear();
+    setState(() {});
+    _executeSearch('');
   }
 
   @override
@@ -52,7 +97,11 @@ class _DestinationPageState extends State<DestinationPage> {
               padding: EdgeInsets.symmetric(horizontal: 24.0),
               child: Text(
                 'Where do u want to go?',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Color(0xFF333333)),
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF333333),
+                ),
               ),
             ),
             const SizedBox(height: 16),
@@ -65,15 +114,29 @@ class _DestinationPageState extends State<DestinationPage> {
                   if (mapState is MapsLoadSuccess) {
                     displayedLocation = mapState.cityName;
                   } else if (mapState is MapsLoadFailure) {
-                    displayedLocation = 'Gagal deteksi lokasi';
+                    displayedLocation = mapState.errorMessage;
                   }
 
                   return CustomSearchBar(
+                    controller: _searchController,
                     locationText: displayedLocation,
                     hintText: 'Search destination',
-                    onChanged: (val) {
-                      // Todo: Add search logic here
+                    onLocationTap: () {
+                      if (mapState is MapsLoadFailure) {
+                        context.read<MapsBloc>().add(LoadMapsData());
+                      }
                     },
+                    onChanged: _onSearchChanged,
+                    onSubmitted: (val) {
+                      _debounce?.cancel();
+                      _executeSearch(val);
+                    },
+                    onSearchTap: () {
+                      _debounce?.cancel();
+                      FocusScope.of(context).unfocus();
+                      _executeSearch(_searchController.text);
+                    },
+                    onClearTap: _clearSearch,
                   );
                 },
               ),
@@ -83,40 +146,60 @@ class _DestinationPageState extends State<DestinationPage> {
               child: BlocBuilder<DestinationBloc, DestinationState>(
                 builder: (context, state) {
                   if (state is DestinationLoading) {
-                    return const Center(child: CircularProgressIndicator(color: Color(0xFF7A4341)));
+                    return const Center(
+                      child: CircularProgressIndicator(
+                        color: Color(0xFF7A4341),
+                      ),
+                    );
                   } else if (state is DestinationError) {
                     return Center(child: Text(state.message));
                   } else if (state is DestinationsLoaded) {
                     final destinations = state.destinations;
 
                     if (destinations.isEmpty) {
-                      return const Center(child: Text('Data tidak ditemukan.'));
+                      return Center(
+                        child: Text(
+                          _currentQuery.isNotEmpty
+                              ? 'Destinasi "$_currentQuery" tidak ditemukan.'
+                              : 'Data tidak ditemukan.',
+                        ),
+                      );
                     }
 
                     return RefreshIndicator(
                       color: const Color(0xFF7A4341),
                       onRefresh: () async {
-                        context.read<DestinationBloc>().add(FetchDestinations(isRefresh: true));
+                        context.read<DestinationBloc>().add(
+                              FetchDestinations(
+                                searchQuery: _currentQuery.isEmpty
+                                    ? null
+                                    : _currentQuery,
+                                isRefresh: true,
+                              ),
+                            );
+                        context.read<MapsBloc>().add(LoadMapsData());
                       },
                       child: GridView.builder(
-                        padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 8.0),
-                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                        padding: const EdgeInsets.fromLTRB(24, 8, 24, 110),
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: 2,
-                          crossAxisSpacing: 16,
-                          mainAxisSpacing: 16,
-                          childAspectRatio: 1,
+                          crossAxisSpacing: 12,
+                          mainAxisSpacing: 12,
+                          mainAxisExtent: 268,
                         ),
                         itemCount: destinations.length,
                         itemBuilder: (context, index) {
                           final destination = destinations[index];
-                          return CustomCard(
-                            fallbackColor: const Color(0xFF7A4341),
-                            imageUrl: destination.primaryImageUrl ?? '',
+                          return DestinationCard(
+                            destination: destination,
                             onTap: () {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (_) => DestinationDetailPage(destination: destination),
+                                  builder: (_) => DestinationDetailPage(
+                                    destination: destination,
+                                  ),
                                 ),
                               );
                             },
