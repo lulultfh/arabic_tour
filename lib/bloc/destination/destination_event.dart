@@ -1,6 +1,8 @@
 import 'dart:io';
 
+import 'package:arabic_tour/data/models/destination_media_model.dart';
 import 'package:arabic_tour/data/models/destination_model.dart';
+import 'package:arabic_tour/data/models/destination_photo_item.dart';
 import 'package:equatable/equatable.dart';
 
 abstract class DestinationEvent extends Equatable{
@@ -43,20 +45,21 @@ class FetchDestinationById extends DestinationEvent {
 
 class CreateDestination extends DestinationEvent {
   final DestinationModel destination;
-  final File? imageFile;
-  CreateDestination(this.destination, {this.imageFile});
+  final List<DestinationPhotoItem> photos;
+  CreateDestination(this.destination, {this.photos = const []});
 
   @override
-  List<Object?> get props => [destination, imageFile];
+  List<Object?> get props => [destination, photos];
 }
 
 class UpdateDestination extends DestinationEvent {
   final DestinationModel destination;
-  final File? imageFile;
-  UpdateDestination(this.destination, {this.imageFile});
+  final List<DestinationPhotoItem> photos;
+  final List<DestinationMediaModel> removedMedia;
+  UpdateDestination(this.destination, {this.photos = const [], this.removedMedia = const []});
 
   @override
-  List<Object?> get props => [destination, imageFile];
+  List<Object?> get props => [destination, photos, removedMedia];
 }
 
 class DeleteDestination extends DestinationEvent {

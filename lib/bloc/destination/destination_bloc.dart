@@ -66,7 +66,7 @@ class DestinationBloc extends Bloc<DestinationEvent, DestinationState> {
     on<CreateDestination>((event, emit) async {
       emit(DestinationLoading());
       try {
-        await repository.createDestination(event.destination, imageFile: event.imageFile);
+        await repository.createDestination(event.destination, photos: event.photos);
         developer.log('CreateDestination success', name: 'DestinationBloc');
         emit(DestinationActionSuccess('Berhasil menambahkan destinasi baru'));
       } catch (e) {
@@ -78,7 +78,7 @@ class DestinationBloc extends Bloc<DestinationEvent, DestinationState> {
     on<UpdateDestination>((event, emit) async {
       emit(DestinationLoading());
       try {
-        await repository.updateDestination(event.destination, imageFile: event.imageFile);
+        await repository.updateDestination(event.destination, photos: event.photos, removedMedia: event.removedMedia,);
         developer.log('UpdateDestination success', name: 'DestinationBloc');
         emit(DestinationActionSuccess('Berhasil memperbarui destinasi'));
       } catch (e) {
