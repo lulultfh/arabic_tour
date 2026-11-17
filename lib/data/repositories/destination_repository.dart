@@ -1,7 +1,9 @@
 import 'dart:developer' as developer;
 import 'dart:io';
 import 'package:arabic_tour/core/services/supabase_services.dart';
+import 'package:arabic_tour/data/models/destination_media_model.dart';
 import 'package:arabic_tour/data/models/destination_model.dart';
+import 'package:arabic_tour/data/models/destination_photo_item.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
@@ -113,19 +115,55 @@ class DestinationRepository {
     return e.toString();
   }
 
+  // Future<String> _uploadAndSaveMedia({
+  //   required String destinationId,
+  //   required File imageFile,
+  //   String? altText,
+  // }) async {
+  //   final rawExt = imageFile.path.split('.').last.toLowerCase();
+  //   final ext = (rawExt.isEmpty || rawExt.length > 5) ? 'jpg' : rawExt;
+  //   final fileName = '${const Uuid().v4()}.$ext';
+  //   final storagePath = 'destinations/$destinationId/$fileName';
+
+  //   await _supabase.storage
+  //       .from('destination-image')
+  //       .upload(
+  //         storagePath,
+  //         imageFile,
+  //         fileOptions: FileOptions(
+  //           contentType: _getMimeType(ext),
+  //           upsert: true,
+  //         ),
+  //       );
+
+  //   try {
+  //     await _supabase.from('destination_media').insert({
+  //       'destination_id': destinationId,
+  //       'media_type': 'photo',
+  //       'storage_path': storagePath,
+  //       'alt_text': altText,
+  //       'sort_order': 0,
+  //       'is_primary': true,
+  //     });
+  //   } catch (e) {
+  //     await _supabase.storage.from('destination-image').remove([storagePath]);
+  //     rethrow;
+  //   }
+
+  //   return storagePath;
+  // }
   Future<String> _uploadAndSaveMedia({
     required String destinationId,
     required File imageFile,
+    required int sortOrder,
+    required bool isPrimary,
     String? altText,
   }) async {
     final rawExt = imageFile.path.split('.').last.toLowerCase();
     final ext = (rawExt.isEmpty || rawExt.length > 5) ? 'jpg' : rawExt;
-    final fileName = '${const Uuid().v4()}.$ext';
-    final storagePath = 'destinations/$destinationId/$fileName';
+    final storagePath = 'destinations/$destinationId/${const Uuid().v4()}.$ext';
 
-    await _supabase.storage
-        .from('destination-image')
-        .upload(
+    await _supabase.storage.from('destination-image').upload(
           storagePath,
           imageFile,
           fileOptions: FileOptions(
@@ -140,30 +178,83 @@ class DestinationRepository {
         'media_type': 'photo',
         'storage_path': storagePath,
         'alt_text': altText,
-        'sort_order': 0,
-        'is_primary': true,
+        'sort_order': sortOrder,
+        'is_primary': isPrimary,
       });
+      return storagePath;
     } catch (e) {
       await _supabase.storage.from('destination-image').remove([storagePath]);
       rethrow;
     }
+  }
 
-    return storagePath;
+  Future<void> _syncMedia({
+    required String destinationId,
+    required List<DestinationPhotoItem> photos,
+    List<DestinationMediaModel> removedMedia = const [],
+    String? altText,
+  }) async {
+    final List<String> newlyUploadedPaths = [];
+
+    try {
+      if (removedMedia.isNotEmpty) {
+        await _supabase.storage
+            .from('destination-image')
+            .remove(removedMedia.map((m) => m.storagePath).toList());
+        await _supabase
+            .from('destination_media')
+            .delete()
+            .inFilter('id', removedMedia.map((m) => m.id).toList());
+      }
+
+      await _supabase
+          .from('destination_media')
+          .update({'is_primary': false})
+          .eq('destination_id', destinationId);
+
+      for (var i = 0; i < photos.length; i++) {
+        final item = photos[i];
+        if (item.isLocal) {
+          final path = await _uploadAndSaveMedia(
+            destinationId: destinationId,
+            imageFile: item.file!,
+            sortOrder: i,
+            isPrimary: i == 0,
+            altText: altText,
+          );
+          newlyUploadedPaths.add(path);
+        } else {
+          await _supabase
+              .from('destination_media')
+              .update({'sort_order': i, 'is_primary': i == 0})
+              .eq('id', item.media!.id);
+        }
+      }
+    } catch (e) {
+      if (newlyUploadedPaths.isNotEmpty) {
+        try {
+          await _supabase.storage
+              .from('destination-image')
+              .remove(newlyUploadedPaths);
+        } catch (_) {}
+      }
+      rethrow;
+    }
   }
 
   Future<void> createDestination(
     DestinationModel destination, {
-    File? imageFile,
+    List<DestinationPhotoItem> photos = const [],
   }) async {
     final newDestinationId = const Uuid().v4();
     try {
       final data = destination.toJson()..['id'] = newDestinationId;
       await _supabase.from('destinations').insert(data);
 
-      if (imageFile != null) {
-        await _uploadAndSaveMedia(
+      if (photos.isNotEmpty) {
+        await _syncMedia(
           destinationId: newDestinationId,
-          imageFile: imageFile,
+          photos: photos,
           altText: destination.nameId ?? destination.nameAr,
         );
       }
@@ -177,18 +268,7 @@ class DestinationRepository {
             .from('destinations')
             .delete()
             .eq('id', newDestinationId);
-        developer.log(
-          'Rollback berhasil menghapus destinasi id: $newDestinationId',
-          name: 'DestinationRepository',
-        );
-      } catch (rollbackError) {
-        developer.log(
-          'Gagal melakukan rollback destinasi id: $newDestinationId',
-          name: 'DestinationRepository',
-          error: rollbackError,
-        );
-      }
-
+      } catch (_) {}
       developer.log(
         'Gagal membuat destinasi baru',
         name: 'DestinationRepository',
@@ -201,7 +281,8 @@ class DestinationRepository {
 
   Future<void> updateDestination(
     DestinationModel destination, {
-    File? imageFile,
+    List<DestinationPhotoItem> photos = const [],
+    List<DestinationMediaModel> removedMedia = const [],
   }) async {
     try {
       final data = destination.toJson()..remove('id');
@@ -210,18 +291,12 @@ class DestinationRepository {
           .update(data)
           .eq('id', destination.id);
 
-      if (imageFile != null) {
-        await _supabase
-            .from('destination_media')
-            .update({'is_primary': false})
-            .eq('destination_id', destination.id);
-
-        await _uploadAndSaveMedia(
-          destinationId: destination.id,
-          imageFile: imageFile,
-          altText: destination.nameId ?? destination.nameAr,
-        );
-      }
+      await _syncMedia(
+        destinationId: destination.id,
+        photos: photos,
+        removedMedia: removedMedia,
+        altText: destination.nameId ?? destination.nameAr,
+      );
       developer.log(
         'Berhasil memperbarui destinasi id: ${destination.id}',
         name: 'DestinationRepository',
