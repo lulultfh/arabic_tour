@@ -5,6 +5,7 @@ import 'package:arabic_tour/bloc/destination/destination_state.dart';
 import 'package:arabic_tour/core/helper/format_currency.dart';
 import 'package:arabic_tour/core/services/localization_helper_service.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
+import 'package:arabic_tour/core/widget/custom_alert_dialog.dart';
 import 'package:arabic_tour/core/widget/custom_button.dart';
 import 'package:arabic_tour/core/widget/custom_textfield.dart';
 import 'package:arabic_tour/data/models/destination_media_model.dart';
@@ -84,7 +85,9 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
     super.initState();
     final dest = widget.destination;
 
-    _nameIdController = TextEditingController(text: dest?.nameId ?? '');
+    _nameIdController = TextEditingController(
+      text: dest?.nameId ?? dest?.nameAr ?? '',
+    );
     _descIdController = TextEditingController(text: dest?.descriptionId ?? '');
     _addressController = TextEditingController(text: dest?.address ?? '');
     _cityController = TextEditingController(text: dest?.city ?? 'Yogyakarta');
@@ -285,6 +288,16 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
         const SnackBar(content: Text('Tambahkan minimal 1 foto destinasi')),
       );
       return;
+    }
+
+    if (isEditMode) {
+      final confirmed = await CustomAlertDialog.showConfirmDialog(
+        context: context,
+        title: 'Simpan Perubahan',
+        content: 'Apakah Anda yakin ingin mengubah data destinasi ini?',
+        confirmText: 'Ya, Ubah',
+      );
+      if (confirmed != true || !mounted) return;
     }
 
     setState(() => _isTranslating = true);
@@ -690,9 +703,8 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
           hintText: 'Kota / Kabupaten',
           prefixIcon: Icons.location_city,
           borderColor: _softBorder,
-          validator: (val) => val == null || val.trim().isEmpty
-              ? 'Kota wajib diisi'
-              : null,
+          validator: (val) =>
+              val == null || val.trim().isEmpty ? 'Kota wajib diisi' : null,
         ),
         const SizedBox(height: 12),
         CustomTextField(
@@ -930,10 +942,10 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text(state.message)),
             );
-            Navigator.pop(context);
             context.read<DestinationBloc>().add(
                   FetchDestinations(isRefresh: true),
                 );
+            Navigator.pop(context, true);
           } else if (state is DestinationError) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text(state.message)),
