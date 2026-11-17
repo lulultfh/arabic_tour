@@ -87,7 +87,6 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
     );
   }
 
-  /// Langkah 1: Hitung & tampilkan pilihan rute di peta (seperti tampilan GMaps)
   Future<void> _fetchAndShowRoutes() async {
     if (!_hasValidDestinationCoords) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -123,13 +122,12 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
     }
   }
 
-  /// Langkah 2: Mulai live GPS tracking mengikuti pergerakan pengguna
   Future<void> _startLiveTracking() async {
     setState(() => _isLiveTracking = true);
 
     const locationSettings = LocationSettings(
       accuracy: LocationAccuracy.bestForNavigation,
-      distanceFilter: 5, // update setiap berpindah 5 meter
+      distanceFilter: 5,
     );
 
     _positionSubscription?.cancel();
@@ -142,7 +140,6 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
       setState(() => _userLocation = updatedLoc);
       _mapController.move(updatedLoc, 17.0);
 
-      // Perbarui rute & estimasi waktu dari posisi terbaru
       final updatedRoutes = await OsmRoutingService.getRoutes(
         origin: updatedLoc,
         destination: _destinationPoint,
@@ -215,7 +212,6 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
 
     final List<Polyline> polylines = [];
 
-    // Gambar rute alternatif terlebih dahulu agar berada di lapisan bawah
     for (int i = 0; i < _routes.length; i++) {
       if (i == _selectedRouteIndex) continue;
       polylines.add(
@@ -229,7 +225,6 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
       );
     }
 
-    // Gambar rute utama/terpilih di lapisan paling atas (biru tua pekat)
     final activeRoute = _routes[_selectedRouteIndex];
     polylines.add(
       Polyline(
@@ -247,7 +242,6 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
   List<Marker> _buildMarkers() {
     final List<Marker> markers = [];
 
-    // 1. Marker titik mulai (Posisi Pengguna)
     if (_userLocation != null) {
       markers.add(
         Marker(
@@ -272,7 +266,6 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
       );
     }
 
-    // 2. Marker tujuan (Destinasi)
     markers.add(
       Marker(
         point: _destinationPoint,
@@ -287,7 +280,6 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
       ),
     );
 
-    // 3. Callout badge durasi & jarak di atas jalur rute
     for (int i = 0; i < _routes.length; i++) {
       final route = _routes[i];
       final isSelected = i == _selectedRouteIndex;
@@ -324,7 +316,6 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
     return Scaffold(
       body: Stack(
         children: [
-          // Peta OpenStreetMap
           FlutterMap(
             mapController: _mapController,
             options: MapOptions(
@@ -342,7 +333,6 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
             ],
           ),
 
-          // Tombol Kembali
           Positioned(
             top: 44,
             left: 16,
@@ -355,7 +345,6 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
             ),
           ),
 
-          // Banner Info Live Tracking / Rute di Bagian Atas
           if (activeRoute != null)
             Positioned(
               top: 44,
@@ -435,7 +424,6 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
               ),
             ),
 
-          // Tombol Fokus Kamera ke Rute / Lokasi Pengguna
           if (_routes.isNotEmpty)
             Positioned(
               right: 16,
@@ -451,11 +439,10 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
               ),
             ),
 
-          // Bottom Sheet Informasi Destinasi
           DraggableScrollableSheet(
             initialChildSize: 0.42,
             minChildSize: 0.25,
-            maxChildSize: 0.75,
+            maxChildSize: 0.85,
             builder: (context, scrollController) {
               return ScrollableInfo(
                 scrollController: scrollController,
@@ -470,7 +457,8 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
                 rating: widget.destination.ratingAvg,
                 features: const ['Mushola', 'Restoran', 'Area Parkir'],
                 actionButtonText: _actionButtonLabel,
-                imageUrl: widget.destination.primaryImageUrl ?? '',
+                imageUrl: widget.destination.primaryImageUrl,
+                imageUrls: widget.destination.galleryImageUrls,
                 onActionPressed: _handleActionButton,
               );
             },
@@ -481,7 +469,6 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
   }
 }
 
-/// Widget callout badge waktu & jarak di atas jalur rute (biru untuk aktif, putih untuk alternatif)
 class _RouteCalloutBadge extends StatelessWidget {
   final String durationText;
   final String distanceText;
