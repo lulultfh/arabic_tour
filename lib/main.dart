@@ -1,13 +1,28 @@
 import 'dart:io';
-
+import 'dart:ui' as ui;
 import 'package:arabic_tour/bloc/auth/auth_bloc.dart';
+import 'package:arabic_tour/bloc/maps/maps_bloc.dart';
+import 'package:arabic_tour/bloc/prayer_today/prayer_today_bloc.dart';
+import 'package:arabic_tour/bloc/qibla/qibla_bloc.dart';
 import 'package:arabic_tour/bloc/profile/profile_bloc.dart';
+import 'package:arabic_tour/bloc/language/language_bloc.dart';
+import 'package:arabic_tour/bloc/qibla/qibla_bloc.dart';
+import 'package:arabic_tour/bloc/mosque/mosque_bloc.dart';
+import 'package:arabic_tour/data/repositories/maps_repository.dart';
+import 'package:arabic_tour/data/repositories/prayer_repository.dart';
+import 'package:arabic_tour/data/repositories/qibla_repository.dart';
+import 'package:arabic_tour/data/repositories/mosque_repository.dart';
 import 'package:arabic_tour/data/repositories/profile_repository.dart';
+import 'package:arabic_tour/core/widget/bottom_bar.dart';
 import 'package:arabic_tour/data/repositories/user_repository.dart';
+import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:arabic_tour/ui/auth/login_page.dart';
+import 'package:arabic_tour/ui/maps/maps_page.dart';
+import 'package:arabic_tour/ui/profile/profile_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart'; 
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -19,7 +34,8 @@ class MyHttpOverrides extends HttpOverrides {
   @override
   HttpClient createHttpClient(SecurityContext? context) {
     return super.createHttpClient(context)
-      ..badCertificateCallback = (X509Certificate cert, String host, int port) => true;
+      ..badCertificateCallback =
+          (X509Certificate cert, String host, int port) => true;
   }
 }
 
@@ -27,14 +43,14 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   HttpOverrides.global = MyHttpOverrides();
-  
+
   await initializeDateFormatting('id_ID', null);
   Intl.defaultLocale = 'id_ID';
 
   await dotenv.load(fileName: ".env");
 
   await Supabase.initialize(
-    url: dotenv.env['SUPABASE_URL'] ?? '', 
+    url: dotenv.env['SUPABASE_URL'] ?? '',
     anonKey: dotenv.env['SUPABASE_ANON_KEY'] ?? '',
   );
 
@@ -43,14 +59,19 @@ void main() async {
     storageDirectory: HydratedStorageDirectory(directory.path),
   );
 
-  final storage = const FlutterSecureStorage();
+  const storage = FlutterSecureStorage();
   String? token = await storage.read(key: 'auth_token');
   String? role = await storage.read(key: 'user_role');
 
   if (token != null) {
-    await Supabase.instance.client.auth.recoverSession(token);
+    try {
+      await Supabase.instance.client.auth.recoverSession(token);
+    } catch (e) {
+      await storage.delete(key: 'auth_token');
+      token = null;
+    }
   }
-  
+
   runApp(MyApp(isLoggedIn: token != null, userRole: role));
 }
 
@@ -65,10 +86,44 @@ class MyApp extends StatelessWidget {
       providers: [
         BlocProvider(create: (context) => AuthBloc(repository: AuthRepository())),
         BlocProvider(create: (context) => ProfileBloc(repository: ProfileRepository())),
+        BlocProvider(create: (context) => LanguageBloc()),
+        BlocProvider(create: (context) => MapsBloc(mapsRepository: MapsRepository(),)..add(const LoadMapsData())),
+        BlocProvider(create: (context) => PrayerTodayBloc(repository: PrayerRepository())),
+        BlocProvider(create:(context) => QiblaBloc(repository: QiblaRepository()),),
+        BlocProvider(create: (context) => MosqueBloc(repository: MosqueRepository())),
       ],
-      child: const MaterialApp(
-        debugShowCheckedModeBanner: false,
-        home: LoginPage(),
+      child: BlocBuilder<LanguageBloc, LanguageState>(
+        builder: (context, languageState) {
+          return MaterialApp(
+            debugShowCheckedModeBanner: false,
+            locale: languageState.locale,
+            localizationsDelegates: [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: const [
+              Locale('id', ''),
+              Locale('en', ''),
+              Locale('ar', ''),
+            ],
+            builder: (context, child) {
+              return Directionality(
+                textDirection: languageState.locale.languageCode == 'ar'
+                    ? ui.TextDirection.rtl
+                    : ui.TextDirection.ltr,
+                child: child!,
+              );
+            },
+            initialRoute: isLoggedIn ? '/home' : '/login',
+            routes: {
+              '/login': (context) => const LoginPage(),
+              '/home': (context) => const ProfilePage(), 
+              '/maps': (context) => const MapsPage(),
+            },
+          );
+        },
       ),
     );
   }

@@ -5,6 +5,7 @@ import 'package:arabic_tour/bloc/language/language_bloc.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/core/theme/images.dart';
 import 'package:arabic_tour/core/theme/text.dart';
+import 'package:arabic_tour/core/widget/bottom_bar.dart';
 import 'package:arabic_tour/core/widget/custom_button.dart';
 import 'package:arabic_tour/core/widget/custom_loading.dart';
 import 'package:arabic_tour/core/widget/custom_textfield.dart';
@@ -13,7 +14,7 @@ import 'package:arabic_tour/core/widget/photo_background.dart';
 import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:arabic_tour/ui/auth/register_page.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart'; 
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class LoginPage extends StatefulWidget {
