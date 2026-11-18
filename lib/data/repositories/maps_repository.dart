@@ -24,7 +24,10 @@ class MapsRepository {
     try {
       final destData = await _supabase.from('destinations').select();
       for (var item in destData) {
-        allPlaces.add(PlaceModel.fromSupabase(item, 'destination'));
+        final destination = PlaceModel.fromDestination(item);
+        if (destination != null) {
+          allPlaces.add(destination);
+        }
       }
 
       final restData = await _supabase.from('restaurants').select();

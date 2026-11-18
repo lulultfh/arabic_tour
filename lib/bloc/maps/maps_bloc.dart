@@ -5,14 +5,16 @@ import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
-import 'package:latlong2/latlong.dart';
+import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:latlong2/latlong.dart';
 
 part 'maps_event.dart';
 part 'maps_state.dart';
 
 class MapsBloc extends Bloc<MapsEvent, MapsState> {
   final MapsRepository mapsRepository;
+  final Geocoding _geocoding = Geocoding();
 
   MapsBloc({required this.mapsRepository}) : super(MapsInitial()) {
     on<LoadMapsData>(_onLoadMapsData);
@@ -63,6 +65,9 @@ class MapsBloc extends Bloc<MapsEvent, MapsState> {
         throw Exception('Izin akses lokasi ditolak.');
       }
     }
+    if (permission == LocationPermission.deniedForever) {
+      throw Exception('Izin lokasi diblokir permanen di pengaturan.');
+    }
     return Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
   }
 
@@ -71,15 +76,19 @@ class MapsBloc extends Bloc<MapsEvent, MapsState> {
     Emitter<MapsState> emit,
   ) async {
     emit(MapsLoadInProgress());
+
+    LatLng userLoc;
+    String currentCity = 'Yogyakarta';
+
+    // 1. Blok Khusus Deteksi GPS & Nama Kota
     try {
-      // 1. Cek & Ambil GPS
-      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
         emit(const MapsLoadFailure('Layanan GPS perangkat tidak aktif.'));
         return;
       }
 
-      LocationPermission permission = await Geolocator.checkPermission();
+      var permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
         if (permission == LocationPermission.denied) {
@@ -88,47 +97,95 @@ class MapsBloc extends Bloc<MapsEvent, MapsState> {
         }
       }
 
-      Position position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
-      );
-      LatLng userLoc = LatLng(position.latitude, position.longitude);
-
-      // 2. Ambil data tempat dari Repository (Supabase)
-      List<PlaceModel> places = await mapsRepository.getNearbyPlaces();
-
-      // 3. Buat Marker untuk Peta
-      List<Marker> markers = [
-        // Marker Posisi Pengguna
-        Marker(
-          point: userLoc,
-          width: 40,
-          height: 40,
-          child: const Icon(Icons.my_location, color: Colors.blue, size: 30),
-        ),
-      ];
-
-      for (var place in places) {
-        markers.add(
-          Marker(
-            point: LatLng(place.latitude, place.longitude),
-            width: 40,
-            height: 40,
-            child: Icon(
-              place.category == 'mosque' ? Icons.mosque : Icons.place,
-              color: place.category == 'mosque' ? Colors.green : Colors.red,
-              size: 35,
-            ),
-          ),
+      if (permission == LocationPermission.deniedForever) {
+        emit(
+          const MapsLoadFailure('Izin lokasi diblokir permanen di pengaturan.'),
         );
+        return;
       }
 
-      emit(MapsLoadSuccess(
+      Position? position;
+      try {
+        position = await Geolocator.getCurrentPosition(
+          desiredAccuracy: LocationAccuracy.medium,
+          timeLimit: const Duration(seconds: 8),
+        );
+      } catch (_) {
+        // Fallback ke posisi terakhir yang tersimpan di perangkat jika sinyal GPS lambat
+        position = await Geolocator.getLastKnownPosition();
+      }
+
+      if (position == null) {
+        emit(const MapsLoadFailure('Sinyal GPS tidak ditemukan.'));
+        return;
+      }
+
+      userLoc = LatLng(position.latitude, position.longitude);
+
+      try {
+        final placemarks = await _geocoding.placemarkFromCoordinates(
+          position.latitude,
+          position.longitude,
+        );
+        if (placemarks.isNotEmpty) {
+          final rawCity =
+              placemarks.first.subAdministrativeArea ??
+              placemarks.first.locality ??
+              '';
+          final cleaned = rawCity
+              .replaceAll('Kabupaten ', '')
+              .replaceAll('Kota ', '')
+              .trim();
+          if (cleaned.isNotEmpty) {
+            currentCity = cleaned;
+          }
+        }
+      } catch (e) {
+        debugPrint('Gagal reverse geocoding: $e');
+      }
+    } catch (e) {
+      debugPrint('Error GPS MapsBloc: $e');
+      emit(MapsLoadFailure('Gagal deteksi GPS: $e'));
+      return;
+    }
+
+    // 2. Blok Terpisah untuk Data Tempat (Jika DB error, nama kota tetap tampil)
+    List<PlaceModel> places = [];
+    try {
+      places = await mapsRepository.getNearbyPlaces();
+    } catch (e) {
+      debugPrint('Error getNearbyPlaces di MapsBloc: $e');
+    }
+
+    // 3. Susun Marker Peta
+    final List<Marker> markers = [
+      Marker(
+        point: userLoc,
+        width: 40,
+        height: 40,
+        child: const Icon(Icons.my_location, color: Colors.blue, size: 30),
+      ),
+      ...places.map(
+        (place) => Marker(
+          point: LatLng(place.latitude, place.longitude),
+          width: 40,
+          height: 40,
+          child: Icon(
+            place.category == 'mosque' ? Icons.mosque : Icons.place,
+            color: place.category == 'mosque' ? Colors.green : Colors.red,
+            size: 35,
+          ),
+        ),
+      ),
+    ];
+
+    emit(
+      MapsLoadSuccess(
         userLocation: userLoc,
         markers: markers,
         places: places,
-      ));
-    } catch (e) {
-      emit(MapsLoadFailure('Terjadi kesalahan: $e'));
-    }
+        cityName: currentCity,
+      ),
+    );
   }
 }
