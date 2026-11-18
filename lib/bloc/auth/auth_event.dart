@@ -12,6 +12,8 @@ class LoginRequested extends AuthEvent{
   List<Object> get props => [email, password];
 }
 class GoogleLoginRequested extends AuthEvent{}
+class AppleLoginRequested extends AuthEvent{}
+class GuestLoginRequested extends AuthEvent{}
 class RegisterRequested extends AuthEvent{
   final String full_name, phone, email, password, nationality, preferred_language;
   RegisterRequested(this.full_name, this.phone, this.email, this.password, this.nationality, this.preferred_language);

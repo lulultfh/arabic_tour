@@ -44,6 +44,7 @@ class LocationPickerPage extends StatefulWidget {
 class _LocationPickerPageState extends State<LocationPickerPage> {
   final MapController _mapController = MapController();
   final TextEditingController _searchController = TextEditingController();
+  final Geocoding _geocoding = Geocoding();
 
   late LatLng _selectedPoint;
   String _address = '';
@@ -113,82 +114,86 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
   Future<void> _reverseGeocode(LatLng point) async {
     setState(() => _isLoadingAddress = true);
     try {
-      final placemarks = await placemarkFromCoordinates(
-        point.latitude,
-        point.longitude,
-      );
+      try {
+        final placemarks = await _geocoding.placemarkFromCoordinates(
+          point.latitude,
+          point.longitude,
+        );
 
-      if (placemarks.isNotEmpty) {
-        final place = placemarks.first;
-        final streetParts = [
-          if ((place.street ?? '').isNotEmpty) place.street!,
-          if ((place.subLocality ?? '').isNotEmpty) place.subLocality!,
-          if ((place.locality ?? '').isNotEmpty) place.locality!,
-        ];
+        if (placemarks.isNotEmpty) {
+          final place = placemarks.first;
+          final streetParts = [
+            if ((place.street ?? '').isNotEmpty) place.street!,
+            if ((place.subLocality ?? '').isNotEmpty) place.subLocality!,
+            if ((place.locality ?? '').isNotEmpty) place.locality!,
+          ];
 
-        final rawCity = place.subAdministrativeArea ?? place.locality ?? '';
-        final cleanCity = rawCity
-            .replaceAll('Kabupaten ', '')
-            .replaceAll('Kota ', '')
-            .trim();
+          final rawCity = place.subAdministrativeArea ?? place.locality ?? '';
+          final cleanCity = rawCity
+              .replaceAll('Kabupaten ', '')
+              .replaceAll('Kota ', '')
+              .trim();
 
-        if (!mounted) return;
-        setState(() {
-          _address = streetParts.join(', ');
-          if (cleanCity.isNotEmpty) _city = cleanCity;
-          if ((place.administrativeArea ?? '').isNotEmpty) {
-            _province = place.administrativeArea!;
-          }
-          if ((place.country ?? '').isNotEmpty) {
-            _country = place.country!;
-          }
+          if (!mounted) return;
+          setState(() {
+            _address = streetParts.join(', ');
+            if (cleanCity.isNotEmpty) _city = cleanCity;
+            if ((place.administrativeArea ?? '').isNotEmpty) {
+              _province = place.administrativeArea!;
+            }
+            if ((place.country ?? '').isNotEmpty) {
+              _country = place.country!;
+            }
+          });
+          return;
+        }
+      } catch (_) {}
+
+      final client = HttpClient()
+        ..connectionTimeout = const Duration(seconds: 6);
+      try {
+        final uri = Uri.https('nominatim.openstreetmap.org', '/reverse', {
+          'format': 'jsonv2',
+          'lat': point.latitude.toString(),
+          'lon': point.longitude.toString(),
+          'accept-language': 'id',
         });
-        return;
+        final request = await client.getUrl(uri);
+        request.headers.set('User-Agent', 'ArabicTourApp/1.0');
+        final response = await request.close();
+
+        if (response.statusCode == 200) {
+          final body = await response.transform(utf8.decoder).join();
+          final data = jsonDecode(body) as Map<String, dynamic>;
+          final addr = (data['address'] as Map<String, dynamic>?) ?? {};
+
+          final road = addr['road'] ?? addr['pedestrian'] ?? '';
+          final village = addr['village'] ?? addr['suburb'] ?? '';
+          final city = (addr['city'] ?? addr['county'] ?? addr['town'] ?? '')
+              .toString()
+              .replaceAll('Kabupaten ', '')
+              .replaceAll('Kota ', '')
+              .trim();
+
+          if (!mounted) return;
+          setState(() {
+            _address = [
+              road,
+              village,
+            ].where((e) => e.toString().isNotEmpty).join(', ');
+            if (city.isNotEmpty) _city = city;
+            if ((addr['state'] ?? '').toString().isNotEmpty) {
+              _province = addr['state'].toString();
+            }
+            if ((addr['country'] ?? '').toString().isNotEmpty) {
+              _country = addr['country'].toString();
+            }
+          });
+        }
+      } catch (_) {} finally {
+        client.close();
       }
-    } catch (_) {}
-
-    final client = HttpClient()..connectionTimeout = const Duration(seconds: 6);
-    try {
-      final uri = Uri.https('nominatim.openstreetmap.org', '/reverse', {
-        'format': 'jsonv2',
-        'lat': point.latitude.toString(),
-        'lon': point.longitude.toString(),
-        'accept-language': 'id',
-      });
-      final request = await client.getUrl(uri);
-      request.headers.set('User-Agent', 'ArabicTourApp/1.0');
-      final response = await request.close();
-
-      if (response.statusCode == 200) {
-        final body = await response.transform(utf8.decoder).join();
-        final data = jsonDecode(body) as Map<String, dynamic>;
-        final addr = (data['address'] as Map<String, dynamic>?) ?? {};
-
-        final road = addr['road'] ?? addr['pedestrian'] ?? '';
-        final village = addr['village'] ?? addr['suburb'] ?? '';
-        final city = (addr['city'] ?? addr['county'] ?? addr['town'] ?? '')
-            .toString()
-            .replaceAll('Kabupaten ', '')
-            .replaceAll('Kota ', '')
-            .trim();
-
-        if (!mounted) return;
-        setState(() {
-          _address = [
-            road,
-            village,
-          ].where((e) => e.toString().isNotEmpty).join(', ');
-          if (city.isNotEmpty) _city = city;
-          if ((addr['state'] ?? '').toString().isNotEmpty) {
-            _province = addr['state'].toString();
-          }
-          if ((addr['country'] ?? '').toString().isNotEmpty) {
-            _country = addr['country'].toString();
-          }
-        });
-      }
-    } catch (_) {} finally {
-      client.close();
+    } finally {
       if (mounted) setState(() => _isLoadingAddress = false);
     }
   }
@@ -201,57 +206,63 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
     setState(() => _isSearching = true);
 
     try {
-      final locations = await locationFromAddress(query);
-      if (locations.isNotEmpty) {
-        final target = LatLng(
-          locations.first.latitude,
-          locations.first.longitude,
-        );
-        setState(() => _selectedPoint = target);
-        _mapController.move(target, 16.0);
-        await _reverseGeocode(target);
-        return;
-      }
-    } catch (_) {}
-
-    final client = HttpClient()..connectionTimeout = const Duration(seconds: 6);
-    try {
-      final uri = Uri.https('nominatim.openstreetmap.org', '/search', {
-        'q': query,
-        'format': 'jsonv2',
-        'limit': '1',
-        'accept-language': 'id',
-      });
-      final request = await client.getUrl(uri);
-      request.headers.set('User-Agent', 'ArabicTourApp/1.0');
-      final response = await request.close();
-
-      if (response.statusCode == 200) {
-        final body = await response.transform(utf8.decoder).join();
-        final list = jsonDecode(body) as List<dynamic>;
-        if (list.isNotEmpty) {
-          final item = list.first as Map<String, dynamic>;
-          final newPoint = LatLng(
-            double.parse(item['lat'].toString()),
-            double.parse(item['lon'].toString()),
+      try {
+        final locations = await _geocoding.locationFromAddress(query);
+        if (locations.isNotEmpty) {
+          final target = LatLng(
+            locations.first.latitude,
+            locations.first.longitude,
           );
-          setState(() => _selectedPoint = newPoint);
-          _mapController.move(newPoint, 16.0);
-          await _reverseGeocode(newPoint);
-        } else if (mounted) {
+          if (!mounted) return;
+          setState(() => _selectedPoint = target);
+          _mapController.move(target, 16.0);
+          await _reverseGeocode(target);
+          return;
+        }
+      } catch (_) {}
+
+      final client = HttpClient()
+        ..connectionTimeout = const Duration(seconds: 6);
+      try {
+        final uri = Uri.https('nominatim.openstreetmap.org', '/search', {
+          'q': query,
+          'format': 'jsonv2',
+          'limit': '1',
+          'accept-language': 'id',
+        });
+        final request = await client.getUrl(uri);
+        request.headers.set('User-Agent', 'ArabicTourApp/1.0');
+        final response = await request.close();
+
+        if (response.statusCode == 200) {
+          final body = await response.transform(utf8.decoder).join();
+          final list = jsonDecode(body) as List<dynamic>;
+          if (list.isNotEmpty) {
+            final item = list.first as Map<String, dynamic>;
+            final newPoint = LatLng(
+              double.parse(item['lat'].toString()),
+              double.parse(item['lon'].toString()),
+            );
+            if (!mounted) return;
+            setState(() => _selectedPoint = newPoint);
+            _mapController.move(newPoint, 16.0);
+            await _reverseGeocode(newPoint);
+          } else if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Lokasi tidak ditemukan')),
+            );
+          }
+        }
+      } catch (_) {
+        if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Lokasi tidak ditemukan')),
+            const SnackBar(content: Text('Gagal mencari lokasi')),
           );
         }
-      }
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('Gagal mencari lokasi')));
+      } finally {
+        client.close();
       }
     } finally {
-      client.close();
       if (mounted) setState(() => _isSearching = false);
     }
   }

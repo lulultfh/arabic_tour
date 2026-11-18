@@ -1,3 +1,4 @@
+import 'package:arabic_tour/data/models/osm_mosque.dart';
 import 'package:arabic_tour/data/models/place_model.dart';
 import 'package:arabic_tour/data/repositories/maps_repository.dart';
 import 'package:bloc/bloc.dart';
@@ -13,9 +14,61 @@ part 'maps_state.dart';
 
 class MapsBloc extends Bloc<MapsEvent, MapsState> {
   final MapsRepository mapsRepository;
+  final Geocoding _geocoding = Geocoding();
 
   MapsBloc({required this.mapsRepository}) : super(MapsInitial()) {
     on<LoadMapsData>(_onLoadMapsData);
+    on<SearchOsmMosques>(_onSearchOsmMosques);
+    on<SearchNearbyOsmMosques>(_onSearchNearbyOsmMosques);
+  }
+
+  Future<void> _onSearchOsmMosques(
+    SearchOsmMosques event,
+    Emitter<MapsState> emit,
+  ) async {
+    emit(MapsLoadInProgress());
+    try {
+      final result = await mapsRepository.searchMosquesByCity(
+        city: event.city,
+        country: event.country,
+      );
+      emit(MapsOsmMosquesLoaded(center: result.center, mosques: result.mosques));
+    } catch (e) {
+      emit(MapsLoadFailure('Gagal mencari masjid di OpenStreetMap: $e'));
+    }
+  }
+
+  Future<void> _onSearchNearbyOsmMosques(
+    SearchNearbyOsmMosques event,
+    Emitter<MapsState> emit,
+  ) async {
+    emit(MapsLoadInProgress());
+    try {
+      final position = await _currentPosition();
+      final result = await mapsRepository.searchNearbyMosques(
+        center: LatLng(position.latitude, position.longitude),
+      );
+      emit(MapsOsmMosquesLoaded(center: result.center, mosques: result.mosques));
+    } catch (e) {
+      emit(MapsLoadFailure('Gagal mencari masjid terdekat: $e'));
+    }
+  }
+
+  Future<Position> _currentPosition() async {
+    if (!await Geolocator.isLocationServiceEnabled()) {
+      throw Exception('Layanan GPS perangkat tidak aktif.');
+    }
+    var permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied) {
+        throw Exception('Izin akses lokasi ditolak.');
+      }
+    }
+    if (permission == LocationPermission.deniedForever) {
+      throw Exception('Izin lokasi diblokir permanen di pengaturan.');
+    }
+    return Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
   }
 
   Future<void> _onLoadMapsData(
@@ -70,7 +123,7 @@ class MapsBloc extends Bloc<MapsEvent, MapsState> {
       userLoc = LatLng(position.latitude, position.longitude);
 
       try {
-        final placemarks = await placemarkFromCoordinates(
+        final placemarks = await _geocoding.placemarkFromCoordinates(
           position.latitude,
           position.longitude,
         );
@@ -78,11 +131,14 @@ class MapsBloc extends Bloc<MapsEvent, MapsState> {
           final rawCity =
               placemarks.first.subAdministrativeArea ??
               placemarks.first.locality ??
-              'Lokasi Anda';
-          currentCity = rawCity
+              '';
+          final cleaned = rawCity
               .replaceAll('Kabupaten ', '')
               .replaceAll('Kota ', '')
               .trim();
+          if (cleaned.isNotEmpty) {
+            currentCity = cleaned;
+          }
         }
       } catch (e) {
         debugPrint('Gagal reverse geocoding: $e');

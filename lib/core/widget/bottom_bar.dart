@@ -9,6 +9,7 @@ import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/data/models/user_model.dart';
 import 'package:arabic_tour/data/repositories/user_repository.dart';
 import 'package:arabic_tour/ui/dashboard_page.dart';
+import 'package:arabic_tour/ui/prayer/prayer_page.dart';
 
 
 class MainNavigationScreen extends StatefulWidget {
@@ -27,7 +28,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   final List<Widget> pages = const [
     DashboardPage(),
     DestinationPage(),
-    DashboardPage(),
+    PrayerPage(),
     FavoritePage(),
     ProfilePage()
   ];

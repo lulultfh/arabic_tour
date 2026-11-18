@@ -238,6 +238,12 @@ abstract class AppLocalizations {
   /// **'Pilih kewarganegaraan'**
   String get selectNationality;
 
+  /// No description provided for @nationalityRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Silakan pilih kewarganegaraan'**
+  String get nationalityRequired;
+
   /// No description provided for @saveChanges.
   ///
   /// In id, this message translates to:
@@ -285,6 +291,222 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Dengan mengunduh, mendaftar, atau menggunakan aplikasi Arabic Tour, Anda dianggap telah membaca, memahami, dan menyetujui seluruh syarat dan ketentuan yang berlaku. Anda bertanggung jawab penuh atas kerahasiaan akun dan data pribadi Anda selama menggunakan layanan kami. Kami senantiasa berupaya menjaga keamanan informasi serta memberikan layanan terbaik, namun Arabic Tour tidak bertanggung jawab atas kendala di luar kendali wajar kami. Ketentuan ini dapat diperbarui sewaktu-waktu demi meningkatkan kenyamanan dan keamanan pengguna di dalam aplikasi.'**
   String get termsContent;
+
+  /// No description provided for @chooseLanguage.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih bahasa'**
+  String get chooseLanguage;
+
+  /// No description provided for @continueLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Lanjutkan'**
+  String get continueLabel;
+
+  /// No description provided for @languageChangeLater.
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu bisa mengubahnya kapan saja di Pengaturan.'**
+  String get languageChangeLater;
+
+  /// No description provided for @onboardingSkip.
+  ///
+  /// In id, this message translates to:
+  /// **'Lewati'**
+  String get onboardingSkip;
+
+  /// No description provided for @onboardingNext.
+  ///
+  /// In id, this message translates to:
+  /// **'Berikutnya'**
+  String get onboardingNext;
+
+  /// No description provided for @onboardingDiscoverTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Jelajahi Indonesia'**
+  String get onboardingDiscoverTitle;
+
+  /// No description provided for @onboardingDiscoverDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Temukan destinasi populer, atraksi terdekat, dan favorit lokal dalam satu tempat.'**
+  String get onboardingDiscoverDesc;
+
+  /// No description provided for @onboardingHalalTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Wisata Ramah Muslim'**
+  String get onboardingHalalTitle;
+
+  /// No description provided for @onboardingHalalDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Temukan makanan halal, masjid, jadwal salat, dan arah kiblat di mana pun kamu berada.'**
+  String get onboardingHalalDesc;
+
+  /// No description provided for @onboardingStartTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Mulai Perjalananmu'**
+  String get onboardingStartTitle;
+
+  /// No description provided for @onboardingStartDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk untuk menyimpan favoritmu, atau jelajahi sebagai tamu.'**
+  String get onboardingStartDesc;
+
+  /// No description provided for @continueWithGoogle.
+  ///
+  /// In id, this message translates to:
+  /// **'Lanjutkan dengan Google'**
+  String get continueWithGoogle;
+
+  /// No description provided for @continueWithApple.
+  ///
+  /// In id, this message translates to:
+  /// **'Lanjutkan dengan Apple'**
+  String get continueWithApple;
+
+  /// No description provided for @continueWithEmail.
+  ///
+  /// In id, this message translates to:
+  /// **'Lanjutkan dengan Email'**
+  String get continueWithEmail;
+
+  /// No description provided for @browseAsGuest.
+  ///
+  /// In id, this message translates to:
+  /// **'Jelajahi sebagai Tamu'**
+  String get browseAsGuest;
+
+  /// No description provided for @loginTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk ke akun Anda'**
+  String get loginTitle;
+
+  /// No description provided for @loginSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan email dan kata sandi untuk melanjutkan.'**
+  String get loginSubtitle;
+
+  /// No description provided for @emailRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Email tidak boleh kosong'**
+  String get emailRequired;
+
+  /// No description provided for @invalidEmailFormat.
+  ///
+  /// In id, this message translates to:
+  /// **'Format email tidak valid'**
+  String get invalidEmailFormat;
+
+  /// No description provided for @password.
+  ///
+  /// In id, this message translates to:
+  /// **'Kata sandi'**
+  String get password;
+
+  /// No description provided for @passwordRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Kata sandi tidak boleh kosong'**
+  String get passwordRequired;
+
+  /// No description provided for @passwordMinLength.
+  ///
+  /// In id, this message translates to:
+  /// **'Kata sandi minimal 6 karakter'**
+  String get passwordMinLength;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In id, this message translates to:
+  /// **'Lupa kata sandi?'**
+  String get forgotPassword;
+
+  /// No description provided for @noAccount.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum punya akun? '**
+  String get noAccount;
+
+  /// No description provided for @signIn.
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk'**
+  String get signIn;
+
+  /// No description provided for @signUp.
+  ///
+  /// In id, this message translates to:
+  /// **'Daftar'**
+  String get signUp;
+
+  /// No description provided for @loginSuccess.
+  ///
+  /// In id, this message translates to:
+  /// **'Selamat datang kembali, {name}!'**
+  String loginSuccess(Object name);
+
+  /// No description provided for @registerTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat akun'**
+  String get registerTitle;
+
+  /// No description provided for @registerSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Bergabung untuk menyimpan destinasi favoritmu.'**
+  String get registerSubtitle;
+
+  /// No description provided for @confirmPassword.
+  ///
+  /// In id, this message translates to:
+  /// **'Konfirmasi kata sandi'**
+  String get confirmPassword;
+
+  /// No description provided for @confirmPasswordRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Konfirmasi kata sandi tidak boleh kosong'**
+  String get confirmPasswordRequired;
+
+  /// No description provided for @passwordMismatch.
+  ///
+  /// In id, this message translates to:
+  /// **'Kata sandi tidak cocok'**
+  String get passwordMismatch;
+
+  /// No description provided for @alreadyHaveAccount.
+  ///
+  /// In id, this message translates to:
+  /// **'Sudah punya akun? '**
+  String get alreadyHaveAccount;
+
+  /// No description provided for @registrationSuccess.
+  ///
+  /// In id, this message translates to:
+  /// **'Registrasi berhasil!'**
+  String get registrationSuccess;
+
+  /// No description provided for @nameTooShort.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama minimal 2 karakter'**
+  String get nameTooShort;
+
+  /// No description provided for @invalidPhoneNumber.
+  ///
+  /// In id, this message translates to:
+  /// **'Nomor telepon minimal 10 digit'**
+  String get invalidPhoneNumber;
 }
 
 class _AppLocalizationsDelegate

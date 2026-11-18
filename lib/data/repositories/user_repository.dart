@@ -78,16 +78,68 @@ class AuthRepository {
     return UserModel.fromJson({...data, 'email': email});
   }
 
-  Future<void> signInWithGoogle() async {
+  Future<void> signInWithGoogle() =>
+      _signInWithOAuth(OAuthProvider.google, 'Google');
+
+  Future<void> signInWithApple() =>
+      _signInWithOAuth(OAuthProvider.apple, 'Apple');
+
+  Future<void> _signInWithOAuth(OAuthProvider provider, String label) async {
     try {
       await _supabase.auth.signInWithOAuth(
-        OAuthProvider.google,
+        provider,
         redirectTo: 'io.supabase.arabictour://login-callback',
       );
     } on AuthException catch (e) {
       throw Exception(e.message);
     } catch (e) {
-      throw Exception('Terjadi kesalahan saat Google Sign-In: $e');
+      throw Exception('Terjadi kesalahan saat $label Sign-In: $e');
+    }
+  }
+
+  /// OAuth membuka browser; sesi baru ada setelah kembali lewat deep link.
+  /// Menunggu sesi itu lalu mengembalikan profil user.
+  Future<UserModel> waitForOAuthSession({
+    Duration timeout = const Duration(minutes: 3),
+  }) async {
+    final auth = _supabase.auth;
+    if (auth.currentSession == null) {
+      await auth.onAuthStateChange
+          .firstWhere((data) => data.session != null)
+          .timeout(timeout);
+    }
+    final user = auth.currentUser!;
+    return _fetchUserFromTable(user.id, user.email ?? '');
+  }
+
+  /// Guest Mode = anonymous sign-in Supabase (aktifkan di dashboard).
+  /// Kalau baris profiles belum ada, dipakai profil tamu sementara.
+  Future<UserModel> signInAsGuest() async {
+    try {
+      final AuthResponse response = await _supabase.auth.signInAnonymously();
+      final user = response.user;
+      if (user == null) {
+        throw const AuthException('Login tamu gagal, user kosong.');
+      }
+      try {
+        return await _fetchUserFromTable(user.id, '');
+      } catch (_) {
+        return UserModel(
+          id: user.id,
+          full_name: 'Guest',
+          email: '',
+          phone: '',
+          nationality: '',
+          avatar_url: '',
+          preferred_language: 'ar',
+          is_active: true,
+          role: 'guest',
+        );
+      }
+    } on AuthException catch (e) {
+      throw Exception(e.message);
+    } catch (e) {
+      throw Exception('Terjadi kesalahan saat login tamu: $e');
     }
   }
 

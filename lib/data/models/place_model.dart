@@ -25,8 +25,8 @@ class PlaceModel {
       id: map['id'].toString(),
       name: map['name'] ?? 'Tanpa Nama',
       category: categoryType,
-      latitude: (map['latitude'] as num).toDouble(),
-      longitude: (map['longitude'] as num).toDouble(),
+      latitude: (map['latitude'] as num?)?.toDouble() ?? 0.0,
+      longitude: (map['longitude'] as num?)?.toDouble() ?? 0.0,
       address: map['address'] ?? map['location'],
       image: map['image_url'] ?? map['photo'],
     );
@@ -88,8 +88,8 @@ class PlaceModel {
       id: element['id'].toString(),
       name: element['tags']?['name'] ?? 'Fasilitas Sekitar',
       category: element['tags']?['amenity'] ?? 'osm_place',
-      latitude: (element['lat'] as num).toDouble(),
-      longitude: (element['lon'] as num).toDouble(),
+      latitude: (element['lat'] as num?)?.toDouble() ?? 0.0,
+      longitude: (element['lon'] as num?)?.toDouble() ?? 0.0,
       address: element['tags']?['addr:street'] ?? 'Area Sekitar',
       image: null,
     );

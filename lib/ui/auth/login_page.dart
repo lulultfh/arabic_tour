@@ -1,16 +1,18 @@
 import 'package:arabic_tour/bloc/auth/auth_bloc.dart';
 import 'package:arabic_tour/bloc/auth/auth_event.dart';
 import 'package:arabic_tour/bloc/auth/auth_state.dart';
+import 'package:arabic_tour/bloc/language/language_bloc.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
+import 'package:arabic_tour/core/theme/images.dart';
 import 'package:arabic_tour/core/theme/text.dart';
 import 'package:arabic_tour/core/widget/bottom_bar.dart';
 import 'package:arabic_tour/core/widget/custom_button.dart';
 import 'package:arabic_tour/core/widget/custom_loading.dart';
 import 'package:arabic_tour/core/widget/custom_textfield.dart';
+import 'package:arabic_tour/core/widget/glass_container.dart';
+import 'package:arabic_tour/core/widget/photo_background.dart';
+import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:arabic_tour/ui/auth/register_page.dart';
-import 'package:arabic_tour/ui/profile/edit_profile_page.dart';
-import 'package:arabic_tour/ui/profile/profile_page.dart';
-// import 'package:arabic_tour/ui/profile/setting_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -41,7 +43,9 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    final double screenHeight = MediaQuery.of(context).size.height;
+    final l10n = AppLocalizations.of(context)!;
+    final currentLocale = Localizations.localeOf(context).languageCode;
+
     SystemChrome.setSystemUIOverlayStyle(
       const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
@@ -50,340 +54,321 @@ class _LoginPageState extends State<LoginPage> {
     );
 
     return Scaffold(
-      backgroundColor: AppColors.lightSage,
-      resizeToAvoidBottomInset: false,
+      backgroundColor: AppColors.landingInk,
       body: BlocListener<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state is AuthLoading) {
             AppLoadingWidget.showLoadingDialog(context);
-          }
-          if (state is Authenticated) {
+          } else if (state is Authenticated) {
             AppLoadingWidget.hideLoadingDialog(context);
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(
-                  'Selamat datang kembali, ${state.user.full_name}!',
-                ),
+                content: Text(l10n.loginSuccess(state.user.full_name)),
                 backgroundColor: AppColors.success,
               ),
             );
-            Navigator.pushReplacement(
+            Navigator.pushAndRemoveUntil(
               context,
               MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
+              (route) => false,
             );
-          }
-          if (state is AuthError) {
+          } else if (state is AuthError) {
             AppLoadingWidget.hideLoadingDialog(context);
-            showDialog(
-              context: context,
-              builder: (_) => AlertDialog(
-                title: const Text("Gagal Masuk"),
-                content: Text(state.message),
-              ),
-            );
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(
+                SnackBar(
+                  content: Text(state.message),
+                  backgroundColor: AppColors.error,
+                ),
+              );
           }
-          // if (state is AuthError) {
-          //   AppLoadingWidget.hideLoadingDialog(context);
-          //   showDialog(
-          //     context: context,
-          //     builder: (_) => AlertDialog(
-          //       title: Text("Error"),
-          //       content: Text("Email atau password salah"),
-          //     ),
-          //   );
-          // }
         },
-        child: Stack(
-          children: [
-            Column(
-              children: [
-                ClipPath(
-                  clipper: CurveClipper(),
-                  child: Container(
-                    height: screenHeight * 0.50,
-                    width: MediaQuery.of(context).size.width + 2.0,
-                    color: AppColors.darkRed,
-                    child: SafeArea(
-                      bottom: false,
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: [
-                          const SizedBox(height: 120),
-                          // SizedBox(
-                          //   height: 100,
-                          //   child: Image.asset(
-                          //     'assets/logo1.png',
-                          //     fit: BoxFit.contain,
-                          //   ),
-                          // ),
-                          const SizedBox(height: 8),
-                          const Text(
-                            'Welcome Back!!!',
-                            style: TextStyle(
-                              fontSize: 28,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                              letterSpacing: 1,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: Container(
-                    width: MediaQuery.of(context).size.width + 2.0,
-                    color: AppColors.lightSage,
-                  ),
-                ),
-              ],
-            ),
-            Positioned.fill(
-              top: (screenHeight * 0.30) - 30,
-              child: SafeArea(
-                top: false,
+        child: PhotoBackground(
+          asset: AppImages.start,
+          alignment: const Alignment(0, 0),
+          zoom: 1,
+          scrim: PhotoBackground.strongScrim,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              SafeArea(
                 child: SingleChildScrollView(
                   physics: const BouncingScrollPhysics(),
-                  padding: EdgeInsets.only(
-                    left: 24.0,
-                    right: 24.0,
-                    top: 16.0,
-                    bottom: MediaQuery.of(context).viewInsets.bottom + 24.0,
-                  ),
-                  child: Card(
-                    color: Colors.white,
-                    elevation: 5,
-                    shadowColor: Colors.black45,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 20.0,
-                        vertical: 28.0,
+                  padding: const EdgeInsets.fromLTRB(24, 70, 24, 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 250),
+                      Text(
+                        l10n.loginTitle,
+                        style: AppTextStyles.displayLarge.copyWith(
+                          fontSize: 32,
+                          height: 1.2,
+                          color: AppColors.white,
+                          shadows: kPhotoTextShadow,
+                        ),
                       ),
-                      child: Form(
-                        key: _formKey,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            const Text(
-                              'Login',
-                              textAlign: TextAlign.left,
-                              style: AppTextStyles.headlineLarge,
-                            ),
-                            const SizedBox(height: 4),
-                            const Text(
-                              'Silakan masuk untuk menikmati burger terbaik',
-                              textAlign: TextAlign.left,
-                              style: AppTextStyles.titleMedium,
-                            ),
-                            const SizedBox(height: 28),
-
-                            const Text(
-                              'Email',
-                              style: AppTextStyles.badgeLabel,
-                            ),
-                            const SizedBox(height: 6),
-                            CustomTextField(
-                              controller: _emailController,
-                              hintText: 'Masukkan email Anda',
-                              prefixIcon: Icons.email_outlined,
-                              keyboardType: TextInputType.emailAddress,
-                              validator: (val) {
-                                if (val == null || val.isEmpty) {
-                                  return 'Email tidak boleh kosong';
-                                }
-                                if (!_isValidEmail(val)) {
-                                  return 'Format email tidak valid';
-                                }
-                                return null;
-                              },
-                            ),
-                            const SizedBox(height: 16),
-
-                            const Text(
-                              'Password',
-                              style: AppTextStyles.badgeLabel,
-                            ),
-                            const SizedBox(height: 6),
-                            CustomTextField(
-                              controller: _passwordController,
-                              prefixIcon: Icons.lock_outline,
-                              obscureText: _obscurePassword,
-                              //autovalidateMode: AutovalidateMode.onUserInteraction,
-                              hintText: 'Masukkan password',
-                              suffixIcon: IconButton(
-                                icon: Icon(
-                                  _obscurePassword
-                                      ? Icons.visibility_off_outlined
-                                      : Icons.visibility_outlined,
-                                  color: AppColors.darkOlive,
-                                ),
-                                onPressed: () {
-                                  setState(() {
-                                    _obscurePassword = !_obscurePassword;
-                                  });
-                                },
-                              ),
-                              validator: (val) {
-                                if (val == null || val.isEmpty) {
-                                  return 'Password tidak boleh kosong';
-                                }
-                                if (val.length < 6) {
-                                  return 'Password minimal 6 karakter';
-                                }
-                                return null;
-                              },
-                            ),
-                            const SizedBox(height: 24),
-
-                            BlocBuilder<AuthBloc, AuthState>(
-                              builder: (context, state) {
-                                return PrimaryButton(
-                                  text: 'Masuk',
-                                  isLoading: state is AuthLoading,
-                                  onPressed: () {
-                                    if (_formKey.currentState!.validate()) {
-                                      context.read<AuthBloc>().add(
-                                        LoginRequested(
-                                          _emailController.text.trim(),
-                                          _passwordController.text,
-                                        ),
-                                      );
-                                    }
-                                  },
-                                );
-                              },
-                            ),
-                            const SizedBox(height: 20),
-
-                            Row(
-                              children: const [
-                                Expanded(
-                                  child: Divider(
-                                    color: AppColors.darkBrown,
-                                    thickness: 0.5,
-                                  ),
-                                ),
-                                Padding(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 12.0,
-                                  ),
-                                  child: Text(
-                                    'atau',
-                                    style: TextStyle(
-                                      color: AppColors.darkBrown,
-                                      fontSize: 13,
-                                    ),
-                                  ),
-                                ),
-                                Expanded(
-                                  child: Divider(
-                                    color: AppColors.darkBrown,
-                                    thickness: 0.5,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 20),
-
-                            SizedBox(
-                              width: double.infinity,
-                              height: 50,
-                              child: OutlinedButton.icon(
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: AppColors.lightSage,
-                                  side: const BorderSide(
-                                    color: AppColors.lightSage,
-                                    width: 1,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                ),
-                                icon: const Icon(
-                                  Icons.g_mobiledata_rounded,
-                                  size: 32,
-                                  color: AppColors.mediumBrown,
-                                ),
-                                label: const Text(
-                                  'Masuk dengan Google',
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                onPressed: () {
-                                  context.read<AuthBloc>().add(
-                                    GoogleLoginRequested(),
-                                  );
-                                },
-                              ),
-                            ),
-                            const SizedBox(height: 24),
-
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Text(
-                                  'Belum punya akun? ',
-                                  style: AppTextStyles.bodySmall,
-                                ),
-                                GestureDetector(
-                                  onTap: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) => const RegisterPage(),
-                                      ),
-                                    );
-                                  },
-                                  child: const Text(
-                                    'Daftar Sekarang',
-                                    style: AppTextStyles.badgeLabel,
-                                  ),
-                                ),
-                              ],
+                      const SizedBox(height: 6),
+                      Text(
+                        l10n.loginSubtitle,
+                        style: AppTextStyles.bodyLarge.copyWith(
+                          fontSize: 15,
+                          color: AppColors.white,
+                          shadows: kPhotoTextShadow,
+                        ),
+                      ),
+                      const SizedBox(height: 40),
+                      Container(
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          color: AppColors.landingInk.withOpacity(0.65),
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(
+                            color: AppColors.lightSage.withOpacity(0.2),
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.25),
+                              blurRadius: 20,
+                              offset: const Offset(0, 10),
                             ),
                           ],
                         ),
+                        child: Form(
+                          key: _formKey,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
+                                l10n.emailAddress,
+                                style: AppTextStyles.badgeLabel.copyWith(
+                                  color: AppColors.lightSage,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              CustomTextField(
+                                controller: _emailController,
+                                hintText: l10n.emailAddress,
+                                prefixIcon: Icons.email_outlined,
+                                keyboardType: TextInputType.emailAddress,
+                                glass: true,
+                                validator: (value) {
+                                  if (value == null || value.isEmpty) {
+                                    return l10n.emailRequired;
+                                  }
+                                  if (!_isValidEmail(value)) {
+                                    return l10n.invalidEmailFormat;
+                                  }
+                                  return null;
+                                },
+                              ),
+                              const SizedBox(height: 16),
+                              Text(
+                                l10n.password,
+                                style: AppTextStyles.badgeLabel.copyWith(
+                                  color: AppColors.lightSage,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              CustomTextField(
+                                controller: _passwordController,
+                                prefixIcon: Icons.lock_outline,
+                                obscureText: _obscurePassword,
+                                hintText: l10n.password,
+                                glass: true,
+                                suffixIcon: IconButton(
+                                  icon: Icon(
+                                    _obscurePassword
+                                        ? Icons.visibility_off_outlined
+                                        : Icons.visibility_outlined,
+                                    color: AppColors.lightSage.withOpacity(0.7),
+                                  ),
+                                  onPressed: () {
+                                    setState(() {
+                                      _obscurePassword = !_obscurePassword;
+                                    });
+                                  },
+                                ),
+                                validator: (value) {
+                                  if (value == null || value.isEmpty) {
+                                    return l10n.passwordRequired;
+                                  }
+                                  if (value.length < 6) {
+                                    return l10n.passwordMinLength;
+                                  }
+                                  return null;
+                                },
+                              ),
+                              const SizedBox(height: 8),
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: TextButton(
+                                  onPressed: () {},
+                                  style: TextButton.styleFrom(
+                                    padding: EdgeInsets.zero,
+                                    minimumSize: const Size(50, 30),
+                                    tapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
+                                  ),
+                                  child: Text(
+                                    l10n.forgotPassword,
+                                    style: AppTextStyles.bodySmall.copyWith(
+                                      color: AppColors.lightSage,
+                                      decoration: TextDecoration.underline,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 20),
+                              PrimaryButton(
+                                text: l10n.signIn,
+                                backgroundColor: AppColors.lightSage,
+                                textColor: AppColors.landingInk,
+                                borderRadius: 25,
+                                onPressed: () {
+                                  if (_formKey.currentState!.validate()) {
+                                    context.read<AuthBloc>().add(
+                                      LoginRequested(
+                                        _emailController.text.trim(),
+                                        _passwordController.text,
+                                      ),
+                                    );
+                                  }
+                                },
+                              ),
+                              const SizedBox(height: 18),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    l10n.noAccount,
+                                    style: AppTextStyles.bodySmall.copyWith(
+                                      color: AppColors.lightSage.withOpacity(
+                                        0.8,
+                                      ),
+                                    ),
+                                  ),
+                                  GestureDetector(
+                                    onTap: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) => const RegisterPage(),
+                                        ),
+                                      );
+                                    },
+                                    child: Text(
+                                      l10n.signUp,
+                                      style: AppTextStyles.badgeLabel.copyWith(
+                                        color: AppColors.lightSage,
+                                        fontWeight: FontWeight.bold,
+                                        decoration: TextDecoration.underline,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
+                    ],
+                  ),
+                ),
+              ),
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        GlassPill(
+                          onTap: () => Navigator.pop(context),
+                          child: const Icon(
+                            Icons.arrow_back,
+                            color: AppColors.lightSage,
+                            size: 18,
+                          ),
+                        ),
+                        GlassContainer(
+                          height: 40,
+                          borderRadius: 15,
+                          blur: 16,
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          child: Center(
+                            child: DropdownButton<String>(
+                              value: currentLocale,
+                              isDense: true,
+                              underline: const SizedBox.shrink(),
+                              alignment: Alignment.center,
+                              dropdownColor: AppColors.landingInk,
+                              borderRadius: BorderRadius.circular(15),
+                              icon: const Icon(
+                                Icons.keyboard_arrow_down,
+                                color: AppColors.lightSage,
+                                size: 18,
+                              ),
+                              selectedItemBuilder: (context) => const [
+                                Center(child: Text('ID')),
+                                Center(child: Text('EN')),
+                                Center(child: Text('AR')),
+                              ],
+                              items: [
+                                DropdownMenuItem(
+                                  value: 'id',
+                                  child: Text(
+                                    'ID',
+                                    style: AppTextStyles.bodyLarge.copyWith(
+                                      color: AppColors.lightSage,
+                                    ),
+                                  ),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'en',
+                                  child: Text(
+                                    'EN',
+                                    style: AppTextStyles.bodyLarge.copyWith(
+                                      color: AppColors.lightSage,
+                                    ),
+                                  ),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'ar',
+                                  child: Text(
+                                    'AR',
+                                    style: AppTextStyles.bodyLarge.copyWith(
+                                      color: AppColors.lightSage,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                              style: AppTextStyles.bodyLarge.copyWith(
+                                color: AppColors.lightSage,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              onChanged: (languageCode) {
+                                if (languageCode == null) return;
+                                context.read<LanguageBloc>().add(
+                                  ChangeLanguageEvent(Locale(languageCode)),
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
-}
-
-class CurveClipper extends CustomClipper<Path> {
-  @override
-  Path getClip(Size size) {
-    Path path = Path();
-    path.lineTo(0, size.height - 40);
-
-    var controlPoint = Offset(size.width / 2, size.height + 15);
-    var endPoint = Offset(size.width, size.height - 40);
-
-    path.quadraticBezierTo(
-      controlPoint.dx,
-      controlPoint.dy,
-      endPoint.dx,
-      endPoint.dy,
-    );
-
-    path.lineTo(size.width, 0);
-    path.close();
-    return path;
-  }
-
-  @override
-  bool shouldReclip(CustomClipper<Path> oldClipper) => false;
 }
