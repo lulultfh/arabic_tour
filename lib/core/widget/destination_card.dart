@@ -1,5 +1,8 @@
+import 'package:arabic_tour/bloc/favorite/favorite_bloc.dart';
+import 'package:arabic_tour/bloc/favorite/favorite_event.dart';
 import 'package:arabic_tour/data/models/destination_model.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class DestinationCard extends StatelessWidget {
   final DestinationModel destination;
@@ -7,7 +10,6 @@ class DestinationCard extends StatelessWidget {
   final Color fallbackColor;
   final Color accentColor;
 
-  // Atur tingkat lengkung di sini
   static const double _cardRadius = 12;
   static const double _photoRadius = 8;
   static const double _smallRadius = 6;
@@ -17,7 +19,7 @@ class DestinationCard extends StatelessWidget {
     required this.destination,
     required this.onTap,
     this.fallbackColor = const Color(0xFF7A4341),
-    this.accentColor = const Color(0xFF111111),
+    this.accentColor = const Color(0xFF7A4341),
   });
 
   String get _name {
@@ -73,7 +75,7 @@ class DestinationCard extends StatelessWidget {
               Expanded(child: _buildPhoto()),
               Padding(
                 padding: const EdgeInsets.fromLTRB(4, 10, 4, 4),
-                child: _buildInfo(),
+                child: _buildInfo(context),
               ),
             ],
           ),
@@ -105,7 +107,6 @@ class DestinationCard extends StatelessWidget {
               child: const Icon(Icons.image_outlined, color: Colors.white54),
             ),
 
-          // kategori (kiri) + rating (kanan) dalam satu baris
           Positioned(
             top: 8,
             left: 8,
@@ -180,7 +181,11 @@ class DestinationCard extends StatelessWidget {
     );
   }
 
-  Widget _buildInfo() {
+  Widget _buildInfo(BuildContext context) {
+    final isFav = context.select<FavoriteBloc, bool>(
+      (bloc) => bloc.state.isFavorite(destination.id),
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -205,7 +210,6 @@ class DestinationCard extends StatelessWidget {
         const SizedBox(height: 10),
         Row(
           children: [
-            // Harga: otomatis mengecil kalau kepanjangan, tidak lagi dipotong "..."
             Expanded(
               child: Align(
                 alignment: Alignment.centerLeft,
@@ -234,17 +238,27 @@ class DestinationCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 6),
-            Container(
-              width: 30,
-              height: 30,
-              decoration: BoxDecoration(
-                color: accentColor,
+            Material(
+              color: isFav
+                  ? accentColor.withOpacity(0.12)
+                  : const Color(0xFFF0F0F0),
+              borderRadius: BorderRadius.circular(_smallRadius + 2),
+              child: InkWell(
                 borderRadius: BorderRadius.circular(_smallRadius + 2),
-              ),
-              child: const Icon(
-                Icons.north_east_rounded,
-                color: Colors.white,
-                size: 16,
+                onTap: () {
+                  context.read<FavoriteBloc>().add(ToggleFavorite(destination));
+                },
+                child: SizedBox(
+                  width: 30,
+                  height: 30,
+                  child: Icon(
+                    isFav
+                        ? Icons.favorite_rounded
+                        : Icons.favorite_border_rounded,
+                    color: isFav ? accentColor : const Color(0xFF555555),
+                    size: 16,
+                  ),
+                ),
               ),
             ),
           ],

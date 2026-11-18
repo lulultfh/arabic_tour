@@ -2,6 +2,9 @@ import 'dart:async';
 import 'package:arabic_tour/bloc/destination/destination_bloc.dart';
 import 'package:arabic_tour/bloc/destination/destination_event.dart';
 import 'package:arabic_tour/bloc/destination/destination_state.dart';
+import 'package:arabic_tour/bloc/favorite/favorite_bloc.dart';
+import 'package:arabic_tour/bloc/favorite/favorite_event.dart';
+import 'package:arabic_tour/bloc/favorite/favorite_state.dart';
 import 'package:arabic_tour/core/services/osm_routing_service.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/core/widget/custom_alert_dialog.dart';
@@ -67,6 +70,7 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
       context.read<DestinationBloc>().add(
             FetchDestinationById(_destination.id),
           );
+      context.read<FavoriteBloc>().add(LoadFavorites(showLoading: false));
     }
   }
 
@@ -352,124 +356,167 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
   Widget build(BuildContext context) {
     final activeRoute =
         _routes.isNotEmpty ? _routes[_selectedRouteIndex] : null;
+    final isFavorite = context.select<FavoriteBloc, bool>(
+      (bloc) => bloc.state.isFavorite(_destination.id),
+    );
 
-    return BlocConsumer<DestinationBloc, DestinationState>(
+    return BlocListener<FavoriteBloc, FavoriteState>(
+      listenWhen: (prev, curr) =>
+          curr.errorMessage != null && prev.errorMessage != curr.errorMessage,
       listener: (context, state) {
-        if (ModalRoute.of(context)?.isCurrent != true) return;
-
-        if (state is DestinationLoaded) {
-          setState(() => _destination = state.destination);
-          _mapController.move(_destinationPoint, 15.0);
-        } else if (state is DestinationActionSuccess) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.message)),
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(content: Text(state.errorMessage!)),
           );
-          context.read<DestinationBloc>().add(
-                FetchDestinations(isRefresh: true),
-              );
-          Navigator.pop(context);
-        } else if (state is DestinationError) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.message)),
-          );
-        }
       },
-      builder: (context, state) {
-        final isDeleting = state is DestinationLoading &&
-            ModalRoute.of(context)?.isCurrent == true;
+      child: BlocConsumer<DestinationBloc, DestinationState>(
+        listener: (context, state) {
+          if (ModalRoute.of(context)?.isCurrent != true) return;
 
-        return Scaffold(
-          body: Stack(
-            children: [
-              FlutterMap(
-                mapController: _mapController,
-                options: MapOptions(
-                  initialCenter: _destinationPoint,
-                  initialZoom: 15.0,
-                ),
-                children: [
-                  TileLayer(
-                    urlTemplate:
-                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                    userAgentPackageName: 'com.arabictour.app',
+          if (state is DestinationLoaded) {
+            setState(() => _destination = state.destination);
+            _mapController.move(_destinationPoint, 15.0);
+          } else if (state is DestinationActionSuccess) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(state.message)),
+            );
+            context.read<FavoriteBloc>().add(LoadFavorites(showLoading: false));
+            context.read<DestinationBloc>().add(
+                  FetchDestinations(isRefresh: true),
+                );
+            Navigator.pop(context);
+          } else if (state is DestinationError) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(state.message)),
+            );
+          }
+        },
+        builder: (context, state) {
+          final isDeleting = state is DestinationLoading &&
+              ModalRoute.of(context)?.isCurrent == true;
+
+          return Scaffold(
+            body: Stack(
+              children: [
+                FlutterMap(
+                  mapController: _mapController,
+                  options: MapOptions(
+                    initialCenter: _destinationPoint,
+                    initialZoom: 15.0,
                   ),
-                  if (_routes.isNotEmpty)
-                    PolylineLayer(polylines: _buildRoutePolylines()),
-                  MarkerLayer(markers: _buildMarkers()),
-                ],
-              ),
-
-              Positioned(
-                top: 44,
-                left: 16,
-                child: CircleAvatar(
-                  backgroundColor: Colors.white,
-                  child: IconButton(
-                    icon: const Icon(Icons.arrow_back, color: Colors.black87),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ),
-              ),
-
-              Positioned(
-                top: 44,
-                right: 16,
-                child: CircleAvatar(
-                  backgroundColor: Colors.white,
-                  child: PopupMenuButton<String>(
-                    icon: const Icon(Icons.more_vert, color: Colors.black87),
-                    color: Colors.white,
-                    elevation: 6,
-                    offset: const Offset(0, 48),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                  children: [
+                    TileLayer(
+                      urlTemplate:
+                          'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                      userAgentPackageName: 'com.arabictour.app',
                     ),
-                    onSelected: (value) {
-                      if (value == 'edit') {
-                        _onEditDestination();
-                      } else if (value == 'delete') {
-                        _onDeleteDestination();
-                      }
-                    },
-                    itemBuilder: (context) => [
-                      const PopupMenuItem<String>(
-                        value: 'edit',
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.edit_outlined,
-                              size: 20,
-                              color: AppColors.mediumBrown,
-                            ),
-                            SizedBox(width: 10),
-                            Text(
-                              'Edit Destinasi',
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                                color: Colors.black87,
-                              ),
-                            ),
-                          ],
+                    if (_routes.isNotEmpty)
+                      PolylineLayer(polylines: _buildRoutePolylines()),
+                    MarkerLayer(markers: _buildMarkers()),
+                  ],
+                ),
+
+                Positioned(
+                  top: 44,
+                  left: 16,
+                  child: CircleAvatar(
+                    backgroundColor: Colors.white,
+                    child: IconButton(
+                      icon: const Icon(Icons.arrow_back, color: Colors.black87),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ),
+                ),
+
+                Positioned(
+                  top: 44,
+                  right: 16,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CircleAvatar(
+                        backgroundColor: Colors.white,
+                        child: IconButton(
+                          tooltip: isFavorite
+                              ? 'Hapus dari favorit'
+                              : 'Simpan ke favorit',
+                          icon: Icon(
+                            isFavorite
+                                ? Icons.favorite_rounded
+                                : Icons.favorite_border_rounded,
+                            color: isFavorite
+                                ? const Color(0xFF7A4341)
+                                : Colors.black87,
+                          ),
+                          onPressed: () {
+                            context
+                                .read<FavoriteBloc>()
+                                .add(ToggleFavorite(_destination));
+                          },
                         ),
                       ),
-                      const PopupMenuDivider(height: 1),
-                      const PopupMenuItem<String>(
-                        value: 'delete',
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.delete_outline,
-                              size: 20,
-                              color: AppColors.error,
+                      const SizedBox(width: 8),
+                      CircleAvatar(
+                        backgroundColor: Colors.white,
+                        child: PopupMenuButton<String>(
+                          icon:
+                              const Icon(Icons.more_vert, color: Colors.black87),
+                          color: Colors.white,
+                          elevation: 6,
+                          offset: const Offset(0, 48),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          onSelected: (value) {
+                            if (value == 'edit') {
+                              _onEditDestination();
+                            } else if (value == 'delete') {
+                              _onDeleteDestination();
+                            }
+                          },
+                          itemBuilder: (context) => [
+                            const PopupMenuItem<String>(
+                              value: 'edit',
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.edit_outlined,
+                                    size: 20,
+                                    color: AppColors.mediumBrown,
+                                  ),
+                                  SizedBox(width: 10),
+                                  Text(
+                                    'Edit Destinasi',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w500,
+                                      color: Colors.black87,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                            SizedBox(width: 10),
-                            Text(
-                              'Hapus Destinasi',
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                                color: AppColors.error,
+                            const PopupMenuDivider(height: 1),
+                            const PopupMenuItem<String>(
+                              value: 'delete',
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.delete_outline,
+                                    size: 20,
+                                    color: AppColors.error,
+                                  ),
+                                  SizedBox(width: 10),
+                                  Text(
+                                    'Hapus Destinasi',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w500,
+                                      color: AppColors.error,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ],
@@ -478,143 +525,144 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
                     ],
                   ),
                 ),
-              ),
 
-              if (activeRoute != null)
-                Positioned(
-                  top: 44,
-                  left: 70,
-                  right: 70,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: _isLiveTracking
-                          ? const Color(0xFF1D1CE5)
-                          : Colors.white,
-                      borderRadius: BorderRadius.circular(14),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Colors.black12,
-                          blurRadius: 8,
-                          offset: Offset(0, 3),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          _isLiveTracking
-                              ? Icons.navigation
-                              : Icons.directions,
-                          color: _isLiveTracking
-                              ? Colors.white
-                              : const Color(0xFF1D1CE5),
-                          size: 20,
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                _isLiveTracking
-                                    ? 'Navigasi Aktif • ${activeRoute.formattedDuration}'
-                                    : 'Estimasi ${activeRoute.formattedDuration} (${activeRoute.formattedDistance})',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.bold,
-                                  color: _isLiveTracking
-                                      ? Colors.white
-                                      : Colors.black87,
-                                ),
-                              ),
-                              Text(
-                                _isLiveTracking
-                                    ? 'Sisa jarak ${activeRoute.formattedDistance}'
-                                    : 'Tap badge di peta untuk ganti rute',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: _isLiveTracking
-                                      ? Colors.white70
-                                      : Colors.black54,
-                                ),
-                              ),
-                            ],
+                if (activeRoute != null)
+                  Positioned(
+                    top: 44,
+                    left: 68,
+                    right: 116,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: _isLiveTracking
+                            ? const Color(0xFF1D1CE5)
+                            : Colors.white,
+                        borderRadius: BorderRadius.circular(14),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Colors.black12,
+                            blurRadius: 8,
+                            offset: Offset(0, 3),
                           ),
-                        ),
-                        IconButton(
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(),
-                          icon: Icon(
-                            Icons.close,
-                            size: 18,
-                            color:
-                                _isLiveTracking ? Colors.white : Colors.black54,
+                        ],
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            _isLiveTracking
+                                ? Icons.navigation
+                                : Icons.directions,
+                            color: _isLiveTracking
+                                ? Colors.white
+                                : const Color(0xFF1D1CE5),
+                            size: 20,
                           ),
-                          onPressed: _stopTracking,
-                        ),
-                      ],
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  _isLiveTracking
+                                      ? 'Navigasi Aktif • ${activeRoute.formattedDuration}'
+                                      : 'Estimasi ${activeRoute.formattedDuration} (${activeRoute.formattedDistance})',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.bold,
+                                    color: _isLiveTracking
+                                        ? Colors.white
+                                        : Colors.black87,
+                                  ),
+                                ),
+                                Text(
+                                  _isLiveTracking
+                                      ? 'Sisa jarak ${activeRoute.formattedDistance}'
+                                      : 'Tap badge di peta untuk ganti rute',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 10.5,
+                                    color: _isLiveTracking
+                                        ? Colors.white70
+                                        : Colors.black54,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(),
+                            icon: Icon(
+                              Icons.close,
+                              size: 18,
+                              color: _isLiveTracking
+                                  ? Colors.white
+                                  : Colors.black54,
+                            ),
+                            onPressed: _stopTracking,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
 
-              if (_routes.isNotEmpty)
-                Positioned(
-                  right: 16,
-                  bottom: MediaQuery.of(context).size.height * 0.46,
-                  child: FloatingActionButton.small(
-                    heroTag: 'recenter_route_btn',
-                    backgroundColor: Colors.white,
-                    onPressed: _fitMapToRouteBounds,
-                    child: const Icon(
-                      Icons.center_focus_strong,
-                      color: AppColors.darkRed,
+                if (_routes.isNotEmpty)
+                  Positioned(
+                    right: 16,
+                    bottom: MediaQuery.of(context).size.height * 0.46,
+                    child: FloatingActionButton.small(
+                      heroTag: 'recenter_route_btn',
+                      backgroundColor: Colors.white,
+                      onPressed: _fitMapToRouteBounds,
+                      child: const Icon(
+                        Icons.center_focus_strong,
+                        color: AppColors.darkRed,
+                      ),
                     ),
                   ),
+
+                DraggableScrollableSheet(
+                  initialChildSize: 0.42,
+                  minChildSize: 0.25,
+                  maxChildSize: 0.85,
+                  builder: (context, scrollController) {
+                    return ScrollableInfo(
+                      scrollController: scrollController,
+                      category: _destination.destinationType,
+                      title: _destination.nameId ?? _destination.nameAr,
+                      timeStatus: _destination.openingHours['status'] ??
+                          'Buka Saat Ini',
+                      description: _destination.descriptionId ??
+                          'Belum ada deskripsi untuk destinasi ini.',
+                      rating: _destination.ratingAvg,
+                      features: const ['Mushola', 'Restoran', 'Area Parkir'],
+                      actionButtonText: _actionButtonLabel,
+                      imageUrl: _destination.primaryImageUrl,
+                      imageUrls: _destination.galleryImageUrls,
+                      onActionPressed: _handleActionButton,
+                    );
+                  },
                 ),
 
-              DraggableScrollableSheet(
-                initialChildSize: 0.42,
-                minChildSize: 0.25,
-                maxChildSize: 0.85,
-                builder: (context, scrollController) {
-                  return ScrollableInfo(
-                    scrollController: scrollController,
-                    category: _destination.destinationType,
-                    title: _destination.nameId ?? _destination.nameAr,
-                    timeStatus:
-                        _destination.openingHours['status'] ?? 'Buka Saat Ini',
-                    description: _destination.descriptionId ??
-                        'Belum ada deskripsi untuk destinasi ini.',
-                    rating: _destination.ratingAvg,
-                    features: const ['Mushola', 'Restoran', 'Area Parkir'],
-                    actionButtonText: _actionButtonLabel,
-                    imageUrl: _destination.primaryImageUrl,
-                    imageUrls: _destination.galleryImageUrls,
-                    onActionPressed: _handleActionButton,
-                  );
-                },
-              ),
-
-              if (isDeleting)
-                Container(
-                  color: Colors.black45,
-                  child: const Center(
-                    child: CircularProgressIndicator(color: Colors.white),
+                if (isDeleting)
+                  Container(
+                    color: Colors.black45,
+                    child: const Center(
+                      child: CircularProgressIndicator(color: Colors.white),
+                    ),
                   ),
-                ),
-            ],
-          ),
-        );
-      },
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }
