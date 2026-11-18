@@ -8,6 +8,7 @@ class PrimaryButton extends StatelessWidget {
   final Color textColor;
   final IconData? icon;
   final double borderRadius;
+  final Color? borderColor;
 
   const PrimaryButton({
     super.key,
@@ -18,6 +19,7 @@ class PrimaryButton extends StatelessWidget {
     this.textColor = const Color(0xFFF4F1EA), 
     this.icon,
     this.borderRadius = 12,
+    this.borderColor,
   });
 
   @override
@@ -31,6 +33,9 @@ class PrimaryButton extends StatelessWidget {
           foregroundColor: textColor,
           disabledBackgroundColor: const Color(0xFF414833).withOpacity(0.5), 
           elevation: 0,
+          side: borderColor == null
+              ? null
+              : BorderSide(color: borderColor!, width: 1.5),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(borderRadius),
           ),

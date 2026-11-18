@@ -18,6 +18,8 @@ import 'package:arabic_tour/data/repositories/user_repository.dart';
 import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:arabic_tour/ui/auth/login_page.dart';
 import 'package:arabic_tour/ui/maps/maps_page.dart';
+import 'package:arabic_tour/ui/onboarding/choose_language.dart';
+import 'package:arabic_tour/ui/onboarding/welcome.dart';
 import 'package:arabic_tour/ui/profile/profile_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -80,6 +82,14 @@ class MyApp extends StatelessWidget {
   final String? userRole;
   const MyApp({super.key, required this.isLoggedIn, this.userRole});
 
+  String _initialRoute(LanguageState languageState) {
+    if (isLoggedIn || Supabase.instance.client.auth.currentSession != null) {
+      return '/main';
+    }
+    
+    return '/language';
+  }
+
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
@@ -116,11 +126,14 @@ class MyApp extends StatelessWidget {
                 child: child!,
               );
             },
-            initialRoute: isLoggedIn ? '/home' : '/login',
+            initialRoute: _initialRoute(languageState),
             routes: {
               '/login': (context) => const LoginPage(),
               '/home': (context) => const ProfilePage(), 
               '/maps': (context) => const MapsPage(),
+              '/language': (context) => const ChooseLanguagePage(),
+              '/welcome': (context) => const WelcomePage(),
+              '/main': (context) => const MainNavigationScreen(),
             },
           );
         },
