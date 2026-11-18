@@ -329,37 +329,4 @@ class DestinationRepository {
       throw 'Gagal menghapus destinasi (${_extractErrorMessage(e)})';
     }
   }
-
-  Future<void> toggleFavorite({
-    required String userId,
-    required String destinationId,
-    required bool isFavorite,
-  }) async {
-    try {
-      if (isFavorite) {
-        await _supabase.from('favorites').insert({
-          'user_id': userId,
-          'destination_id': destinationId,
-        });
-      } else {
-        await _supabase
-            .from('favorites')
-            .delete()
-            .eq('user_id', userId)
-            .eq('destination_id', destinationId);
-      }
-      developer.log(
-        'Toggle favorite berhasil ($destinationId: $isFavorite)',
-        name: 'DestinationRepository',
-      );
-    } catch (e, stackTrace) {
-      developer.log(
-        'Gagal toggle favorite',
-        name: 'DestinationRepository',
-        error: e,
-        stackTrace: stackTrace,
-      );
-      throw 'Gagal memperbarui favorit (${_extractErrorMessage(e)})';
-    }
-  }
 }

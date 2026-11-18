@@ -69,13 +69,3 @@ class DeleteDestination extends DestinationEvent {
   @override
   List<Object?> get props => [id];
 }
-
-class ToggleFavoriteDestination extends DestinationEvent {
-  final String destinationId;
-  final bool isFavorite;
-  
-  ToggleFavoriteDestination({required this.destinationId, required this.isFavorite});
-
-  @override
-  List<Object?> get props => [destinationId, isFavorite];
-}

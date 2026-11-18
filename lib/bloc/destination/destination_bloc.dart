@@ -98,29 +98,5 @@ class DestinationBloc extends Bloc<DestinationEvent, DestinationState> {
         emit(DestinationError(AppErrorMessage.from(e)));
       }
     });
-
-    on<ToggleFavoriteDestination>((event, emit) async {
-      try {
-        final userId = repository.currentUserId;
-        if (userId == null) {
-          emit(DestinationError('Pengguna belum terautentikasi'));
-          return;
-        }
-
-        await repository.toggleFavorite(
-          userId: userId,
-          destinationId: event.destinationId,
-          isFavorite: event.isFavorite,
-        );
-
-        developer.log('ToggleFavoriteDestination success', name: 'DestinationBloc');
-        emit(DestinationActionSuccess(
-          event.isFavorite ? 'Berhasil ditambahkan ke favorit' : 'Berhasil dihapus dari favorit',
-        ));
-      } catch (e) {
-        developer.log('ToggleFavoriteDestination error: $e', name: 'DestinationBloc', error: e);
-        emit(DestinationError(AppErrorMessage.from(e)));
-      }
-    });
   }
 }
