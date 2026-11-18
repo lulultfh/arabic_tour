@@ -2,13 +2,16 @@ import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:arabic_tour/bloc/auth/auth_bloc.dart';
 import 'package:arabic_tour/bloc/destination/destination_bloc.dart';
+import 'package:arabic_tour/bloc/favorite/favorite_bloc.dart';
+import 'package:arabic_tour/bloc/favorite/favorite_event.dart';
 import 'package:arabic_tour/bloc/maps/maps_bloc.dart';
 import 'package:arabic_tour/bloc/profile/profile_bloc.dart';
 import 'package:arabic_tour/bloc/language/language_bloc.dart';
 import 'package:arabic_tour/data/repositories/destination_repository.dart';
+import 'package:arabic_tour/data/repositories/favorite_repository.dart';
 import 'package:arabic_tour/data/repositories/maps_repository.dart';
 import 'package:arabic_tour/data/repositories/profile_repository.dart';
-import 'package:arabic_tour/core/widget/bottom_bar.dart';
+// import 'package:arabic_tour/core/widget/bottom_bar.dart';
 import 'package:arabic_tour/data/repositories/user_repository.dart';
 import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:arabic_tour/ui/auth/login_page.dart';
@@ -84,6 +87,7 @@ class MyApp extends StatelessWidget {
         BlocProvider(create: (context) => LanguageBloc()),
         BlocProvider(create: (context) => MapsBloc(mapsRepository: MapsRepository(),)..add(const LoadMapsData())),
         BlocProvider(create: (context) => DestinationBloc(repository: DestinationRepository())),
+        BlocProvider(create: (context) => FavoriteBloc(repository: FavoriteRepository())..add(LoadFavorites())),
       ],
       child: BlocBuilder<LanguageBloc, LanguageState>(
         builder: (context, languageState) {
