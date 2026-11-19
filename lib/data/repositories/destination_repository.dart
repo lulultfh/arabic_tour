@@ -114,44 +114,7 @@ class DestinationRepository {
     if (e is PostgrestException) return 'Database (${e.code}): ${e.message}';
     return e.toString();
   }
-
-  // Future<String> _uploadAndSaveMedia({
-  //   required String destinationId,
-  //   required File imageFile,
-  //   String? altText,
-  // }) async {
-  //   final rawExt = imageFile.path.split('.').last.toLowerCase();
-  //   final ext = (rawExt.isEmpty || rawExt.length > 5) ? 'jpg' : rawExt;
-  //   final fileName = '${const Uuid().v4()}.$ext';
-  //   final storagePath = 'destinations/$destinationId/$fileName';
-
-  //   await _supabase.storage
-  //       .from('destination-image')
-  //       .upload(
-  //         storagePath,
-  //         imageFile,
-  //         fileOptions: FileOptions(
-  //           contentType: _getMimeType(ext),
-  //           upsert: true,
-  //         ),
-  //       );
-
-  //   try {
-  //     await _supabase.from('destination_media').insert({
-  //       'destination_id': destinationId,
-  //       'media_type': 'photo',
-  //       'storage_path': storagePath,
-  //       'alt_text': altText,
-  //       'sort_order': 0,
-  //       'is_primary': true,
-  //     });
-  //   } catch (e) {
-  //     await _supabase.storage.from('destination-image').remove([storagePath]);
-  //     rethrow;
-  //   }
-
-  //   return storagePath;
-  // }
+  
   Future<String> _uploadAndSaveMedia({
     required String destinationId,
     required File imageFile,
