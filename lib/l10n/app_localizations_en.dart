@@ -102,8 +102,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get termsContent =>
       'By downloading, registering, or using the Arabic Tour application, you are deemed to have read, understood, and agreed to all applicable terms and conditions. You are fully responsible for the confidentiality of your account and personal data while using our services. We always strive to maintain information security and provide the best service, but Arabic Tour is not responsible for issues beyond our reasonable control. These terms may be updated from time to time to enhance user comfort and security within the application.';
-<<<<<<< Updated upstream
-=======
 
   @override
   String get chooseLanguage => 'Choose your language';
@@ -317,5 +315,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get retry => 'Retry';
->>>>>>> Stashed changes
 }

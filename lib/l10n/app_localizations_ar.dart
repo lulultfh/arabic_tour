@@ -102,8 +102,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get termsContent =>
       'عن طريق تحميل أو تسجيل أو استخدام تطبيق Arabic Tour، يعتبر أنك قرأت وفهمت ووافقت على جميع الشروط والأحكام المعمول بها. أنت المسؤول الوحيد عن سرية حسابك وبياناتك الشخصية أثناء استخدام خدماتنا. نحن نسعى دائمًا للحفاظ على أمان المعلومات وتقديم أفضل خدمة، ولكن Arabic Tour غير مسؤولة عن المشكلات التي تخرج عن نطاق سيطرتنا المعقولة. قد يتم تحديث هذه الشروط من وقت لآخر لتعزيز راحة وأمان المستخدمين داخل التطبيق.';
-<<<<<<< Updated upstream
-=======
 
   @override
   String get chooseLanguage => 'اختر لغتك';
@@ -316,5 +314,4 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get retry => 'إعادة المحاولة';
->>>>>>> Stashed changes
 }

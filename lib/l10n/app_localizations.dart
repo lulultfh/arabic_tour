@@ -285,8 +285,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Dengan mengunduh, mendaftar, atau menggunakan aplikasi Arabic Tour, Anda dianggap telah membaca, memahami, dan menyetujui seluruh syarat dan ketentuan yang berlaku. Anda bertanggung jawab penuh atas kerahasiaan akun dan data pribadi Anda selama menggunakan layanan kami. Kami senantiasa berupaya menjaga keamanan informasi serta memberikan layanan terbaik, namun Arabic Tour tidak bertanggung jawab atas kendala di luar kendali wajar kami. Ketentuan ini dapat diperbarui sewaktu-waktu demi meningkatkan kenyamanan dan keamanan pengguna di dalam aplikasi.'**
   String get termsContent;
-<<<<<<< Updated upstream
-=======
 
   /// No description provided for @chooseLanguage.
   ///
@@ -689,7 +687,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Coba Lagi'**
   String get retry;
->>>>>>> Stashed changes
 }
 
 class _AppLocalizationsDelegate
