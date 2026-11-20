@@ -1,77 +1,118 @@
+import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:arabic_tour/core/theme/colors.dart';
 
 class CustomTextField extends StatelessWidget {
   final TextEditingController controller;
   final String hintText;
   final IconData? prefixIcon;
+  final String? prefixText;
   final Widget? suffixIcon;
   final bool obscureText;
+  final bool readOnly;
+  final VoidCallback? onTap;
   final TextInputType keyboardType;
   final String? Function(String?)? validator;
   final List<TextInputFormatter>? inputFormatters;
-  final int? minLines; 
+  final int? minLines;
   final int? maxLines;
+  final Color borderColor;
+  final bool glass;
 
   const CustomTextField({
     super.key,
     required this.controller,
     required this.hintText,
     this.prefixIcon,
+    this.prefixText,
+    this.suffixIcon,
     this.obscureText = false,
+    this.readOnly = false,
+    this.onTap,
     this.keyboardType = TextInputType.text,
     this.validator,
     this.inputFormatters,
-    this.maxLines=1,
-    this.minLines=1,
-    this.suffixIcon
+    this.minLines = 1,
+    this.maxLines = 1,
+    this.borderColor = AppColors.darkOlive,
+    this.glass = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(glass ? 16 : 12);
+
+    OutlineInputBorder border(Color color, double width) => OutlineInputBorder(
+          borderRadius: radius,
+          borderSide: BorderSide(color: color, width: width),
+        );
+
+    final errorColor = glass ? const Color(0xFFFFB4A9) : AppColors.error;
+
     return TextFormField(
       controller: controller,
       obscureText: obscureText,
+      readOnly: readOnly,
+      onTap: onTap,
       keyboardType: keyboardType,
       validator: validator,
       inputFormatters: inputFormatters,
       minLines: minLines,
       maxLines: maxLines,
       autovalidateMode: AutovalidateMode.onUserInteraction,
-      style: const TextStyle(color: AppColors.lightSage, fontSize: 16),
+      cursorColor: glass ? AppColors.lightSage : null,
+      style: TextStyle(
+        color: glass ? AppColors.lightSage : Colors.black87,
+        fontSize: glass ? 16 : 15,
+        fontWeight: glass ? FontWeight.normal : FontWeight.w500,
+      ),
       decoration: InputDecoration(
         hintText: hintText,
-        hintStyle: const TextStyle(color: AppColors.darkOlive, fontSize: 15),
-        prefixIcon: prefixIcon != null ? Icon(prefixIcon, color: AppColors.darkRed) : null,
-        suffixIcon:suffixIcon,
+        hintStyle: TextStyle(
+          color: glass
+              ? AppColors.lightSage.withOpacity(0.78)
+              : AppColors.darkOlive.withOpacity(0.55),
+          fontSize: glass ? 15 : 14,
+          fontWeight: FontWeight.normal,
+        ),
+        prefixIcon: prefixIcon != null
+            ? Icon(
+                prefixIcon,
+                color: glass ? AppColors.lightSage : AppColors.darkRed,
+                size: glass ? 22 : 20,
+              )
+            : null,
+        prefixText: prefixText,
+        prefixStyle: TextStyle(
+          color: glass ? AppColors.lightSage : Colors.black87,
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+        ),
+        suffixIcon: suffixIcon,
         floatingLabelBehavior: FloatingLabelBehavior.never,
         filled: true,
-        fillColor: AppColors.white,
-        contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
-
-        errorStyle: const TextStyle(
-          color: AppColors.error,
+        fillColor: glass
+            ? AppColors.landingInk.withOpacity(0.35)
+            : AppColors.white,
+        contentPadding: EdgeInsets.symmetric(
+          vertical: glass ? 16 : 15,
+          horizontal: glass ? 20 : 18,
+        ),
+        errorStyle: TextStyle(
+          color: errorColor,
           fontSize: 12,
           fontWeight: FontWeight.w500,
         ),
-
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.darkOlive, width: 1),
+        enabledBorder: border(
+          glass ? AppColors.lightSage.withOpacity(0.22) : borderColor,
+          1,
         ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.mediumBrown, width: 2),
+        focusedBorder: border(
+          glass ? AppColors.lightSage : AppColors.mediumBrown,
+          glass ? 1.5 : 1.8,
         ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.error, width: 1),
-        ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.error, width: 2),
-        ),
+        errorBorder: border(errorColor, 1),
+        focusedErrorBorder: border(errorColor, glass ? 2 : 1.8),
       ),
     );
   }
