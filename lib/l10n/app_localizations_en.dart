@@ -102,4 +102,220 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get termsContent =>
       'By downloading, registering, or using the Arabic Tour application, you are deemed to have read, understood, and agreed to all applicable terms and conditions. You are fully responsible for the confidentiality of your account and personal data while using our services. We always strive to maintain information security and provide the best service, but Arabic Tour is not responsible for issues beyond our reasonable control. These terms may be updated from time to time to enhance user comfort and security within the application.';
+<<<<<<< Updated upstream
+=======
+
+  @override
+  String get chooseLanguage => 'Choose your language';
+
+  @override
+  String get continueLabel => 'Continue';
+
+  @override
+  String get languageChangeLater => 'You can change this anytime in Settings.';
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingNext => 'Next';
+
+  @override
+  String get onboardingDiscoverTitle => 'Discover Indonesia';
+
+  @override
+  String get onboardingDiscoverDesc =>
+      'Explore top destinations, nearby attractions, and local favorites in one place.';
+
+  @override
+  String get onboardingHalalTitle => 'Travel Muslim-Friendly';
+
+  @override
+  String get onboardingHalalDesc =>
+      'Find halal food, mosques, prayer times, and Qibla direction wherever you go.';
+
+  @override
+  String get onboardingStartTitle => 'Start Your Journey';
+
+  @override
+  String get onboardingStartDesc =>
+      'Sign in to save your favorites, or explore as a guest.';
+
+  @override
+  String get continueWithGoogle => 'Continue with Google';
+
+  @override
+  String get continueWithApple => 'Continue with Apple';
+
+  @override
+  String get continueWithEmail => 'Continue with Email';
+
+  @override
+  String get browseAsGuest => 'Browse as Guest';
+
+  @override
+  String get loginTitle => 'Sign in to your account';
+
+  @override
+  String get loginSubtitle => 'Enter your email and password to continue.';
+
+  @override
+  String get emailRequired => 'Email is required';
+
+  @override
+  String get invalidEmailFormat => 'Please enter a valid email address';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get passwordRequired => 'Password is required';
+
+  @override
+  String get passwordMinLength => 'Password must be at least 6 characters';
+
+  @override
+  String get forgotPassword => 'Forgot password?';
+
+  @override
+  String get noAccount => 'Don\'t have an account? ';
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get signUp => 'Sign up';
+
+  @override
+  String loginSuccess(Object name) {
+    return 'Welcome back, $name!';
+  }
+
+  @override
+  String get registerTitle => 'Create an account';
+
+  @override
+  String get registerSubtitle => 'Join us to save your favorite destinations.';
+
+  @override
+  String get confirmPassword => 'Confirm password';
+
+  @override
+  String get confirmPasswordRequired => 'Please confirm your password';
+
+  @override
+  String get passwordMismatch => 'Passwords do not match';
+
+  @override
+  String get alreadyHaveAccount => 'Already have an account? ';
+
+  @override
+  String get registrationSuccess => 'Registration successful!';
+
+  @override
+  String get nameTooShort => 'Name must be at least 2 characters';
+
+  @override
+  String get invalidPhoneNumber => 'Phone number must be at least 10 digits';
+
+  @override
+  String get errorHotelNotFound => 'Hotel not found.';
+
+  @override
+  String get errorHotelLoadFailed =>
+      'Failed to load hotel data. Please try again.';
+
+  @override
+  String get errorMenuLoadFailed =>
+      'Failed to load hotel menu. Please try again.';
+
+  @override
+  String get errorDestinationNotFound => 'Destination not found.';
+
+  @override
+  String get errorDestinationLoadFailed =>
+      'Failed to load destination data. Please try again.';
+
+  @override
+  String get errorUnauthorized =>
+      'You do not have permission to access this data.';
+
+  @override
+  String get errorDataUnavailable => 'Data is not yet available.';
+
+  @override
+  String get errorDataStructure => 'A data structure error occurred.';
+
+  @override
+  String get errorInvalidLocation => 'Invalid location data.';
+
+  @override
+  String get errorNoInternet => 'No internet connection.';
+
+  @override
+  String get errorServerConnection => 'Unable to connect to the server.';
+
+  @override
+  String get errorConnectionTimeout => 'Request timeout. Please try again.';
+
+  @override
+  String get errorDataFormat => 'Invalid data format.';
+
+  @override
+  String get errorGeneric => 'An error occurred. Please try again.';
+
+  @override
+  String get hotelsTitle => 'Hotels';
+
+  @override
+  String get hotelsSubtitle => 'Muslim-friendly stays near you';
+
+  @override
+  String get searchHotelOrCity => 'Search hotel or city';
+
+  @override
+  String hotelsAvailableCount(int count) {
+    return '$count hotels available';
+  }
+
+  @override
+  String get sortFeaturedFirst => 'Featured first';
+
+  @override
+  String get sortHighestRating => 'Highest rating';
+
+  @override
+  String get sortNewestFirst => 'Newest first';
+
+  @override
+  String get muslimFriendlyFilters => 'Muslim-friendly filters';
+
+  @override
+  String get reset => 'Reset';
+
+  @override
+  String get applyFilters => 'Apply filters';
+
+  @override
+  String get halalBreakfast => 'Halal breakfast';
+
+  @override
+  String get prayerRoom => 'Prayer room';
+
+  @override
+  String get familyRoom => 'Family';
+
+  @override
+  String get featuredBadge => 'Featured';
+
+  @override
+  String get noHotelsFound => 'No hotels found';
+
+  @override
+  String get tryAdjustingSearchOrFilter =>
+      'Try adjusting your search or filter.';
+
+  @override
+  String get retry => 'Retry';
+>>>>>>> Stashed changes
 }
