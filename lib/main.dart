@@ -1,15 +1,21 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:arabic_tour/bloc/auth/auth_bloc.dart';
+import 'package:arabic_tour/bloc/hotel/hotel_bloc.dart';
 import 'package:arabic_tour/bloc/maps/maps_bloc.dart';
 import 'package:arabic_tour/bloc/profile/profile_bloc.dart';
 import 'package:arabic_tour/bloc/language/language_bloc.dart';
+import 'package:arabic_tour/bloc/qibla/qibla_bloc.dart';
+import 'package:arabic_tour/bloc/mosque/mosque_bloc.dart';
+import 'package:arabic_tour/data/repositories/hotel_repository.dart';
 import 'package:arabic_tour/data/repositories/maps_repository.dart';
 import 'package:arabic_tour/data/repositories/profile_repository.dart';
 import 'package:arabic_tour/core/widget/bottom_bar.dart';
 import 'package:arabic_tour/data/repositories/user_repository.dart';
 import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:arabic_tour/ui/auth/login_page.dart';
+import 'package:arabic_tour/ui/hotel/home_admin_hotel.dart';
+import 'package:arabic_tour/ui/hotel/home_user_hotel.dart';
 import 'package:arabic_tour/ui/maps/maps_page.dart';
 import 'package:arabic_tour/ui/profile/profile_page.dart';
 import 'package:flutter/material.dart';
@@ -81,6 +87,10 @@ class MyApp extends StatelessWidget {
         BlocProvider(create: (context) => ProfileBloc(repository: ProfileRepository())),
         BlocProvider(create: (context) => LanguageBloc()),
         BlocProvider(create: (context) => MapsBloc(mapsRepository: MapsRepository(),)..add(const LoadMapsData())),
+        BlocProvider(create: (context)=> HotelBloc(repository: HotelRepository())),
+        BlocProvider(create: (context) => PrayerTodayBloc(repository: PrayerRepository())),
+        BlocProvider(create:(context) => QiblaBloc(repository: QiblaRepository()),),
+        BlocProvider(create: (context) => MosqueBloc(repository: MosqueRepository())),
       ],
       child: BlocBuilder<LanguageBloc, LanguageState>(
         builder: (context, languageState) {
@@ -111,6 +121,11 @@ class MyApp extends StatelessWidget {
               '/login': (context) => const LoginPage(),
               '/home': (context) => const ProfilePage(), 
               '/maps': (context) => const MapsPage(),
+              '/language': (context) => const ChooseLanguagePage(),
+              '/welcome': (context) => const WelcomePage(),
+              '/main': (context) => const MainNavigationScreen(),
+              '/hoteluser':(context) => const HotelsHomeScreen(),
+              '/hoteladmin':(context) => const ManageHotelsScreen()
             },
           );
         },
