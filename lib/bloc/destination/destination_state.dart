@@ -1,7 +1,7 @@
 import 'package:arabic_tour/data/models/destination_model.dart';
 import 'package:equatable/equatable.dart';
 
-abstract class DestinationState extends Equatable{
+abstract class DestinationState extends Equatable {
   @override
   List<Object?> get props => [];
 }
@@ -54,9 +54,9 @@ class DestinationActionSuccess extends DestinationState {
 }
 
 class DestinationError extends DestinationState {
-  final String message;
-  DestinationError(this.message);
+  final Object error;
+  DestinationError(this.error);
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [error];
 }

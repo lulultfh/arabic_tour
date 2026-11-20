@@ -71,5 +71,41 @@
   "alreadyHaveAccount": "Sudah punya akun? ",
   "registrationSuccess": "Registrasi berhasil!",
   "nameTooShort": "Nama minimal 2 karakter",
-  "invalidPhoneNumber": "Nomor telepon minimal 10 digit"
+  "invalidPhoneNumber": "Nomor telepon minimal 10 digit",
+  "errorHotelNotFound": "Hotel tidak ditemukan.",
+  "errorHotelLoadFailed": "Gagal memuat data hotel. Silakan coba lagi.",
+  "errorMenuLoadFailed": "Gagal memuat menu makanan hotel. Silakan coba lagi.",
+  "errorDestinationNotFound": "Destinasi tidak ditemukan.",
+  "errorDestinationLoadFailed": "Gagal memuat data destinasi. Silakan coba lagi.",
+  "errorUnauthorized": "Kamu tidak memiliki izin mengakses data ini.",
+  "errorDataUnavailable": "Data belum tersedia.",
+  "errorDataStructure": "Terjadi kesalahan pada struktur data.",
+  "errorInvalidLocation": "Data lokasi tidak valid.",
+  "errorNoInternet": "Tidak ada koneksi internet.",
+  "errorServerConnection": "Tidak dapat terhubung ke server.",
+  "errorConnectionTimeout": "Permintaan melebihi batas waktu. Silakan coba lagi.",
+  "errorDataFormat": "Format data tidak valid.",
+  "errorGeneric": "Terjadi kesalahan. Silakan coba lagi.",
+  "hotelsTitle": "Hotel",
+  "hotelsSubtitle": "Penginapan ramah Muslim di sekitarmu",
+  "searchHotelOrCity": "Cari hotel atau kota",
+  "hotelsAvailableCount": "{count} hotel tersedia",
+  "@hotelsAvailableCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "sortFeaturedFirst": "Unggulan dulu",
+  "sortHighestRating": "Rating tertinggi",
+  "sortNewestFirst": "Terbaru dulu",
+  "muslimFriendlyFilters": "Filter Ramah Muslim",
+  "reset": "Reset",
+  "applyFilters": "Terapkan Filter",
+  "halalBreakfast": "Sarapan halal",
+  "prayerRoom": "Ruang salat",
+  "familyRoom": "Keluarga",
+  "featuredBadge": "Unggulan",
+  "noHotelsFound": "Hotel tidak ditemukan",
+  "tryAdjustingSearchOrFilter": "Coba ubah kata kunci pencarian atau filter.",
+  "retry": "Coba Lagi"
 }

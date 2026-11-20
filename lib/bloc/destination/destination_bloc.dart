@@ -11,6 +11,15 @@ class DestinationBloc extends Bloc<DestinationEvent, DestinationState> {
 
   DestinationBloc({required this.repository}) : super(DestinationInitial()) {
     on<FetchDestinations>((event, emit) async {
+      emit(DestinationLoading());
+      try {
+        final list = await repository.getAllDestination();
+        developer.log('FetchDestinations success. Total data: ${list.length}', name: 'DestinationBloc');
+        emit(DestinationsLoaded(list));
+      } catch (e) {
+        developer.log('FetchDestinations failed: $e', name: 'DestinationBloc', error: e);
+        // Menyimpan error asli 'e' agar nanti bisa diterjemahkan pakai l10n di UI
+        emit(DestinationError(e)); 
       try {
         final currentState = state;
         List<DestinationModel> currentList = [];
@@ -58,6 +67,44 @@ class DestinationBloc extends Bloc<DestinationEvent, DestinationState> {
         developer.log('FetchDestinationById success', name: 'DestinationBloc');
         emit(DestinationLoaded(destination));
       } catch (e) {
+        developer.log('FetchDestinationById failed: $e', name: 'DestinationBloc', error: e);
+        emit(DestinationError(e));
+      }
+    });
+
+    on<FetchFeaturedDestinations>((event, emit) async {
+      emit(DestinationLoading());
+      try {
+        final list = await repository.getFeaturedDestinations();
+        developer.log('FetchFeaturedDestinations success. Total data: ${list.length}', name: 'DestinationBloc');
+        emit(DestinationsLoaded(list));
+      } catch (e) {
+        developer.log('FetchFeaturedDestinations failed: $e', name: 'DestinationBloc', error: e);
+        emit(DestinationError(e));
+      }
+    });
+
+    on<FetchDestinationsByCity>((event, emit) async {
+      emit(DestinationLoading());
+      try {
+        final list = await repository.getDestinationsByCity(event.city);
+        developer.log('FetchDestinationsByCity success. Total data: ${list.length}', name: 'DestinationBloc');
+        emit(DestinationsLoaded(list));
+      } catch (e) {
+        developer.log('FetchDestinationsByCity failed: $e', name: 'DestinationBloc', error: e);
+        emit(DestinationError(e));
+      }
+    });
+
+    on<FetchDestinationsByType>((event, emit) async {
+      emit(DestinationLoading());
+      try {
+        final list = await repository.getDestinationsByType(event.destinationType);
+        developer.log('FetchDestinationsByType success. Total data: ${list.length}', name: 'DestinationBloc');
+        emit(DestinationsLoaded(list));
+      } catch (e) {
+        developer.log('FetchDestinationsByType failed: $e', name: 'DestinationBloc', error: e);
+        emit(DestinationError(e));
         developer.log('FetchDestinationById error: $e', name: 'DestinationBloc', error: e);
         emit(DestinationError(AppErrorMessage.from(e)));
       }

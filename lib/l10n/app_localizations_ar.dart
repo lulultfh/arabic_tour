@@ -218,4 +218,103 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get invalidPhoneNumber => 'يجب ألا يقل رقم الهاتف عن 10 أرقام';
+
+  @override
+  String get errorHotelNotFound => 'الفندق غير موجود.';
+
+  @override
+  String get errorHotelLoadFailed =>
+      'فشل تحميل بيانات الفندق. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get errorMenuLoadFailed =>
+      'فشل تحميل قائمة طعام الفندق. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get errorDestinationNotFound => 'الوجهة غير موجودة.';
+
+  @override
+  String get errorDestinationLoadFailed =>
+      'فشل تحميل بيانات الوجهات. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get errorUnauthorized => 'ليس لديك الصلاحية للوصول إلى هذه البيانات.';
+
+  @override
+  String get errorDataUnavailable => 'البيانات غير متوفرة حالياً.';
+
+  @override
+  String get errorDataStructure => 'حدث خطأ في هيكل البيانات.';
+
+  @override
+  String get errorInvalidLocation => 'بيانات الموقع غير صالحة.';
+
+  @override
+  String get errorNoInternet => 'لا يوجد اتصال بالإنترنت.';
+
+  @override
+  String get errorServerConnection => 'تعذر الاتصال بالخادم.';
+
+  @override
+  String get errorConnectionTimeout =>
+      'انتهت مهلة الطلب. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get errorDataFormat => 'تنسيق البيانات غير صالح.';
+
+  @override
+  String get errorGeneric => 'حدث خطأ ما. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get hotelsTitle => 'الفنادق';
+
+  @override
+  String get hotelsSubtitle => 'إقامات صديقة للمسلمين بالقرب منك';
+
+  @override
+  String get searchHotelOrCity => 'ابحث عن فندق أو مدينة';
+
+  @override
+  String hotelsAvailableCount(int count) {
+    return '$count فنادق متاحة';
+  }
+
+  @override
+  String get sortFeaturedFirst => 'المميزة أولاً';
+
+  @override
+  String get sortHighestRating => 'الأعلى تقييماً';
+
+  @override
+  String get sortNewestFirst => 'الأحدث أولاً';
+
+  @override
+  String get muslimFriendlyFilters => 'فلاتر صديقة للمسلمين';
+
+  @override
+  String get reset => 'إعادة ضبط';
+
+  @override
+  String get applyFilters => 'تطبيق الفلاتر';
+
+  @override
+  String get halalBreakfast => 'إفطار حلال';
+
+  @override
+  String get prayerRoom => 'مصلى';
+
+  @override
+  String get familyRoom => 'عائلي';
+
+  @override
+  String get featuredBadge => 'مميز';
+
+  @override
+  String get noHotelsFound => 'لم يتم العثور على فنادق';
+
+  @override
+  String get tryAdjustingSearchOrFilter => 'جرّب تعديل البحث أو عوامل التصفية.';
+
+  @override
+  String get retry => 'إعادة المحاولة';
 }
