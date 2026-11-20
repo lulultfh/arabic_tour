@@ -1,98 +1,97 @@
 class AppErrorMessage {
-  static String from(Object error) {
+  static String from(Object error, dynamic l10n) {
     final message = error.toString().toLowerCase();
 
+    // --- MENU ERRORS (cek sebelum kondisi umum 'hotel') ---
+    if (message.contains('gagal mengambil menu hotel') ||
+        message.contains('gagal memuat menu makanan hotel') ||
+        message.contains('gagal mengambil makanan') ||
+        message.contains('menu')) {
+      return l10n.errorMenuLoadFailed;
+    }
+
+    // --- HOTEL ERRORS ---
+    if (message.contains('hotel tidak ditemukan') ||
+        message.contains('hotel not found')) {
+      return l10n.errorHotelNotFound;
+    }
+
+    if (message.contains('gagal mengambil data hotel') ||
+        message.contains('gagal memuat data hotel') ||
+        message.contains('gagal memuat detail hotel') ||
+        message.contains('gagal menambahkan hotel baru') ||
+        message.contains('favorit hotel') ||
+        message.contains('favorite') ||
+        message.contains('hotel')) {
+      return l10n.errorHotelLoadFailed;
+    }
+
+    // --- DESTINATION ERRORS ---
     if (message.contains('destinasi tidak ditemukan')) {
-      return 'Destinasi tidak ditemukan.';
+      return l10n.errorDestinationNotFound;
     }
 
-    if (message.contains('gagal mengambil data destinasi')) {
-      return 'Gagal memuat data destinasi. Silakan coba lagi.';
+    if (message.contains('gagal mengambil data destinasi') ||
+        message.contains('gagal mengambil destinasi unggulan') ||
+        message.contains('gagal mengambil destinasi berdasarkan kota') ||
+        message.contains('gagal mengambil destinasi berdasarkan tipe')) {
+      return l10n.errorDestinationLoadFailed;
     }
 
-    if (message.contains('gagal mengambil destinasi unggulan')) {
-      return 'Gagal memuat destinasi unggulan. Silakan coba lagi.';
-    }
-
-    if (message.contains('gagal mengambil destinasi berdasarkan kota')) {
-      return 'Gagal memuat destinasi berdasarkan kota. Silakan coba lagi.';
-    }
-
-    if (message.contains('gagal mengambil destinasi berdasarkan tipe')) {
-      return 'Gagal memuat destinasi berdasarkan tipe. Silakan coba lagi.';
-    }
-
+    // --- QUERY / ROW ERRORS ---
     if (message.contains('no rows')) {
-      return 'Destinasi tidak ditemukan.';
+      return l10n.errorDestinationNotFound;
     }
 
     if (message.contains('multiple rows')) {
-      return 'Data destinasi tidak dapat ditampilkan.';
+      return l10n.errorDataUnavailable;
     }
 
-    if (message.contains('row-level security')) {
-      return 'Kamu tidak memiliki izin mengakses data ini.';
+    // --- SECURITY & PERMISSIONS ---
+    if (message.contains('row-level security') ||
+        message.contains('permission denied')) {
+      return l10n.errorUnauthorized;
     }
 
-    if (message.contains('permission denied')) {
-      return 'Kamu tidak memiliki izin mengakses data ini.';
+    // --- DATABASE STRUCTURE ERRORS ---
+    if (message.contains('relation') && message.contains('does not exist')) {
+      return l10n.errorDataUnavailable;
     }
 
-    if (message.contains('relation') &&
-        message.contains('does not exist')) {
-      return 'Data destinasi belum tersedia.';
+    if (message.contains('column') && message.contains('does not exist')) {
+      return l10n.errorDataStructure;
     }
 
-    if (message.contains('column') &&
-        message.contains('does not exist')) {
-      return 'Terjadi kesalahan pada struktur data destinasi.';
+    if (message.contains('postgis') || message.contains('geography')) {
+      return l10n.errorInvalidLocation;
     }
 
-    if (message.contains('postgis')) {
-      return 'Data lokasi destinasi tidak dapat diproses.';
+    // --- NETWORK & CONNECTION ERRORS ---
+    if (message.contains('socketexception') ||
+        message.contains('network is unreachable')) {
+      return l10n.errorNoInternet;
     }
 
-    if (message.contains('geography')) {
-      return 'Data lokasi destinasi tidak valid.';
-    }
-
-    if (message.contains('socketexception')) {
-      return 'Tidak ada koneksi internet.';
-    }
-
-    if (message.contains('network is unreachable')) {
-      return 'Tidak ada koneksi internet.';
-    }
-
-    if (message.contains('failed host lookup')) {
-      return 'Tidak dapat terhubung ke server.';
-    }
-
-    if (message.contains('connection refused')) {
-      return 'Tidak dapat terhubung ke server.';
-    }
-
-    if (message.contains('connection reset')) {
-      return 'Koneksi terputus. Silakan coba lagi.';
+    if (message.contains('failed host lookup') ||
+        message.contains('connection refused') ||
+        message.contains('connection reset')) {
+      return l10n.errorServerConnection;
     }
 
     if (message.contains('timeout')) {
-      return 'Permintaan melebihi batas waktu. Silakan coba lagi.';
+      return l10n.errorConnectionTimeout;
     }
 
-    if (message.contains('type') &&
-        message.contains('is not a subtype')) {
-      return 'Format data destinasi tidak sesuai.';
+    // --- DATA PARSING & FORMAT ERRORS ---
+    if ((message.contains('type') && message.contains('is not a subtype')) ||
+        message.contains('format')) {
+      return l10n.errorDataFormat;
     }
 
     if (message.contains('null')) {
-      return 'Data destinasi tidak lengkap.';
+      return l10n.errorDataUnavailable;
     }
 
-    if (message.contains('format')) {
-      return 'Format data destinasi tidak valid.';
-    }
-
-    return 'Terjadi kesalahan saat memuat destinasi. Silakan coba lagi.';
+    return l10n.errorGeneric;
   }
 }
