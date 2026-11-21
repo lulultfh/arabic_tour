@@ -4,6 +4,7 @@ import 'package:arabic_tour/bloc/hotel/hotel_state.dart';
 import 'package:arabic_tour/core/helper/error_helper.dart';
 import 'package:arabic_tour/data/models/hotel_model.dart';
 import 'package:arabic_tour/l10n/app_localizations.dart';
+import 'package:arabic_tour/ui/favorite/favorite_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -11,12 +12,16 @@ class HotelsHomeScreen extends StatefulWidget {
   final String? profileId;
   final void Function(HotelModel hotel)? onHotelTap;
   final VoidCallback? onMapViewTap;
+  final VoidCallback? onFavoritePageTap;
+  final bool navigateToFavoriteOnLike;
 
   const HotelsHomeScreen({
     super.key,
     this.profileId,
     this.onHotelTap,
     this.onMapViewTap,
+    this.onFavoritePageTap,
+    this.navigateToFavoriteOnLike = false,
   });
 
   @override
@@ -67,6 +72,26 @@ class _HotelsHomeScreenState extends State<HotelsHomeScreen> {
             sortOption: _sortOption,
           ),
         );
+  }
+
+  void _handleFavoriteTap(HotelModel hotel) {
+    context.read<HotelBloc>().add(
+          ToggleHotelFavorite(
+            hotelId: hotel.id,
+            currentlyFavorite: hotel.isFavorite,
+            profileId: widget.profileId,
+          ),
+        );
+
+    if (widget.navigateToFavoriteOnLike && !hotel.isFavorite) {
+      if (widget.onFavoritePageTap != null) {
+        widget.onFavoritePageTap!();
+      } else {
+        Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const FavoritePage()),
+        );
+      }
+    }
   }
 
   Future<void> _openFilterSheet(AppLocalizations l10n) async {
@@ -129,21 +154,21 @@ class _HotelsHomeScreenState extends State<HotelsHomeScreen> {
                   const SizedBox(height: 8),
                   SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
-                    activeColor: _primaryGreen,
+                    activeTrackColor: _primaryGreen,
                     title: Text(l10n.halalBreakfast),
                     value: tempHalal,
                     onChanged: (v) => setModalState(() => tempHalal = v),
                   ),
                   SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
-                    activeColor: _primaryGreen,
+                    activeTrackColor: _primaryGreen,
                     title: Text(l10n.prayerRoom),
                     value: tempPrayer,
                     onChanged: (v) => setModalState(() => tempPrayer = v),
                   ),
                   SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
-                    activeColor: _primaryGreen,
+                    activeTrackColor: _primaryGreen,
                     title: Text(l10n.familyRoom),
                     value: tempFamily,
                     onChanged: (v) => setModalState(() => tempFamily = v),
@@ -191,7 +216,6 @@ class _HotelsHomeScreenState extends State<HotelsHomeScreen> {
       case HotelSortOption.highestRating:
         return l10n.sortHighestRating;
       case HotelSortOption.newest:
-      default:
         return l10n.sortNewestFirst;
     }
   }
@@ -248,6 +272,27 @@ class _HotelsHomeScreenState extends State<HotelsHomeScreen> {
                             ],
                           ),
                         ),
+                        if (widget.onFavoritePageTap != null) ...[
+                          Material(
+                            color: Colors.white,
+                            shape: const CircleBorder(),
+                            elevation: 1,
+                            child: InkWell(
+                              customBorder: const CircleBorder(),
+                              onTap: widget.onFavoritePageTap,
+                              child: const SizedBox(
+                                width: 44,
+                                height: 44,
+                                child: Icon(
+                                  Icons.favorite_border,
+                                  color: _textDark,
+                                  size: 20,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                        ],
                         Material(
                           color: Colors.white,
                           shape: const CircleBorder(),
@@ -270,7 +315,6 @@ class _HotelsHomeScreenState extends State<HotelsHomeScreen> {
                     ),
                   ),
                 ),
-
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
@@ -284,7 +328,7 @@ class _HotelsHomeScreenState extends State<HotelsHomeScreen> {
                               borderRadius: BorderRadius.circular(16),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withOpacity(0.03),
+                                  color: Colors.black.withValues(alpha: 0.03),
                                   blurRadius: 10,
                                   offset: const Offset(0, 3),
                                 ),
@@ -297,6 +341,8 @@ class _HotelsHomeScreenState extends State<HotelsHomeScreen> {
                               onChanged: (value) {
                                 if (value.isEmpty) {
                                   _applySearchAndFilter();
+                                } else {
+                                  setState(() {});
                                 }
                               },
                               decoration: InputDecoration(
@@ -319,6 +365,7 @@ class _HotelsHomeScreenState extends State<HotelsHomeScreen> {
                                         ),
                                         onPressed: () {
                                           _searchController.clear();
+                                          setState(() {});
                                           _applySearchAndFilter();
                                         },
                                       )
@@ -375,7 +422,6 @@ class _HotelsHomeScreenState extends State<HotelsHomeScreen> {
                     ),
                   ),
                 ),
-
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(20, 16, 20, 10),
@@ -436,8 +482,6 @@ class _HotelsHomeScreenState extends State<HotelsHomeScreen> {
                     ),
                   ),
                 ),
-
-                // --- BODY STATES ---
                 if (state is HotelLoading)
                   const SliverFillRemaining(
                     hasScrollBody: false,
@@ -515,7 +559,7 @@ class _HotelsHomeScreenState extends State<HotelsHomeScreen> {
                     padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
                     sliver: SliverList.separated(
                       itemCount: hotels.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 16),
+                      separatorBuilder: (_, _) => const SizedBox(height: 16),
                       itemBuilder: (context, index) {
                         final hotel = hotels[index];
                         return _HotelCard(
@@ -524,15 +568,7 @@ class _HotelsHomeScreenState extends State<HotelsHomeScreen> {
                           languageCode: languageCode,
                           index: index,
                           onTap: () => widget.onHotelTap?.call(hotel),
-                          onFavoriteTap: () {
-                            context.read<HotelBloc>().add(
-                                  ToggleHotelFavorite(
-                                    hotelId: hotel.id,
-                                    currentlyFavorite: hotel.isFavorite,
-                                    profileId: widget.profileId,
-                                  ),
-                                );
-                          },
+                          onFavoriteTap: () => _handleFavoriteTap(hotel),
                         );
                       },
                     ),
@@ -589,7 +625,7 @@ class _HotelCard extends StatelessWidget {
       color: Colors.white,
       borderRadius: BorderRadius.circular(24),
       elevation: 1.5,
-      shadowColor: Colors.black.withOpacity(0.06),
+      shadowColor: Colors.black.withValues(alpha: 0.06),
       child: InkWell(
         borderRadius: BorderRadius.circular(24),
         onTap: onTap,
@@ -610,7 +646,7 @@ class _HotelCard extends StatelessWidget {
                         ? Image.network(
                             primaryImage,
                             fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) =>
+                            errorBuilder: (_, _, _) =>
                                 _FallbackBuildingArt(index: index),
                           )
                         : _FallbackBuildingArt(index: index),
@@ -625,7 +661,7 @@ class _HotelCard extends StatelessWidget {
                           vertical: 5,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.94),
+                          color: Colors.white.withValues(alpha: 0.94),
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
@@ -642,7 +678,7 @@ class _HotelCard extends StatelessWidget {
                     top: 12,
                     right: 12,
                     child: Material(
-                      color: Colors.black.withOpacity(0.35),
+                      color: Colors.black.withValues(alpha: 0.35),
                       shape: const CircleBorder(),
                       child: InkWell(
                         customBorder: const CircleBorder(),
@@ -673,7 +709,7 @@ class _HotelCard extends StatelessWidget {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.45),
+                          color: Colors.black.withValues(alpha: 0.45),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Row(
@@ -895,8 +931,8 @@ class _FallbackBuildingArt extends StatelessWidget {
                   mainAxisSpacing: 6,
                   crossAxisSpacing: 6,
                 ),
-                itemBuilder: (_, __) => Container(
-                  color: Colors.white.withOpacity(0.45),
+                itemBuilder: (_, _) => Container(
+                  color: Colors.white.withValues(alpha: 0.45),
                 ),
               ),
             ),
