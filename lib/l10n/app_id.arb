@@ -250,6 +250,130 @@
     "placeholders": {
       "count": {}
     }
-  }
+  },
+  "searchStreetOrDestination": "Cari nama jalan / destinasi...",
+  "gpsServiceDisabled": "Layanan GPS perangkat tidak aktif",
+  "failedGetGpsLocation": "Gagal mendapatkan lokasi GPS",
+  "locationNotFound": "Lokasi tidak ditemukan",
+  "failedSearchLocation": "Gagal mencari lokasi",
+  "fetchingAddressDetails": "Mengambil detail alamat...",
+  "tapMapToPinLocation": "Tap pada peta untuk menandai titik lokasi",
+  "useThisLocation": "Gunakan lokasi ini",
+  "whereDoYouWantToGo": "Mau pergi ke mana?",
+  "searchingLocation": "Mencari lokasi...",
+  "searchDestination": "Cari destinasi",
+  "destinationQueryNotFound": "Destinasi \"{query}\" tidak ditemukan.",
+  "@destinationQueryNotFound": {
+    "placeholders": {
+      "query": {}
+    }
+  },
+  "dataNotFound": "Data tidak ditemukan.",
+  "editDestination": "Edit Destinasi",
+  "addDestination": "Tambah Destinasi",
+  "destinationPhotos": "Foto Destinasi",
+  "chooseDestinationPhotos": "Pilih Foto Destinasi",
+  "pickMultiplePhotosHint": "Bisa memilih beberapa foto sekaligus (maks. {max})",
+  "@pickMultiplePhotosHint": {
+    "placeholders": {
+      "max": {}
+    }
+  },
+  "maxPhotosReached": "Maksimal {max} foto per destinasi",
+  "@maxPhotosReached": {
+    "placeholders": {
+      "max": {}
+    }
+  },
+  "photoCoverCounterHint": "{current}/{max} foto · Foto pertama menjadi sampul. Ketuk foto lain untuk menjadikannya sampul.",
+  "@photoCoverCounterHint": {
+    "placeholders": {
+      "current": {},
+      "max": {}
+    }
+  },
+  "minOneDestinationPhoto": "Tambahkan minimal 1 foto destinasi",
+  "confirmSaveChangesTitle": "Simpan Perubahan",
+  "confirmUpdateDestinationContent": "Apakah Anda yakin ingin mengubah data destinasi ini?",
+  "confirmYesUpdate": "Ya, Ubah",
+  "basicInformation": "Informasi Dasar",
+  "destinationName": "Nama Destinasi",
+  "describeDestinationHint": "Ceritakan daya tarik destinasi ini...",
+  "typeGeneralDestination": "Destinasi Umum",
+  "typeAttraction": "Wisata",
+  "typeCultural": "Budaya & Sejarah",
+  "typeNature": "Alam",
+  "typeReligious": "Religi",
+  "typeShopping": "Belanja",
+  "typeCulinary": "Kuliner",
+  "locationAndAddress": "Lokasi & Alamat",
+  "coordinatesSelected": "Titik Koordinat Dipilih",
+  "pickOnOpenStreetMap": "Pilih Titik Lokasi di OpenStreetMap",
+  "coordinatesLatLng": "Lat: {lat}, Lng: {lng}",
+  "@coordinatesLatLng": {
+    "placeholders": {
+      "lat": {},
+      "lng": {}
+    }
+  },
+  "tapMapToFillAddressHint": "Tap untuk menandai titik peta & isi alamat otomatis",
+  "streetAddressRequired": "Alamat jalan tidak boleh kosong",
+  "ticketsAndOpeningHours": "Tiket & Jam Buka",
+  "entranceTicketPriceIdr": "Harga Tiket Masuk (Rp)",
+  "ticketFreeHint": "0 (Kosongkan jika gratis)",
+  "openingHours": "Jam Operasional",
+  "hours24": "24 Jam",
+  "setHours": "Atur Jam",
+  "operationalDays": "Hari Operasional",
+  "everyDay": "Setiap Hari",
+  "mondayToSunday": "Senin - Minggu",
+  "mondayToFriday": "Senin - Jumat",
+  "saturdayToSunday": "Sabtu - Minggu",
+  "openTime": "Jam Buka",
+  "closeTime": "Jam Tutup",
+  "settings": "Pengaturan",
+  "showToUsers": "Tampilkan ke pengguna",
+  "hideTemporarilySubtitle": "Matikan untuk menyembunyikan destinasi sementara",
+  "featuredDestination": "Destinasi unggulan",
+  "deleteDestination": "Hapus Destinasi",
+  "confirmDeleteDestination": "Apakah Anda yakin ingin menghapus \"{name}\" secara permanen? Tindakan ini tidak dapat dibatalkan.",
+  "@confirmDeleteDestination": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "gpsServiceDisabled": "Aktifkan layanan GPS terlebih dahulu.",
+  "locationPermissionPermanentlyDenied": "Izin lokasi diblokir permanen. Aktifkan di pengaturan perangkat.",
+  "stopTracking": "Hentikan Tracking",
+  "startTracking": "Mulai Tracking",
+  "roadRoute": "Rute Jalan",
+  "removeFromFavorites": "Hapus dari favorit",
+  "saveToFavorites": "Simpan ke favorit",
+  "navigationActiveWithDuration": "Navigasi Aktif • {duration}",
+  "@navigationActiveWithDuration": {
+    "placeholders": {
+      "duration": {}
+    }
+  },
+  "estimatedDurationWithDistance": "Estimasi {duration} ({distance})",
+  "@estimatedDurationWithDistance": {
+    "placeholders": {
+      "duration": {},
+      "distance": {}
+    }
+  },
+  "remainingDistance": "Sisa jarak {distance}",
+  "@remainingDistance": {
+    "placeholders": {
+      "distance": {}
+    }
+  },
+  "tapBadgeToSwitchRoute": "Tap badge di peta untuk ganti rute",
+  "openNowStatus": "Buka Saat Ini",
+  "noDestinationDescription": "Belum ada deskripsi untuk destinasi ini.",
+  "facilityPrayerRoom": "Mushola",
+  "facilityRestaurant": "Restoran",
+  "facilityParkingArea": "Area Parkir"
+
 
 }

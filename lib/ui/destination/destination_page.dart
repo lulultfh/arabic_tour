@@ -44,7 +44,6 @@ class _DestinationPageState extends State<DestinationPage> {
   }
 
   void _onSearchChanged(String value) {
-    setState(() {}); // Perbarui tombol clear (X)
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 400), () {
       _executeSearch(value);
@@ -96,10 +95,10 @@ class _DestinationPageState extends State<DestinationPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 24),
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(horizontal: 24.0),
               child: Text(
-                'Where do u want to go?',
+                l10n.whereDoYouWantToGo,
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w500,
@@ -112,7 +111,7 @@ class _DestinationPageState extends State<DestinationPage> {
               padding: const EdgeInsets.symmetric(horizontal: 24.0),
               child: BlocBuilder<MapsBloc, MapsState>(
                 builder: (context, mapState) {
-                  String displayedLocation = 'Mencari lokasi...';
+                  String displayedLocation = l10n.searchingLocation;
 
                   if (mapState is MapsLoadSuccess) {
                     displayedLocation = mapState.cityName;
@@ -123,7 +122,7 @@ class _DestinationPageState extends State<DestinationPage> {
                   return CustomSearchBar(
                     controller: _searchController,
                     locationText: displayedLocation,
-                    hintText: 'Search destination',
+                    hintText: l10n.searchDestination,
                     onLocationTap: () {
                       if (mapState is MapsLoadFailure) {
                         context.read<MapsBloc>().add(LoadMapsData());
@@ -163,8 +162,8 @@ class _DestinationPageState extends State<DestinationPage> {
                       return Center(
                         child: Text(
                           _currentQuery.isNotEmpty
-                              ? 'Destinasi "$_currentQuery" tidak ditemukan.'
-                              : 'Data tidak ditemukan.',
+                              ? l10n.destinationQueryNotFound(_currentQuery)
+                              : l10n.dataNotFound,
                         ),
                       );
                     }

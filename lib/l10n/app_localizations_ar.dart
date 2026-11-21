@@ -619,4 +619,249 @@ class AppLocalizationsAr extends AppLocalizations {
   String showHotelsCount(Object count) {
     return 'عرض $count فنادق';
   }
+
+  @override
+  String get searchStreetOrDestination => 'ابحث عن اسم الشارع أو الوجهة...';
+
+  @override
+  String get gpsServiceDisabled => 'يرجى تفعيل خدمة GPS أولاً.';
+
+  @override
+  String get failedGetGpsLocation => 'تعذر الحصول على موقع GPS';
+
+  @override
+  String get locationNotFound => 'الموقع غير موجود';
+
+  @override
+  String get failedSearchLocation => 'تعذر البحث عن الموقع';
+
+  @override
+  String get fetchingAddressDetails => 'جارٍ جلب تفاصيل العنوان...';
+
+  @override
+  String get tapMapToPinLocation => 'اضغط على الخريطة لتحديد الموقع';
+
+  @override
+  String get useThisLocation => 'استخدام هذا الموقع';
+
+  @override
+  String get whereDoYouWantToGo => 'إلى أين تريد الذهاب؟';
+
+  @override
+  String get searchingLocation => 'جارٍ تحديد الموقع...';
+
+  @override
+  String get searchDestination => 'ابحث عن وجهة';
+
+  @override
+  String destinationQueryNotFound(Object query) {
+    return 'لم يتم العثور على الوجهة \"$query\".';
+  }
+
+  @override
+  String get dataNotFound => 'لم يتم العثور على بيانات.';
+
+  @override
+  String get editDestination => 'تعديل الوجهة';
+
+  @override
+  String get addDestination => 'إضافة وجهة';
+
+  @override
+  String get destinationPhotos => 'صور الوجهة';
+
+  @override
+  String get chooseDestinationPhotos => 'اختر صور الوجهة';
+
+  @override
+  String pickMultiplePhotosHint(Object max) {
+    return 'يمكنك اختيار عدة صور معاً (الحد الأقصى $max)';
+  }
+
+  @override
+  String maxPhotosReached(Object max) {
+    return 'الحد الأقصى $max صور لكل وجهة';
+  }
+
+  @override
+  String photoCoverCounterHint(Object current, Object max) {
+    return '$current/$max صور · الصورة الأولى هي الغلاف. اضغط على صورة أخرى لتعيينها كغلاف.';
+  }
+
+  @override
+  String get minOneDestinationPhoto => 'أضف صورة واحدة على الأقل للوجهة';
+
+  @override
+  String get confirmSaveChangesTitle => 'حفظ التغييرات';
+
+  @override
+  String get confirmUpdateDestinationContent =>
+      'هل أنت متأكد من رغبتك في تعديل بيانات هذه الوجهة؟';
+
+  @override
+  String get confirmYesUpdate => 'نعم، تعديل';
+
+  @override
+  String get basicInformation => 'المعلومات الأساسية';
+
+  @override
+  String get destinationName => 'اسم الوجهة';
+
+  @override
+  String get describeDestinationHint => 'صف ما يميز هذه الوجهة...';
+
+  @override
+  String get typeGeneralDestination => 'وجهة عامة';
+
+  @override
+  String get typeAttraction => 'معلم سياحي';
+
+  @override
+  String get typeCultural => 'ثقافة وتاريخ';
+
+  @override
+  String get typeNature => 'طبيعة';
+
+  @override
+  String get typeReligious => 'ديني';
+
+  @override
+  String get typeShopping => 'تسوق';
+
+  @override
+  String get typeCulinary => 'مأكولات';
+
+  @override
+  String get locationAndAddress => 'الموقع والعنوان';
+
+  @override
+  String get coordinatesSelected => 'تم تحديد الإحداثيات';
+
+  @override
+  String get pickOnOpenStreetMap => 'اختر الموقع على خريطة OpenStreetMap';
+
+  @override
+  String coordinatesLatLng(Object lat, Object lng) {
+    return 'خط العرض: $lat، خط الطول: $lng';
+  }
+
+  @override
+  String get tapMapToFillAddressHint =>
+      'اضغط لتحديد الموقع على الخريطة وتعبئة العنوان تلقائياً';
+
+  @override
+  String get streetAddressRequired => 'لا يمكن أن يكون عنوان الشارع فارغاً';
+
+  @override
+  String get ticketsAndOpeningHours => 'التذاكر وساعات العمل';
+
+  @override
+  String get entranceTicketPriceIdr => 'سعر تذكرة الدخول (IDR)';
+
+  @override
+  String get ticketFreeHint => '0 (اتركه فارغاً إذا كان مجانياً)';
+
+  @override
+  String get openingHours => 'ساعات العمل';
+
+  @override
+  String get hours24 => '24 ساعة';
+
+  @override
+  String get setHours => 'تحديد الوقت';
+
+  @override
+  String get operationalDays => 'أيام العمل';
+
+  @override
+  String get everyDay => 'كل يوم';
+
+  @override
+  String get mondayToSunday => 'الإثنين - الأحد';
+
+  @override
+  String get mondayToFriday => 'الإثنين - الجمعة';
+
+  @override
+  String get saturdayToSunday => 'السبت - الأحد';
+
+  @override
+  String get openTime => 'وقت الفتح';
+
+  @override
+  String get closeTime => 'وقت الإغلاق';
+
+  @override
+  String get settings => 'الإعدادات';
+
+  @override
+  String get showToUsers => 'إظهار للمستخدمين';
+
+  @override
+  String get hideTemporarilySubtitle => 'أوقف التشغيل لإخفاء الوجهة مؤقتاً';
+
+  @override
+  String get featuredDestination => 'وجهة مميزة';
+
+  @override
+  String get deleteDestination => 'حذف الوجهة';
+
+  @override
+  String confirmDeleteDestination(Object name) {
+    return 'هل أنت متأكد من حذف \"$name\" نهائياً؟ لا يمكن التراجع عن هذا الإجراء.';
+  }
+
+  @override
+  String get locationPermissionPermanentlyDenied =>
+      'تم رفض إذن الموقع نهائياً. فعّله من إعدادات الجهاز.';
+
+  @override
+  String get stopTracking => 'إيقاف التتبع';
+
+  @override
+  String get startTracking => 'بدء التتبع';
+
+  @override
+  String get roadRoute => 'مسار الطريق';
+
+  @override
+  String get removeFromFavorites => 'إزالة من المفضلة';
+
+  @override
+  String get saveToFavorites => 'حفظ في المفضلة';
+
+  @override
+  String navigationActiveWithDuration(Object duration) {
+    return 'الملاحة نشطة • $duration';
+  }
+
+  @override
+  String estimatedDurationWithDistance(Object duration, Object distance) {
+    return 'المدة المقدرة $duration ($distance)';
+  }
+
+  @override
+  String remainingDistance(Object distance) {
+    return 'المسافة المتبقية $distance';
+  }
+
+  @override
+  String get tapBadgeToSwitchRoute =>
+      'اضغط على الشارة في الخريطة لتبديل المسار';
+
+  @override
+  String get openNowStatus => 'مفتوح الآن';
+
+  @override
+  String get noDestinationDescription =>
+      'لا يوجد وصف متاح لهذه الوجهة حتى الآن.';
+
+  @override
+  String get facilityPrayerRoom => 'مصلى';
+
+  @override
+  String get facilityRestaurant => 'مطعم';
+
+  @override
+  String get facilityParkingArea => 'موقف سيارات';
 }

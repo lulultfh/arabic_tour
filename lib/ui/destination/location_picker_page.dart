@@ -1,8 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/core/widget/custom_button.dart';
 import 'package:arabic_tour/core/widget/custom_textfield.dart';
+import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geocoding/geocoding.dart';
@@ -73,13 +75,14 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
   }
 
   Future<void> _moveToCurrentGps() async {
+    final l10n = AppLocalizations.of(context)!;
     setState(() => _isLocatingGps = true);
     try {
       final serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Layanan GPS perangkat tidak aktif')),
+            SnackBar(content: Text(l10n.gpsServiceDisabled)),
           );
         }
         return;
@@ -103,7 +106,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Gagal mendapatkan lokasi GPS')),
+          SnackBar(content: Text(l10n.failedGetGpsLocation)),
         );
       }
     } finally {
@@ -202,6 +205,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
     final query = _searchController.text.trim();
     if (query.isEmpty) return;
 
+    final l10n = AppLocalizations.of(context)!;
     FocusScope.of(context).unfocus();
     setState(() => _isSearching = true);
 
@@ -249,14 +253,14 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
             await _reverseGeocode(newPoint);
           } else if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Lokasi tidak ditemukan')),
+              SnackBar(content: Text(l10n.locationNotFound)),
             );
           }
         }
       } catch (_) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Gagal mencari lokasi')),
+            SnackBar(content: Text(l10n.failedSearchLocation)),
           );
         }
       } finally {
@@ -269,11 +273,13 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Pilih Titik Lokasi (OSM)',
-          style: TextStyle(color: Colors.black87),
+        title: Text(
+          l10n.pickLocationOnMap,
+          style: const TextStyle(color: Colors.black87),
         ),
         backgroundColor: const Color(0xFFEBE5E3),
         elevation: 0,
@@ -318,7 +324,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
             right: 16,
             child: CustomTextField(
               controller: _searchController,
-              hintText: 'Cari nama jalan / destinasi...',
+              hintText: l10n.searchStreetOrDestination,
               prefixIcon: Icons.search,
               suffixIcon: _isSearching
                   ? const Padding(
@@ -397,14 +403,14 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                     ),
                     const SizedBox(height: 8),
                     _isLoadingAddress
-                        ? const Text(
-                            'Mengambil detail alamat...',
-                            style: TextStyle(color: Colors.black54),
+                        ? Text(
+                            l10n.fetchingAddressDetails,
+                            style: const TextStyle(color: Colors.black54),
                           )
                         : Text(
                             _address.isNotEmpty
                                 ? '$_address, $_city'
-                                : 'Tap pada peta untuk menandai titik lokasi',
+                                : l10n.tapMapToPinLocation,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -415,7 +421,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                           ),
                     const SizedBox(height: 16),
                     PrimaryButton(
-                      text: 'Gunakan Lokasi Ini',
+                      text: l10n.useThisLocation,
                       icon: Icons.check_circle_outline,
                       onPressed: () {
                         Navigator.pop(

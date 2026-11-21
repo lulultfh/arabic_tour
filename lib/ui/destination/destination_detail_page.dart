@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:arabic_tour/bloc/destination/destination_bloc.dart';
 import 'package:arabic_tour/bloc/destination/destination_event.dart';
 import 'package:arabic_tour/bloc/destination/destination_state.dart';
@@ -77,11 +78,13 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
   }
 
   Future<void> _onDeleteDestination() async {
+    final l10n = AppLocalizations.of(context)!;
+    final destName = _destination.nameId ?? _destination.nameAr;
+
     final confirmed = await CustomAlertDialog.showDeleteDialog(
       context: context,
-      title: 'Hapus Destinasi',
-      content:
-          'Apakah Anda yakin ingin menghapus "${_destination.nameId ?? _destination.nameAr}"? Tindakan ini tidak dapat dibatalkan.',
+      title: l10n.deleteDestination,
+      content: l10n.confirmDeleteDestination(destName),
       isDelete: true,
     );
 
@@ -91,40 +94,28 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
   }
 
   Future<Position?> _getCurrentPosition() async {
+    final l10n = AppLocalizations.of(context)!;
+
     final serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Aktifkan layanan GPS terlebih dahulu.'),
-          ),
+          SnackBar(content: Text(l10n.gpsServiceDisabled)),
         );
       }
       return null;
     }
 
     var permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.deniedForever) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Izin lokasi diblokir permanen. Aktifkan di pengaturan perangkat.',
-            ),
-          ),
-        );
-      }
-      return null;
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied) return null;
     }
 
     if (permission == LocationPermission.deniedForever) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Izin lokasi diblokir permanen. Ubah di pengaturan aplikasi.',
-            ),
-          ),
+          SnackBar(content: Text(l10n.locationPermissionPermanentlyDenied)),
         );
       }
       return null;
@@ -136,11 +127,11 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
   }
 
   Future<void> _fetchAndShowRoutes() async {
+    final l10n = AppLocalizations.of(context)!;
+
     if (!_hasValidDestinationCoords) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Titik koordinat destinasi ini belum diatur.'),
-        ),
+        SnackBar(content: Text(l10n.errorInvalidLocation)),
       );
       return;
     }
@@ -236,11 +227,11 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
     );
   }
 
-  String get _actionButtonLabel {
-    if (_isLoadingRoute) return 'Mencari Rute...';
-    if (_isLiveTracking) return 'Hentikan Tracking';
-    if (_routes.isNotEmpty) return 'Mulai Tracking';
-    return 'Rute Jalan';
+  String _actionButtonLabel(AppLocalizations l10n) {
+    if (_isLoadingRoute) return l10n.findingBestRoute;
+    if (_isLiveTracking) return l10n.stopTracking;
+    if (_routes.isNotEmpty) return l10n.startTracking;
+    return l10n.roadRoute;
   }
 
   Future<void> _handleActionButton() async {
@@ -298,7 +289,7 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
           height: 34,
           child: Container(
             decoration: BoxDecoration(
-              color: Colors.blue.withOpacity(0.22),
+              color: Colors.blue.withValues(alpha: 0.22),
               shape: BoxShape.circle,
             ),
             padding: const EdgeInsets.all(6),
@@ -445,8 +436,8 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
                         backgroundColor: Colors.white,
                         child: IconButton(
                           tooltip: isFavorite
-                              ? 'Hapus dari favorit'
-                              : 'Simpan ke favorit',
+                              ? l10n.removeFromFavorites
+                              : l10n.saveToFavorites,
                           icon: Icon(
                             isFavorite
                                 ? Icons.favorite_rounded
@@ -482,19 +473,19 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
                             }
                           },
                           itemBuilder: (context) => [
-                            const PopupMenuItem<String>(
+                            PopupMenuItem<String>(
                               value: 'edit',
                               child: Row(
                                 children: [
-                                  Icon(
+                                  const Icon(
                                     Icons.edit_outlined,
                                     size: 20,
                                     color: AppColors.mediumBrown,
                                   ),
-                                  SizedBox(width: 10),
+                                  const SizedBox(width: 10),
                                   Text(
-                                    'Edit Destinasi',
-                                    style: TextStyle(
+                                    l10n.editDestination,
+                                    style: const TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w500,
                                       color: Colors.black87,
@@ -504,19 +495,19 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
                               ),
                             ),
                             const PopupMenuDivider(height: 1),
-                            const PopupMenuItem<String>(
+                            PopupMenuItem<String>(
                               value: 'delete',
                               child: Row(
                                 children: [
-                                  Icon(
+                                  const Icon(
                                     Icons.delete_outline,
                                     size: 20,
                                     color: AppColors.error,
                                   ),
-                                  SizedBox(width: 10),
+                                  const SizedBox(width: 10),
                                   Text(
-                                    'Hapus Destinasi',
-                                    style: TextStyle(
+                                    l10n.deleteDestination,
+                                    style: const TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w500,
                                       color: AppColors.error,
@@ -574,8 +565,13 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
                               children: [
                                 Text(
                                   _isLiveTracking
-                                      ? 'Navigasi Aktif • ${activeRoute.formattedDuration}'
-                                      : 'Estimasi ${activeRoute.formattedDuration} (${activeRoute.formattedDistance})',
+                                      ? l10n.navigationActiveWithDuration(
+                                          activeRoute.formattedDuration,
+                                        )
+                                      : l10n.estimatedDurationWithDistance(
+                                          activeRoute.formattedDuration,
+                                          activeRoute.formattedDistance,
+                                        ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
@@ -588,8 +584,10 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
                                 ),
                                 Text(
                                   _isLiveTracking
-                                      ? 'Sisa jarak ${activeRoute.formattedDistance}'
-                                      : 'Tap badge di peta untuk ganti rute',
+                                      ? l10n.remainingDistance(
+                                          activeRoute.formattedDistance,
+                                        )
+                                      : l10n.tapBadgeToSwitchRoute,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
@@ -625,6 +623,7 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
                     bottom: MediaQuery.of(context).size.height * 0.46,
                     child: FloatingActionButton.small(
                       heroTag: 'recenter_route_btn',
+                      tooltip: l10n.centerRouteTooltip,
                       backgroundColor: Colors.white,
                       onPressed: _fitMapToRouteBounds,
                       child: const Icon(
@@ -643,13 +642,24 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
                       scrollController: scrollController,
                       category: _destination.destinationType,
                       title: _destination.nameId ?? _destination.nameAr,
-                      timeStatus: _destination.openingHours['status'] ??
-                          'Buka Saat Ini',
-                      description: _destination.descriptionId ??
-                          'Belum ada deskripsi untuk destinasi ini.',
+                      timeStatus: (_destination.openingHours['status'] ?? '')
+                              .toString()
+                              .trim()
+                              .isNotEmpty
+                          ? _destination.openingHours['status'].toString()
+                          : l10n.openNowStatus,
+                      description: (_destination.descriptionId ?? '')
+                              .trim()
+                              .isNotEmpty
+                          ? _destination.descriptionId!
+                          : l10n.noDestinationDescription,
                       rating: _destination.ratingAvg,
-                      features: const ['Mushola', 'Restoran', 'Area Parkir'],
-                      actionButtonText: _actionButtonLabel,
+                      features: [
+                        l10n.facilityPrayerRoom,
+                        l10n.facilityRestaurant,
+                        l10n.facilityParkingArea,
+                      ],
+                      actionButtonText: _actionButtonLabel(l10n),
                       imageUrl: _destination.primaryImageUrl,
                       imageUrls: _destination.galleryImageUrls,
                       onActionPressed: _handleActionButton,

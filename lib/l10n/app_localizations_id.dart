@@ -626,4 +626,249 @@ class AppLocalizationsId extends AppLocalizations {
   String showHotelsCount(Object count) {
     return 'Tampilkan $count hotel';
   }
+
+  @override
+  String get searchStreetOrDestination => 'Cari nama jalan / destinasi...';
+
+  @override
+  String get gpsServiceDisabled => 'Aktifkan layanan GPS terlebih dahulu.';
+
+  @override
+  String get failedGetGpsLocation => 'Gagal mendapatkan lokasi GPS';
+
+  @override
+  String get locationNotFound => 'Lokasi tidak ditemukan';
+
+  @override
+  String get failedSearchLocation => 'Gagal mencari lokasi';
+
+  @override
+  String get fetchingAddressDetails => 'Mengambil detail alamat...';
+
+  @override
+  String get tapMapToPinLocation => 'Tap pada peta untuk menandai titik lokasi';
+
+  @override
+  String get useThisLocation => 'Gunakan lokasi ini';
+
+  @override
+  String get whereDoYouWantToGo => 'Mau pergi ke mana?';
+
+  @override
+  String get searchingLocation => 'Mencari lokasi...';
+
+  @override
+  String get searchDestination => 'Cari destinasi';
+
+  @override
+  String destinationQueryNotFound(Object query) {
+    return 'Destinasi \"$query\" tidak ditemukan.';
+  }
+
+  @override
+  String get dataNotFound => 'Data tidak ditemukan.';
+
+  @override
+  String get editDestination => 'Edit Destinasi';
+
+  @override
+  String get addDestination => 'Tambah Destinasi';
+
+  @override
+  String get destinationPhotos => 'Foto Destinasi';
+
+  @override
+  String get chooseDestinationPhotos => 'Pilih Foto Destinasi';
+
+  @override
+  String pickMultiplePhotosHint(Object max) {
+    return 'Bisa memilih beberapa foto sekaligus (maks. $max)';
+  }
+
+  @override
+  String maxPhotosReached(Object max) {
+    return 'Maksimal $max foto per destinasi';
+  }
+
+  @override
+  String photoCoverCounterHint(Object current, Object max) {
+    return '$current/$max foto · Foto pertama menjadi sampul. Ketuk foto lain untuk menjadikannya sampul.';
+  }
+
+  @override
+  String get minOneDestinationPhoto => 'Tambahkan minimal 1 foto destinasi';
+
+  @override
+  String get confirmSaveChangesTitle => 'Simpan Perubahan';
+
+  @override
+  String get confirmUpdateDestinationContent =>
+      'Apakah Anda yakin ingin mengubah data destinasi ini?';
+
+  @override
+  String get confirmYesUpdate => 'Ya, Ubah';
+
+  @override
+  String get basicInformation => 'Informasi Dasar';
+
+  @override
+  String get destinationName => 'Nama Destinasi';
+
+  @override
+  String get describeDestinationHint => 'Ceritakan daya tarik destinasi ini...';
+
+  @override
+  String get typeGeneralDestination => 'Destinasi Umum';
+
+  @override
+  String get typeAttraction => 'Wisata';
+
+  @override
+  String get typeCultural => 'Budaya & Sejarah';
+
+  @override
+  String get typeNature => 'Alam';
+
+  @override
+  String get typeReligious => 'Religi';
+
+  @override
+  String get typeShopping => 'Belanja';
+
+  @override
+  String get typeCulinary => 'Kuliner';
+
+  @override
+  String get locationAndAddress => 'Lokasi & Alamat';
+
+  @override
+  String get coordinatesSelected => 'Titik Koordinat Dipilih';
+
+  @override
+  String get pickOnOpenStreetMap => 'Pilih Titik Lokasi di OpenStreetMap';
+
+  @override
+  String coordinatesLatLng(Object lat, Object lng) {
+    return 'Lat: $lat, Lng: $lng';
+  }
+
+  @override
+  String get tapMapToFillAddressHint =>
+      'Tap untuk menandai titik peta & isi alamat otomatis';
+
+  @override
+  String get streetAddressRequired => 'Alamat jalan tidak boleh kosong';
+
+  @override
+  String get ticketsAndOpeningHours => 'Tiket & Jam Buka';
+
+  @override
+  String get entranceTicketPriceIdr => 'Harga Tiket Masuk (Rp)';
+
+  @override
+  String get ticketFreeHint => '0 (Kosongkan jika gratis)';
+
+  @override
+  String get openingHours => 'Jam Operasional';
+
+  @override
+  String get hours24 => '24 Jam';
+
+  @override
+  String get setHours => 'Atur Jam';
+
+  @override
+  String get operationalDays => 'Hari Operasional';
+
+  @override
+  String get everyDay => 'Setiap Hari';
+
+  @override
+  String get mondayToSunday => 'Senin - Minggu';
+
+  @override
+  String get mondayToFriday => 'Senin - Jumat';
+
+  @override
+  String get saturdayToSunday => 'Sabtu - Minggu';
+
+  @override
+  String get openTime => 'Jam Buka';
+
+  @override
+  String get closeTime => 'Jam Tutup';
+
+  @override
+  String get settings => 'Pengaturan';
+
+  @override
+  String get showToUsers => 'Tampilkan ke pengguna';
+
+  @override
+  String get hideTemporarilySubtitle =>
+      'Matikan untuk menyembunyikan destinasi sementara';
+
+  @override
+  String get featuredDestination => 'Destinasi unggulan';
+
+  @override
+  String get deleteDestination => 'Hapus Destinasi';
+
+  @override
+  String confirmDeleteDestination(Object name) {
+    return 'Apakah Anda yakin ingin menghapus \"$name\" secara permanen? Tindakan ini tidak dapat dibatalkan.';
+  }
+
+  @override
+  String get locationPermissionPermanentlyDenied =>
+      'Izin lokasi diblokir permanen. Aktifkan di pengaturan perangkat.';
+
+  @override
+  String get stopTracking => 'Hentikan Tracking';
+
+  @override
+  String get startTracking => 'Mulai Tracking';
+
+  @override
+  String get roadRoute => 'Rute Jalan';
+
+  @override
+  String get removeFromFavorites => 'Hapus dari favorit';
+
+  @override
+  String get saveToFavorites => 'Simpan ke favorit';
+
+  @override
+  String navigationActiveWithDuration(Object duration) {
+    return 'Navigasi Aktif • $duration';
+  }
+
+  @override
+  String estimatedDurationWithDistance(Object duration, Object distance) {
+    return 'Estimasi $duration ($distance)';
+  }
+
+  @override
+  String remainingDistance(Object distance) {
+    return 'Sisa jarak $distance';
+  }
+
+  @override
+  String get tapBadgeToSwitchRoute => 'Tap badge di peta untuk ganti rute';
+
+  @override
+  String get openNowStatus => 'Buka Saat Ini';
+
+  @override
+  String get noDestinationDescription =>
+      'Belum ada deskripsi untuk destinasi ini.';
+
+  @override
+  String get facilityPrayerRoom => 'Mushola';
+
+  @override
+  String get facilityRestaurant => 'Restoran';
+
+  @override
+  String get facilityParkingArea => 'Area Parkir';
 }

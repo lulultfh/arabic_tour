@@ -621,4 +621,250 @@ class AppLocalizationsEn extends AppLocalizations {
   String showHotelsCount(Object count) {
     return 'Show $count hotels';
   }
+
+  @override
+  String get searchStreetOrDestination => 'Search street or destination...';
+
+  @override
+  String get gpsServiceDisabled => 'Please enable GPS service first.';
+
+  @override
+  String get failedGetGpsLocation => 'Failed to get GPS location';
+
+  @override
+  String get locationNotFound => 'Location not found';
+
+  @override
+  String get failedSearchLocation => 'Failed to search location';
+
+  @override
+  String get fetchingAddressDetails => 'Fetching address details...';
+
+  @override
+  String get tapMapToPinLocation => 'Tap on the map to pin a location';
+
+  @override
+  String get useThisLocation => 'Use this location';
+
+  @override
+  String get whereDoYouWantToGo => 'Where do you want to go?';
+
+  @override
+  String get searchingLocation => 'Searching location...';
+
+  @override
+  String get searchDestination => 'Search destination';
+
+  @override
+  String destinationQueryNotFound(Object query) {
+    return 'Destination \"$query\" not found.';
+  }
+
+  @override
+  String get dataNotFound => 'Data not found.';
+
+  @override
+  String get editDestination => 'Edit Destination';
+
+  @override
+  String get addDestination => 'Add Destination';
+
+  @override
+  String get destinationPhotos => 'Destination Photos';
+
+  @override
+  String get chooseDestinationPhotos => 'Choose Destination Photos';
+
+  @override
+  String pickMultiplePhotosHint(Object max) {
+    return 'You can select multiple photos at once (max. $max)';
+  }
+
+  @override
+  String maxPhotosReached(Object max) {
+    return 'Maximum $max photos per destination';
+  }
+
+  @override
+  String photoCoverCounterHint(Object current, Object max) {
+    return '$current/$max photos · First photo is cover. Tap another photo to set as cover.';
+  }
+
+  @override
+  String get minOneDestinationPhoto => 'Add at least 1 destination photo';
+
+  @override
+  String get confirmSaveChangesTitle => 'Save Changes';
+
+  @override
+  String get confirmUpdateDestinationContent =>
+      'Are you sure you want to update this destination?';
+
+  @override
+  String get confirmYesUpdate => 'Yes, Update';
+
+  @override
+  String get basicInformation => 'Basic Information';
+
+  @override
+  String get destinationName => 'Destination Name';
+
+  @override
+  String get describeDestinationHint =>
+      'Describe what makes this destination special...';
+
+  @override
+  String get typeGeneralDestination => 'General Destination';
+
+  @override
+  String get typeAttraction => 'Attraction';
+
+  @override
+  String get typeCultural => 'Culture & History';
+
+  @override
+  String get typeNature => 'Nature';
+
+  @override
+  String get typeReligious => 'Religious';
+
+  @override
+  String get typeShopping => 'Shopping';
+
+  @override
+  String get typeCulinary => 'Culinary';
+
+  @override
+  String get locationAndAddress => 'Location & Address';
+
+  @override
+  String get coordinatesSelected => 'Coordinates Selected';
+
+  @override
+  String get pickOnOpenStreetMap => 'Pick Location on OpenStreetMap';
+
+  @override
+  String coordinatesLatLng(Object lat, Object lng) {
+    return 'Lat: $lat, Lng: $lng';
+  }
+
+  @override
+  String get tapMapToFillAddressHint =>
+      'Tap to pin map location & fill address automatically';
+
+  @override
+  String get streetAddressRequired => 'Street address cannot be empty';
+
+  @override
+  String get ticketsAndOpeningHours => 'Tickets & Opening Hours';
+
+  @override
+  String get entranceTicketPriceIdr => 'Entrance Ticket Price (IDR)';
+
+  @override
+  String get ticketFreeHint => '0 (Leave blank if free)';
+
+  @override
+  String get openingHours => 'Opening Hours';
+
+  @override
+  String get hours24 => '24 Hours';
+
+  @override
+  String get setHours => 'Set Hours';
+
+  @override
+  String get operationalDays => 'Operational Days';
+
+  @override
+  String get everyDay => 'Every Day';
+
+  @override
+  String get mondayToSunday => 'Monday - Sunday';
+
+  @override
+  String get mondayToFriday => 'Monday - Friday';
+
+  @override
+  String get saturdayToSunday => 'Saturday - Sunday';
+
+  @override
+  String get openTime => 'Opening Time';
+
+  @override
+  String get closeTime => 'Closing Time';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get showToUsers => 'Show to users';
+
+  @override
+  String get hideTemporarilySubtitle =>
+      'Turn off to temporarily hide the destination';
+
+  @override
+  String get featuredDestination => 'Featured destination';
+
+  @override
+  String get deleteDestination => 'Delete Destination';
+
+  @override
+  String confirmDeleteDestination(Object name) {
+    return 'Are you sure you want to permanently delete \"$name\"? This action cannot be undone.';
+  }
+
+  @override
+  String get locationPermissionPermanentlyDenied =>
+      'Location permission is permanently denied. Enable it in device settings.';
+
+  @override
+  String get stopTracking => 'Stop Tracking';
+
+  @override
+  String get startTracking => 'Start Tracking';
+
+  @override
+  String get roadRoute => 'Road Route';
+
+  @override
+  String get removeFromFavorites => 'Remove from favorites';
+
+  @override
+  String get saveToFavorites => 'Save to favorites';
+
+  @override
+  String navigationActiveWithDuration(Object duration) {
+    return 'Navigation Active • $duration';
+  }
+
+  @override
+  String estimatedDurationWithDistance(Object duration, Object distance) {
+    return 'Estimated $duration ($distance)';
+  }
+
+  @override
+  String remainingDistance(Object distance) {
+    return 'Remaining distance $distance';
+  }
+
+  @override
+  String get tapBadgeToSwitchRoute => 'Tap badge on map to switch route';
+
+  @override
+  String get openNowStatus => 'Open Now';
+
+  @override
+  String get noDestinationDescription =>
+      'No description available for this destination yet.';
+
+  @override
+  String get facilityPrayerRoom => 'Prayer Room';
+
+  @override
+  String get facilityRestaurant => 'Restaurant';
+
+  @override
+  String get facilityParkingArea => 'Parking Area';
 }

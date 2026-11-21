@@ -1245,6 +1245,450 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Tampilkan {count} hotel'**
   String showHotelsCount(Object count);
+
+  /// No description provided for @searchStreetOrDestination.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari nama jalan / destinasi...'**
+  String get searchStreetOrDestination;
+
+  /// No description provided for @gpsServiceDisabled.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktifkan layanan GPS terlebih dahulu.'**
+  String get gpsServiceDisabled;
+
+  /// No description provided for @failedGetGpsLocation.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal mendapatkan lokasi GPS'**
+  String get failedGetGpsLocation;
+
+  /// No description provided for @locationNotFound.
+  ///
+  /// In id, this message translates to:
+  /// **'Lokasi tidak ditemukan'**
+  String get locationNotFound;
+
+  /// No description provided for @failedSearchLocation.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal mencari lokasi'**
+  String get failedSearchLocation;
+
+  /// No description provided for @fetchingAddressDetails.
+  ///
+  /// In id, this message translates to:
+  /// **'Mengambil detail alamat...'**
+  String get fetchingAddressDetails;
+
+  /// No description provided for @tapMapToPinLocation.
+  ///
+  /// In id, this message translates to:
+  /// **'Tap pada peta untuk menandai titik lokasi'**
+  String get tapMapToPinLocation;
+
+  /// No description provided for @useThisLocation.
+  ///
+  /// In id, this message translates to:
+  /// **'Gunakan lokasi ini'**
+  String get useThisLocation;
+
+  /// No description provided for @whereDoYouWantToGo.
+  ///
+  /// In id, this message translates to:
+  /// **'Mau pergi ke mana?'**
+  String get whereDoYouWantToGo;
+
+  /// No description provided for @searchingLocation.
+  ///
+  /// In id, this message translates to:
+  /// **'Mencari lokasi...'**
+  String get searchingLocation;
+
+  /// No description provided for @searchDestination.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari destinasi'**
+  String get searchDestination;
+
+  /// No description provided for @destinationQueryNotFound.
+  ///
+  /// In id, this message translates to:
+  /// **'Destinasi \"{query}\" tidak ditemukan.'**
+  String destinationQueryNotFound(Object query);
+
+  /// No description provided for @dataNotFound.
+  ///
+  /// In id, this message translates to:
+  /// **'Data tidak ditemukan.'**
+  String get dataNotFound;
+
+  /// No description provided for @editDestination.
+  ///
+  /// In id, this message translates to:
+  /// **'Edit Destinasi'**
+  String get editDestination;
+
+  /// No description provided for @addDestination.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah Destinasi'**
+  String get addDestination;
+
+  /// No description provided for @destinationPhotos.
+  ///
+  /// In id, this message translates to:
+  /// **'Foto Destinasi'**
+  String get destinationPhotos;
+
+  /// No description provided for @chooseDestinationPhotos.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih Foto Destinasi'**
+  String get chooseDestinationPhotos;
+
+  /// No description provided for @pickMultiplePhotosHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Bisa memilih beberapa foto sekaligus (maks. {max})'**
+  String pickMultiplePhotosHint(Object max);
+
+  /// No description provided for @maxPhotosReached.
+  ///
+  /// In id, this message translates to:
+  /// **'Maksimal {max} foto per destinasi'**
+  String maxPhotosReached(Object max);
+
+  /// No description provided for @photoCoverCounterHint.
+  ///
+  /// In id, this message translates to:
+  /// **'{current}/{max} foto · Foto pertama menjadi sampul. Ketuk foto lain untuk menjadikannya sampul.'**
+  String photoCoverCounterHint(Object current, Object max);
+
+  /// No description provided for @minOneDestinationPhoto.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambahkan minimal 1 foto destinasi'**
+  String get minOneDestinationPhoto;
+
+  /// No description provided for @confirmSaveChangesTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan Perubahan'**
+  String get confirmSaveChangesTitle;
+
+  /// No description provided for @confirmUpdateDestinationContent.
+  ///
+  /// In id, this message translates to:
+  /// **'Apakah Anda yakin ingin mengubah data destinasi ini?'**
+  String get confirmUpdateDestinationContent;
+
+  /// No description provided for @confirmYesUpdate.
+  ///
+  /// In id, this message translates to:
+  /// **'Ya, Ubah'**
+  String get confirmYesUpdate;
+
+  /// No description provided for @basicInformation.
+  ///
+  /// In id, this message translates to:
+  /// **'Informasi Dasar'**
+  String get basicInformation;
+
+  /// No description provided for @destinationName.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama Destinasi'**
+  String get destinationName;
+
+  /// No description provided for @describeDestinationHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Ceritakan daya tarik destinasi ini...'**
+  String get describeDestinationHint;
+
+  /// No description provided for @typeGeneralDestination.
+  ///
+  /// In id, this message translates to:
+  /// **'Destinasi Umum'**
+  String get typeGeneralDestination;
+
+  /// No description provided for @typeAttraction.
+  ///
+  /// In id, this message translates to:
+  /// **'Wisata'**
+  String get typeAttraction;
+
+  /// No description provided for @typeCultural.
+  ///
+  /// In id, this message translates to:
+  /// **'Budaya & Sejarah'**
+  String get typeCultural;
+
+  /// No description provided for @typeNature.
+  ///
+  /// In id, this message translates to:
+  /// **'Alam'**
+  String get typeNature;
+
+  /// No description provided for @typeReligious.
+  ///
+  /// In id, this message translates to:
+  /// **'Religi'**
+  String get typeReligious;
+
+  /// No description provided for @typeShopping.
+  ///
+  /// In id, this message translates to:
+  /// **'Belanja'**
+  String get typeShopping;
+
+  /// No description provided for @typeCulinary.
+  ///
+  /// In id, this message translates to:
+  /// **'Kuliner'**
+  String get typeCulinary;
+
+  /// No description provided for @locationAndAddress.
+  ///
+  /// In id, this message translates to:
+  /// **'Lokasi & Alamat'**
+  String get locationAndAddress;
+
+  /// No description provided for @coordinatesSelected.
+  ///
+  /// In id, this message translates to:
+  /// **'Titik Koordinat Dipilih'**
+  String get coordinatesSelected;
+
+  /// No description provided for @pickOnOpenStreetMap.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih Titik Lokasi di OpenStreetMap'**
+  String get pickOnOpenStreetMap;
+
+  /// No description provided for @coordinatesLatLng.
+  ///
+  /// In id, this message translates to:
+  /// **'Lat: {lat}, Lng: {lng}'**
+  String coordinatesLatLng(Object lat, Object lng);
+
+  /// No description provided for @tapMapToFillAddressHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Tap untuk menandai titik peta & isi alamat otomatis'**
+  String get tapMapToFillAddressHint;
+
+  /// No description provided for @streetAddressRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Alamat jalan tidak boleh kosong'**
+  String get streetAddressRequired;
+
+  /// No description provided for @ticketsAndOpeningHours.
+  ///
+  /// In id, this message translates to:
+  /// **'Tiket & Jam Buka'**
+  String get ticketsAndOpeningHours;
+
+  /// No description provided for @entranceTicketPriceIdr.
+  ///
+  /// In id, this message translates to:
+  /// **'Harga Tiket Masuk (Rp)'**
+  String get entranceTicketPriceIdr;
+
+  /// No description provided for @ticketFreeHint.
+  ///
+  /// In id, this message translates to:
+  /// **'0 (Kosongkan jika gratis)'**
+  String get ticketFreeHint;
+
+  /// No description provided for @openingHours.
+  ///
+  /// In id, this message translates to:
+  /// **'Jam Operasional'**
+  String get openingHours;
+
+  /// No description provided for @hours24.
+  ///
+  /// In id, this message translates to:
+  /// **'24 Jam'**
+  String get hours24;
+
+  /// No description provided for @setHours.
+  ///
+  /// In id, this message translates to:
+  /// **'Atur Jam'**
+  String get setHours;
+
+  /// No description provided for @operationalDays.
+  ///
+  /// In id, this message translates to:
+  /// **'Hari Operasional'**
+  String get operationalDays;
+
+  /// No description provided for @everyDay.
+  ///
+  /// In id, this message translates to:
+  /// **'Setiap Hari'**
+  String get everyDay;
+
+  /// No description provided for @mondayToSunday.
+  ///
+  /// In id, this message translates to:
+  /// **'Senin - Minggu'**
+  String get mondayToSunday;
+
+  /// No description provided for @mondayToFriday.
+  ///
+  /// In id, this message translates to:
+  /// **'Senin - Jumat'**
+  String get mondayToFriday;
+
+  /// No description provided for @saturdayToSunday.
+  ///
+  /// In id, this message translates to:
+  /// **'Sabtu - Minggu'**
+  String get saturdayToSunday;
+
+  /// No description provided for @openTime.
+  ///
+  /// In id, this message translates to:
+  /// **'Jam Buka'**
+  String get openTime;
+
+  /// No description provided for @closeTime.
+  ///
+  /// In id, this message translates to:
+  /// **'Jam Tutup'**
+  String get closeTime;
+
+  /// No description provided for @settings.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengaturan'**
+  String get settings;
+
+  /// No description provided for @showToUsers.
+  ///
+  /// In id, this message translates to:
+  /// **'Tampilkan ke pengguna'**
+  String get showToUsers;
+
+  /// No description provided for @hideTemporarilySubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Matikan untuk menyembunyikan destinasi sementara'**
+  String get hideTemporarilySubtitle;
+
+  /// No description provided for @featuredDestination.
+  ///
+  /// In id, this message translates to:
+  /// **'Destinasi unggulan'**
+  String get featuredDestination;
+
+  /// No description provided for @deleteDestination.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus Destinasi'**
+  String get deleteDestination;
+
+  /// No description provided for @confirmDeleteDestination.
+  ///
+  /// In id, this message translates to:
+  /// **'Apakah Anda yakin ingin menghapus \"{name}\" secara permanen? Tindakan ini tidak dapat dibatalkan.'**
+  String confirmDeleteDestination(Object name);
+
+  /// No description provided for @locationPermissionPermanentlyDenied.
+  ///
+  /// In id, this message translates to:
+  /// **'Izin lokasi diblokir permanen. Aktifkan di pengaturan perangkat.'**
+  String get locationPermissionPermanentlyDenied;
+
+  /// No description provided for @stopTracking.
+  ///
+  /// In id, this message translates to:
+  /// **'Hentikan Tracking'**
+  String get stopTracking;
+
+  /// No description provided for @startTracking.
+  ///
+  /// In id, this message translates to:
+  /// **'Mulai Tracking'**
+  String get startTracking;
+
+  /// No description provided for @roadRoute.
+  ///
+  /// In id, this message translates to:
+  /// **'Rute Jalan'**
+  String get roadRoute;
+
+  /// No description provided for @removeFromFavorites.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus dari favorit'**
+  String get removeFromFavorites;
+
+  /// No description provided for @saveToFavorites.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan ke favorit'**
+  String get saveToFavorites;
+
+  /// No description provided for @navigationActiveWithDuration.
+  ///
+  /// In id, this message translates to:
+  /// **'Navigasi Aktif • {duration}'**
+  String navigationActiveWithDuration(Object duration);
+
+  /// No description provided for @estimatedDurationWithDistance.
+  ///
+  /// In id, this message translates to:
+  /// **'Estimasi {duration} ({distance})'**
+  String estimatedDurationWithDistance(Object duration, Object distance);
+
+  /// No description provided for @remainingDistance.
+  ///
+  /// In id, this message translates to:
+  /// **'Sisa jarak {distance}'**
+  String remainingDistance(Object distance);
+
+  /// No description provided for @tapBadgeToSwitchRoute.
+  ///
+  /// In id, this message translates to:
+  /// **'Tap badge di peta untuk ganti rute'**
+  String get tapBadgeToSwitchRoute;
+
+  /// No description provided for @openNowStatus.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka Saat Ini'**
+  String get openNowStatus;
+
+  /// No description provided for @noDestinationDescription.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada deskripsi untuk destinasi ini.'**
+  String get noDestinationDescription;
+
+  /// No description provided for @facilityPrayerRoom.
+  ///
+  /// In id, this message translates to:
+  /// **'Mushola'**
+  String get facilityPrayerRoom;
+
+  /// No description provided for @facilityRestaurant.
+  ///
+  /// In id, this message translates to:
+  /// **'Restoran'**
+  String get facilityRestaurant;
+
+  /// No description provided for @facilityParkingArea.
+  ///
+  /// In id, this message translates to:
+  /// **'Area Parkir'**
+  String get facilityParkingArea;
 }
 
 class _AppLocalizationsDelegate

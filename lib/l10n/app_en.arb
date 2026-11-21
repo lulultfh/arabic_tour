@@ -249,5 +249,128 @@
     "placeholders": {
       "count": {}
     }
-  }
+  },
+  "searchStreetOrDestination": "Search street or destination...",
+  "gpsServiceDisabled": "Device GPS service is disabled",
+  "failedGetGpsLocation": "Failed to get GPS location",
+  "locationNotFound": "Location not found",
+  "failedSearchLocation": "Failed to search location",
+  "fetchingAddressDetails": "Fetching address details...",
+  "tapMapToPinLocation": "Tap on the map to pin a location",
+  "useThisLocation": "Use this location",
+  "whereDoYouWantToGo": "Where do you want to go?",
+  "searchingLocation": "Searching location...",
+  "searchDestination": "Search destination",
+  "destinationQueryNotFound": "Destination \"{query}\" not found.",
+  "@destinationQueryNotFound": {
+    "placeholders": {
+      "query": {}
+    }
+  },
+  "dataNotFound": "Data not found.",
+  "editDestination": "Edit Destination",
+  "addDestination": "Add Destination",
+  "destinationPhotos": "Destination Photos",
+  "chooseDestinationPhotos": "Choose Destination Photos",
+  "pickMultiplePhotosHint": "You can select multiple photos at once (max. {max})",
+  "@pickMultiplePhotosHint": {
+    "placeholders": {
+      "max": {}
+    }
+  },
+  "maxPhotosReached": "Maximum {max} photos per destination",
+  "@maxPhotosReached": {
+    "placeholders": {
+      "max": {}
+    }
+  },
+  "photoCoverCounterHint": "{current}/{max} photos · First photo is cover. Tap another photo to set as cover.",
+  "@photoCoverCounterHint": {
+    "placeholders": {
+      "current": {},
+      "max": {}
+    }
+  },
+  "minOneDestinationPhoto": "Add at least 1 destination photo",
+  "confirmSaveChangesTitle": "Save Changes",
+  "confirmUpdateDestinationContent": "Are you sure you want to update this destination?",
+  "confirmYesUpdate": "Yes, Update",
+  "basicInformation": "Basic Information",
+  "destinationName": "Destination Name",
+  "describeDestinationHint": "Describe what makes this destination special...",
+  "typeGeneralDestination": "General Destination",
+  "typeAttraction": "Attraction",
+  "typeCultural": "Culture & History",
+  "typeNature": "Nature",
+  "typeReligious": "Religious",
+  "typeShopping": "Shopping",
+  "typeCulinary": "Culinary",
+  "locationAndAddress": "Location & Address",
+  "coordinatesSelected": "Coordinates Selected",
+  "pickOnOpenStreetMap": "Pick Location on OpenStreetMap",
+  "coordinatesLatLng": "Lat: {lat}, Lng: {lng}",
+  "@coordinatesLatLng": {
+    "placeholders": {
+      "lat": {},
+      "lng": {}
+    }
+  },
+  "tapMapToFillAddressHint": "Tap to pin map location & fill address automatically",
+  "streetAddressRequired": "Street address cannot be empty",
+  "ticketsAndOpeningHours": "Tickets & Opening Hours",
+  "entranceTicketPriceIdr": "Entrance Ticket Price (IDR)",
+  "ticketFreeHint": "0 (Leave blank if free)",
+  "openingHours": "Opening Hours",
+  "hours24": "24 Hours",
+  "setHours": "Set Hours",
+  "operationalDays": "Operational Days",
+  "everyDay": "Every Day",
+  "mondayToSunday": "Monday - Sunday",
+  "mondayToFriday": "Monday - Friday",
+  "saturdayToSunday": "Saturday - Sunday",
+  "openTime": "Opening Time",
+  "closeTime": "Closing Time",
+  "settings": "Settings",
+  "showToUsers": "Show to users",
+  "hideTemporarilySubtitle": "Turn off to temporarily hide the destination",
+  "featuredDestination": "Featured destination",
+  "deleteDestination": "Delete Destination",
+  "confirmDeleteDestination": "Are you sure you want to permanently delete \"{name}\"? This action cannot be undone.",
+  "@confirmDeleteDestination": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "gpsServiceDisabled": "Please enable GPS service first.",
+  "locationPermissionPermanentlyDenied": "Location permission is permanently denied. Enable it in device settings.",
+  "stopTracking": "Stop Tracking",
+  "startTracking": "Start Tracking",
+  "roadRoute": "Road Route",
+  "removeFromFavorites": "Remove from favorites",
+  "saveToFavorites": "Save to favorites",
+  "navigationActiveWithDuration": "Navigation Active • {duration}",
+  "@navigationActiveWithDuration": {
+    "placeholders": {
+      "duration": {}
+    }
+  },
+  "estimatedDurationWithDistance": "Estimated {duration} ({distance})",
+  "@estimatedDurationWithDistance": {
+    "placeholders": {
+      "duration": {},
+      "distance": {}
+    }
+  },
+  "remainingDistance": "Remaining distance {distance}",
+  "@remainingDistance": {
+    "placeholders": {
+      "distance": {}
+    }
+  },
+  "tapBadgeToSwitchRoute": "Tap badge on map to switch route",
+  "openNowStatus": "Open Now",
+  "noDestinationDescription": "No description available for this destination yet.",
+  "facilityPrayerRoom": "Prayer Room",
+  "facilityRestaurant": "Restaurant",
+  "facilityParkingArea": "Parking Area"
 }

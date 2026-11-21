@@ -248,5 +248,129 @@
     "placeholders": {
       "count": {}
     }
-  }
+  },
+  "searchStreetOrDestination": "ابحث عن اسم الشارع أو الوجهة...",
+  "gpsServiceDisabled": "خدمة GPS في الجهاز متوقفة",
+  "failedGetGpsLocation": "تعذر الحصول على موقع GPS",
+  "locationNotFound": "الموقع غير موجود",
+  "failedSearchLocation": "تعذر البحث عن الموقع",
+  "fetchingAddressDetails": "جارٍ جلب تفاصيل العنوان...",
+  "tapMapToPinLocation": "اضغط على الخريطة لتحديد الموقع",
+  "useThisLocation": "استخدام هذا الموقع",
+  "whereDoYouWantToGo": "إلى أين تريد الذهاب؟",
+  "searchingLocation": "جارٍ تحديد الموقع...",
+  "searchDestination": "ابحث عن وجهة",
+  "destinationQueryNotFound": "لم يتم العثور على الوجهة \"{query}\".",
+  "@destinationQueryNotFound": {
+    "placeholders": {
+      "query": {}
+    }
+  },
+  "dataNotFound": "لم يتم العثور على بيانات.",
+  "editDestination": "تعديل الوجهة",
+  "addDestination": "إضافة وجهة",
+  "destinationPhotos": "صور الوجهة",
+  "chooseDestinationPhotos": "اختر صور الوجهة",
+  "pickMultiplePhotosHint": "يمكنك اختيار عدة صور معاً (الحد الأقصى {max})",
+  "@pickMultiplePhotosHint": {
+    "placeholders": {
+      "max": {}
+    }
+  },
+  "maxPhotosReached": "الحد الأقصى {max} صور لكل وجهة",
+  "@maxPhotosReached": {
+    "placeholders": {
+      "max": {}
+    }
+  },
+  "photoCoverCounterHint": "{current}/{max} صور · الصورة الأولى هي الغلاف. اضغط على صورة أخرى لتعيينها كغلاف.",
+  "@photoCoverCounterHint": {
+    "placeholders": {
+      "current": {},
+      "max": {}
+    }
+  },
+  "minOneDestinationPhoto": "أضف صورة واحدة على الأقل للوجهة",
+  "confirmSaveChangesTitle": "حفظ التغييرات",
+  "confirmUpdateDestinationContent": "هل أنت متأكد من رغبتك في تعديل بيانات هذه الوجهة؟",
+  "confirmYesUpdate": "نعم، تعديل",
+  "basicInformation": "المعلومات الأساسية",
+  "destinationName": "اسم الوجهة",
+  "describeDestinationHint": "صف ما يميز هذه الوجهة...",
+  "typeGeneralDestination": "وجهة عامة",
+  "typeAttraction": "معلم سياحي",
+  "typeCultural": "ثقافة وتاريخ",
+  "typeNature": "طبيعة",
+  "typeReligious": "ديني",
+  "typeShopping": "تسوق",
+  "typeCulinary": "مأكولات",
+  "locationAndAddress": "الموقع والعنوان",
+  "coordinatesSelected": "تم تحديد الإحداثيات",
+  "pickOnOpenStreetMap": "اختر الموقع على خريطة OpenStreetMap",
+  "coordinatesLatLng": "خط العرض: {lat}، خط الطول: {lng}",
+  "@coordinatesLatLng": {
+    "placeholders": {
+      "lat": {},
+      "lng": {}
+    }
+  },
+  "tapMapToFillAddressHint": "اضغط لتحديد الموقع على الخريطة وتعبئة العنوان تلقائياً",
+  "streetAddressRequired": "لا يمكن أن يكون عنوان الشارع فارغاً",
+  "ticketsAndOpeningHours": "التذاكر وساعات العمل",
+  "entranceTicketPriceIdr": "سعر تذكرة الدخول (IDR)",
+  "ticketFreeHint": "0 (اتركه فارغاً إذا كان مجانياً)",
+  "openingHours": "ساعات العمل",
+  "hours24": "24 ساعة",
+  "setHours": "تحديد الوقت",
+  "operationalDays": "أيام العمل",
+  "everyDay": "كل يوم",
+  "mondayToSunday": "الإثنين - الأحد",
+  "mondayToFriday": "الإثنين - الجمعة",
+  "saturdayToSunday": "السبت - الأحد",
+  "openTime": "وقت الفتح",
+  "closeTime": "وقت الإغلاق",
+  "settings": "الإعدادات",
+  "showToUsers": "إظهار للمستخدمين",
+  "hideTemporarilySubtitle": "أوقف التشغيل لإخفاء الوجهة مؤقتاً",
+  "featuredDestination": "وجهة مميزة",
+  "deleteDestination": "حذف الوجهة",
+  "confirmDeleteDestination": "هل أنت متأكد من حذف \"{name}\" نهائياً؟ لا يمكن التراجع عن هذا الإجراء.",
+  "@confirmDeleteDestination": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "gpsServiceDisabled": "يرجى تفعيل خدمة GPS أولاً.",
+  "locationPermissionPermanentlyDenied": "تم رفض إذن الموقع نهائياً. فعّله من إعدادات الجهاز.",
+  "stopTracking": "إيقاف التتبع",
+  "startTracking": "بدء التتبع",
+  "roadRoute": "مسار الطريق",
+  "removeFromFavorites": "إزالة من المفضلة",
+  "saveToFavorites": "حفظ في المفضلة",
+  "navigationActiveWithDuration": "الملاحة نشطة • {duration}",
+  "@navigationActiveWithDuration": {
+    "placeholders": {
+      "duration": {}
+    }
+  },
+  "estimatedDurationWithDistance": "المدة المقدرة {duration} ({distance})",
+  "@estimatedDurationWithDistance": {
+    "placeholders": {
+      "duration": {},
+      "distance": {}
+    }
+  },
+  "remainingDistance": "المسافة المتبقية {distance}",
+  "@remainingDistance": {
+    "placeholders": {
+      "distance": {}
+    }
+  },
+  "tapBadgeToSwitchRoute": "اضغط على الشارة في الخريطة لتبديل المسار",
+  "openNowStatus": "مفتوح الآن",
+  "noDestinationDescription": "لا يوجد وصف متاح لهذه الوجهة حتى الآن.",
+  "facilityPrayerRoom": "مصلى",
+  "facilityRestaurant": "مطعم",
+  "facilityParkingArea": "موقف سيارات"
+
 }
