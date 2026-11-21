@@ -5,6 +5,7 @@ import 'package:arabic_tour/core/widget/mosque_card.dart';
 import 'package:arabic_tour/data/models/mosque.dart';
 import 'package:arabic_tour/data/models/osm_mosque.dart';
 import 'package:arabic_tour/data/repositories/maps_repository.dart';
+import 'package:arabic_tour/ui/mosque/mosque_detail_page.dart';
 import 'package:arabic_tour/ui/mosque/mosque_form_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -85,7 +86,20 @@ class _MosqueSearchViewState extends State<_MosqueSearchView> {
 
     if (!mounted) return;
     setState(() => _preparing = false);
-    await _openForm(initial: mosque);
+
+    // Titik tujuan rute berasal dari hasil OSM (OsmMosque.point)
+    final saved = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => MosqueDetailPage(
+          mosque: mosque,
+          mosqueBloc: widget.mosqueBloc,
+          destination: item.point,
+          isDraft: true,
+        ),
+      ),
+    );
+    if (saved == true && mounted) Navigator.pop(context, true);
   }
 
   /// Form kosong (input manual) atau terisi dari hasil OSM.
@@ -107,8 +121,10 @@ class _MosqueSearchViewState extends State<_MosqueSearchView> {
     return Scaffold(
       backgroundColor: AppColors.lightSage,
       appBar: AppBar(
-        backgroundColor: AppColors.darkRed,
+        backgroundColor: AppColors.darkOlive,
         foregroundColor: AppColors.white,
+        elevation: 0,
+        scrolledUnderElevation: 0,
         title: const Text('Cari Masjid'),
         actions: [
           IconButton(
@@ -122,37 +138,7 @@ class _MosqueSearchViewState extends State<_MosqueSearchView> {
         children: [
           Column(
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _controller,
-                        textInputAction: TextInputAction.search,
-                        decoration: InputDecoration(
-                          hintText: 'Nama kota (contoh: Ubud)',
-                          filled: true,
-                          fillColor: Colors.white,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide.none,
-                          ),
-                        ),
-                        onSubmitted: (_) => _searchCity(),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    IconButton.filled(
-                      onPressed: _searchCity,
-                      icon: const Icon(Icons.search),
-                      style: IconButton.styleFrom(
-                        backgroundColor: AppColors.darkOlive,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              const SizedBox(height: 10),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: SizedBox(
