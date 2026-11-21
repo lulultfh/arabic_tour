@@ -1,3 +1,4 @@
+import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 class DashboardQuickMenu extends StatelessWidget {
@@ -20,29 +21,31 @@ class DashboardQuickMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     final items = <_QuickMenuItem>[
       _QuickMenuItem(
-        label: 'Destination',
+        label: l10n.quickMenuDestination,
         icon: Icons.explore_rounded,
         onTap: onOpenDestination,
       ),
       _QuickMenuItem(
-        label: 'Restaurant',
+        label: l10n.quickMenuRestaurant,
         icon: Icons.restaurant_rounded,
         onTap: onOpenRestaurant,
       ),
       _QuickMenuItem(
-        label: 'Hotels',
+        label: l10n.quickMenuHotels,
         icon: Icons.hotel_rounded,
         onTap: onOpenHotels,
       ),
       _QuickMenuItem(
-        label: 'Masjid',
+        label: l10n.quickMenuMasjid,
         icon: Icons.mosque_rounded,
         onTap: onOpenMasjid,
       ),
       _QuickMenuItem(
-        label: 'Kiblat',
+        label: l10n.quickMenuQibla,
         icon: Icons.compass_calibration_rounded,
         onTap: onOpenQibla,
       ),
@@ -75,6 +78,7 @@ class DashboardQuickMenu extends StatelessWidget {
                     item.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
                     style: const TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,

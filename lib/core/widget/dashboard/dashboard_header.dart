@@ -2,6 +2,7 @@ import 'package:arabic_tour/bloc/auth/auth_bloc.dart';
 import 'package:arabic_tour/bloc/auth/auth_state.dart';
 import 'package:arabic_tour/bloc/language/language_bloc.dart';
 import 'package:arabic_tour/bloc/maps/maps_bloc.dart';
+import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
@@ -11,8 +12,18 @@ class DashboardHeader extends StatelessWidget {
 
   const DashboardHeader({super.key});
 
-  String _greetingText() {
+  String _greetingText(String langCode) {
     final hour = DateTime.now().hour;
+    if (langCode == 'en') {
+      if (hour < 11) return 'Good Morning';
+      if (hour < 15) return 'Good Afternoon';
+      if (hour < 18) return 'Good Evening';
+      return 'Good Night';
+    }
+    if (langCode == 'ar') {
+      if (hour < 12) return 'صباح الخير';
+      return 'مساء الخير';
+    }
     if (hour < 11) return 'Selamat Pagi';
     if (hour < 15) return 'Selamat Siang';
     if (hour < 18) return 'Selamat Sore';
@@ -39,8 +50,17 @@ class DashboardHeader extends StatelessWidget {
     return 'Traveler';
   }
 
+  String _detectingLocationText(String langCode) {
+    if (langCode == 'en') return 'Detecting location...';
+    if (langCode == 'ar') return 'جاري تحديد الموقع...';
+    return 'Mendeteksi lokasi...';
+  }
+
   @override
   Widget build(BuildContext context) {
+    final langCode =
+        context.watch<LanguageBloc>().state.locale.languageCode.toLowerCase();
+
     return BlocBuilder<AuthBloc, AuthState>(
       builder: (context, authState) {
         final userName = _resolveUserName(authState);
@@ -49,7 +69,7 @@ class DashboardHeader extends StatelessWidget {
           builder: (context, mapsState) {
             final locationText = switch (mapsState) {
               MapsLoadSuccess s => s.cityName,
-              MapsLoadInProgress _ => 'Mendeteksi lokasi...',
+              MapsLoadInProgress _ => _detectingLocationText(langCode),
               _ => 'Indonesia',
             };
 
@@ -60,7 +80,7 @@ class DashboardHeader extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${_greetingText()},',
+                        '${_greetingText(langCode)},',
                         style: const TextStyle(
                           fontSize: 12.5,
                           color: Color(0xFF777777),
@@ -122,23 +142,46 @@ class _LanguageChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final currentCode = context.watch<LanguageBloc>().state.locale.languageCode;
+    final l10n = AppLocalizations.of(context)!;
+    final currentCode =
+        context.watch<LanguageBloc>().state.locale.languageCode.toLowerCase();
     final label = switch (currentCode) {
       'en' => 'EN',
       'ar' => 'AR',
       _ => 'ID',
     };
 
+    const options = [
+      {'code': 'id', 'label': '🇮🇩  Indonesia'},
+      {'code': 'en', 'label': '🇬🇧  English'},
+      {'code': 'ar', 'label': '🇸🇦  العربية'},
+    ];
+
     return PopupMenuButton<String>(
-      tooltip: 'Pilih bahasa',
+      tooltip: l10n.language,
       offset: const Offset(0, 44),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      onSelected: (_) {},
-      itemBuilder: (_) => const [
-        PopupMenuItem(value: 'id', child: Text('🇮🇩  Indonesia')),
-        PopupMenuItem(value: 'en', child: Text('🇬🇧  English')),
-        PopupMenuItem(value: 'ar', child: Text('🇸🇦  العربية')),
-      ],
+      onSelected: (code) {
+        context.read<LanguageBloc>().add(ChangeLanguageEvent(Locale(code)));
+      },
+      itemBuilder: (_) => options
+          .map(
+            (opt) => PopupMenuItem<String>(
+              value: opt['code'],
+              child: Row(
+                children: [
+                  Expanded(child: Text(opt['label']!)),
+                  if (currentCode == opt['code'])
+                    const Icon(
+                      Icons.check_rounded,
+                      size: 18,
+                      color: _primaryBrown,
+                    ),
+                ],
+              ),
+            ),
+          )
+          .toList(),
       child: Container(
         height: 40,
         padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -176,6 +219,8 @@ class DashboardSearchShortcut extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Material(
       color: Colors.white,
       borderRadius: BorderRadius.circular(16),
@@ -189,19 +234,19 @@ class DashboardSearchShortcut extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: const Color(0xFFE6DEDB)),
           ),
-          child: const Row(
+          child: Row(
             children: [
-              Icon(Icons.search_rounded, color: _primaryBrown, size: 22),
-              SizedBox(width: 12),
+              const Icon(Icons.search_rounded, color: _primaryBrown, size: 22),
+              const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  'Cari destinasi, kuliner halal, masjid...',
+                  l10n.searchHotelOrCity,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: Color(0xFF8C827E), fontSize: 13.5),
+                  style: const TextStyle(color: Color(0xFF8C827E), fontSize: 13.5),
                 ),
               ),
-              Icon(Icons.tune_rounded, color: Color(0xFF9C8F8B), size: 19),
+              const Icon(Icons.tune_rounded, color: Color(0xFF9C8F8B), size: 19),
             ],
           ),
         ),
