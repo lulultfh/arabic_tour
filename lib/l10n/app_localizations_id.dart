@@ -1004,4 +1004,109 @@ class AppLocalizationsId extends AppLocalizations {
   String viewAllMenuWithCount(Object count) {
     return 'Lihat Semua Menu ($count)';
   }
+
+  @override
+  String get freePrice => 'Gratis';
+
+  @override
+  String get menuAvailable => 'Tersedia';
+
+  @override
+  String get menuSoldOut => 'Habis';
+
+  @override
+  String get restaurantOpenShort => 'Buka';
+
+  @override
+  String get restaurantClosedShort => 'Tutup';
+
+  @override
+  String defaultMenuDescription(Object restaurantName) {
+    return 'Menu pilihan dari $restaurantName.';
+  }
+
+  @override
+  String servedAtRestaurant(Object restaurantName) {
+    return 'Disajikan di $restaurantName';
+  }
+
+  @override
+  String portionTimesPrice(Object count, Object price) {
+    return '$count porsi × $price';
+  }
+
+  @override
+  String get viewRestaurant => 'Lihat Restoran';
+
+  @override
+  String get editMenu => 'Edit Menu';
+
+  @override
+  String get addMenu => 'Tambah Menu';
+
+  @override
+  String get addMenuPhotoOptional => 'Tambah Foto Menu (Opsional)';
+
+  @override
+  String get menuCategory => 'Kategori Menu';
+
+  @override
+  String get menuCategoryFood => 'Makanan';
+
+  @override
+  String get menuCategoryDrink => 'Minuman';
+
+  @override
+  String get menuCategorySnack => 'Snack';
+
+  @override
+  String get menuNameHint => 'Nama Menu (contoh: Nasi Kebuli Kambing)';
+
+  @override
+  String get menuNameRequired => 'Nama menu wajib diisi';
+
+  @override
+  String get menuPriceHint => 'Harga Menu (contoh: 35.000)';
+
+  @override
+  String get menuPriceRequired => 'Harga menu wajib diisi';
+
+  @override
+  String get menuShortDescOptionalHint => 'Deskripsi singkat menu (Opsional)';
+
+  @override
+  String get saveMenu => 'Simpan Menu';
+
+  @override
+  String get menuListTitle => 'Daftar Menu';
+
+  @override
+  String get menuListUpdated => 'Daftar menu berhasil diperbarui';
+
+  @override
+  String get searchMenuHint => 'Cari nama menu...';
+
+  @override
+  String get filterCategoryTooltip => 'Filter Kategori';
+
+  @override
+  String get menuNotFound => 'Menu tidak ditemukan';
+
+  @override
+  String get emptyMenuAdminHint =>
+      'Tekan tombol + untuk menambah menu atau ubah filter pencarian.';
+
+  @override
+  String get deleteMenuTitle => 'Hapus Menu';
+
+  @override
+  String confirmDeleteMenuContent(Object name) {
+    return 'Yakin ingin menghapus \"$name\" dari daftar menu?';
+  }
+
+  @override
+  String get cancelAction => 'Batal';
+
+  @override
+  String get deleteAction => 'Hapus';
 }

@@ -1923,6 +1923,198 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Lihat Semua Menu ({count})'**
   String viewAllMenuWithCount(Object count);
+
+  /// No description provided for @freePrice.
+  ///
+  /// In id, this message translates to:
+  /// **'Gratis'**
+  String get freePrice;
+
+  /// No description provided for @menuAvailable.
+  ///
+  /// In id, this message translates to:
+  /// **'Tersedia'**
+  String get menuAvailable;
+
+  /// No description provided for @menuSoldOut.
+  ///
+  /// In id, this message translates to:
+  /// **'Habis'**
+  String get menuSoldOut;
+
+  /// No description provided for @restaurantOpenShort.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka'**
+  String get restaurantOpenShort;
+
+  /// No description provided for @restaurantClosedShort.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup'**
+  String get restaurantClosedShort;
+
+  /// No description provided for @defaultMenuDescription.
+  ///
+  /// In id, this message translates to:
+  /// **'Menu pilihan dari {restaurantName}.'**
+  String defaultMenuDescription(Object restaurantName);
+
+  /// No description provided for @servedAtRestaurant.
+  ///
+  /// In id, this message translates to:
+  /// **'Disajikan di {restaurantName}'**
+  String servedAtRestaurant(Object restaurantName);
+
+  /// No description provided for @portionTimesPrice.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} porsi × {price}'**
+  String portionTimesPrice(Object count, Object price);
+
+  /// No description provided for @viewRestaurant.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat Restoran'**
+  String get viewRestaurant;
+
+  /// No description provided for @editMenu.
+  ///
+  /// In id, this message translates to:
+  /// **'Edit Menu'**
+  String get editMenu;
+
+  /// No description provided for @addMenu.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah Menu'**
+  String get addMenu;
+
+  /// No description provided for @addMenuPhotoOptional.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah Foto Menu (Opsional)'**
+  String get addMenuPhotoOptional;
+
+  /// No description provided for @menuCategory.
+  ///
+  /// In id, this message translates to:
+  /// **'Kategori Menu'**
+  String get menuCategory;
+
+  /// No description provided for @menuCategoryFood.
+  ///
+  /// In id, this message translates to:
+  /// **'Makanan'**
+  String get menuCategoryFood;
+
+  /// No description provided for @menuCategoryDrink.
+  ///
+  /// In id, this message translates to:
+  /// **'Minuman'**
+  String get menuCategoryDrink;
+
+  /// No description provided for @menuCategorySnack.
+  ///
+  /// In id, this message translates to:
+  /// **'Snack'**
+  String get menuCategorySnack;
+
+  /// No description provided for @menuNameHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama Menu (contoh: Nasi Kebuli Kambing)'**
+  String get menuNameHint;
+
+  /// No description provided for @menuNameRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama menu wajib diisi'**
+  String get menuNameRequired;
+
+  /// No description provided for @menuPriceHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Harga Menu (contoh: 35.000)'**
+  String get menuPriceHint;
+
+  /// No description provided for @menuPriceRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Harga menu wajib diisi'**
+  String get menuPriceRequired;
+
+  /// No description provided for @menuShortDescOptionalHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Deskripsi singkat menu (Opsional)'**
+  String get menuShortDescOptionalHint;
+
+  /// No description provided for @saveMenu.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan Menu'**
+  String get saveMenu;
+
+  /// No description provided for @menuListTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Daftar Menu'**
+  String get menuListTitle;
+
+  /// No description provided for @menuListUpdated.
+  ///
+  /// In id, this message translates to:
+  /// **'Daftar menu berhasil diperbarui'**
+  String get menuListUpdated;
+
+  /// No description provided for @searchMenuHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari nama menu...'**
+  String get searchMenuHint;
+
+  /// No description provided for @filterCategoryTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Filter Kategori'**
+  String get filterCategoryTooltip;
+
+  /// No description provided for @menuNotFound.
+  ///
+  /// In id, this message translates to:
+  /// **'Menu tidak ditemukan'**
+  String get menuNotFound;
+
+  /// No description provided for @emptyMenuAdminHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Tekan tombol + untuk menambah menu atau ubah filter pencarian.'**
+  String get emptyMenuAdminHint;
+
+  /// No description provided for @deleteMenuTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus Menu'**
+  String get deleteMenuTitle;
+
+  /// No description provided for @confirmDeleteMenuContent.
+  ///
+  /// In id, this message translates to:
+  /// **'Yakin ingin menghapus \"{name}\" dari daftar menu?'**
+  String confirmDeleteMenuContent(Object name);
+
+  /// No description provided for @cancelAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Batal'**
+  String get cancelAction;
+
+  /// No description provided for @deleteAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus'**
+  String get deleteAction;
 }
 
 class _AppLocalizationsDelegate

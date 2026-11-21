@@ -413,6 +413,59 @@
   "priceTierUpper": "أعلى من المتوسط (75–150 ألف روبية)",
   "priceTierLuxury": "فاخر (> 150 ألف روبية)",
   "hideRestaurantTemporarilySubtitle": "أوقف التشغيل لإخفاء المطعم مؤقتاً",
-  "featuredRestaurant": "مطعم مميز"
+  "featuredRestaurant": "مطعم مميز",
+  "freePrice": "مجاني",
+  "menuAvailable": "متوفر",
+  "menuSoldOut": "نفد",
+  "restaurantOpenShort": "مفتوح",
+  "restaurantClosedShort": "مغلق",
+  "defaultMenuDescription": "قائمة مختارة من {restaurantName}.",
+  "@defaultMenuDescription": {
+    "placeholders": {
+      "restaurantName": {}
+    }
+  },
+  "servedAtRestaurant": "يُقدّم في {restaurantName}",
+  "@servedAtRestaurant": {
+    "placeholders": {
+      "restaurantName": {}
+    }
+  },
+  "portionTimesPrice": "{count} حصص × {price}",
+  "@portionTimesPrice": {
+    "placeholders": {
+      "count": {},
+      "price": {}
+    }
+  },
+  "viewRestaurant": "عرض المطعم",
+  "editMenu": "تعديل القائمة",
+  "addMenu": "إضافة قائمة",
+  "addMenuPhotoOptional": "إضافة صورة للقائمة (اختياري)",
+  "menuCategory": "فئة القائمة",
+  "menuCategoryFood": "طعام",
+  "menuCategoryDrink": "مشروبات",
+  "menuCategorySnack": "وجبات خفيفة",
+  "menuNameHint": "اسم القائمة (مثال: أرز كبولي باللحم)",
+  "menuNameRequired": "اسم القائمة مطلوب",
+  "menuPriceHint": "سعر القائمة (مثال: 35.000)",
+  "menuPriceRequired": "سعر القائمة مطلوب",
+  "menuShortDescOptionalHint": "وصف مختصر للقائمة (اختياري)",
+  "saveMenu": "حفظ القائمة",
+  "menuListTitle": "قائمة الطعام",
+  "menuListUpdated": "تم تحديث قائمة الطعام بنجاح",
+  "searchMenuHint": "ابحث عن اسم القائمة...",
+  "filterCategoryTooltip": "تصفية الفئة",
+  "menuNotFound": "لم يتم العثور على قائمة",
+  "emptyMenuAdminHint": "اضغط على زر + لإضافة قائمة أو غيّر فلاتر البحث.",
+  "deleteMenuTitle": "حذف القائمة",
+  "confirmDeleteMenuContent": "هل أنت متأكد من حذف \"{name}\" من قائمة الطعام؟",
+  "@confirmDeleteMenuContent": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "cancelAction": "إلغاء",
+  "deleteAction": "حذف"
 
 }

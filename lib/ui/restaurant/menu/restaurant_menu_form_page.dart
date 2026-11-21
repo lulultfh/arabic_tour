@@ -1,22 +1,24 @@
 import 'dart:io';
+
 import 'package:arabic_tour/core/helper/format_currency.dart';
 import 'package:arabic_tour/core/services/localization_helper_service.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/core/widget/custom_button.dart';
 import 'package:arabic_tour/core/widget/custom_textfield.dart';
 import 'package:arabic_tour/data/models/restaurant_menu_item_model.dart';
+import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
 class _MenuCategoryOption {
   final String value;
-  final String label;
+  final String Function(AppLocalizations l10n) labelBuilder;
   final IconData icon;
 
   const _MenuCategoryOption({
     required this.value,
-    required this.label,
+    required this.labelBuilder,
     required this.icon,
   });
 }
@@ -38,20 +40,20 @@ class RestaurantMenuFormPage extends StatefulWidget {
 class _RestaurantMenuFormPageState extends State<RestaurantMenuFormPage> {
   static const Color _softBorder = Color(0xFFD6CEC8);
 
-  static const List<_MenuCategoryOption> _categoryOptions = [
+  static final List<_MenuCategoryOption> _categoryOptions = [
     _MenuCategoryOption(
       value: 'makanan',
-      label: 'Makanan',
+      labelBuilder: (l10n) => l10n.menuCategoryFood,
       icon: Icons.dinner_dining_rounded,
     ),
     _MenuCategoryOption(
       value: 'minuman',
-      label: 'Minuman',
+      labelBuilder: (l10n) => l10n.menuCategoryDrink,
       icon: Icons.local_cafe_rounded,
     ),
     _MenuCategoryOption(
       value: 'snack',
-      label: 'Snack',
+      labelBuilder: (l10n) => l10n.menuCategorySnack,
       icon: Icons.bakery_dining_rounded,
     ),
   ];
@@ -162,11 +164,13 @@ class _RestaurantMenuFormPageState extends State<RestaurantMenuFormPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
       backgroundColor: const Color(0xFFEBE5E3),
       appBar: AppBar(
         title: Text(
-          _isEditMode ? 'Edit Menu' : 'Tambah Menu',
+          _isEditMode ? l10n.editMenu : l10n.addMenu,
           style: const TextStyle(
             color: Colors.black87,
             fontWeight: FontWeight.bold,
@@ -232,18 +236,18 @@ class _RestaurantMenuFormPageState extends State<RestaurantMenuFormPage> {
                             ),
                           ],
                         )
-                      : const Column(
+                      : Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(
+                            const Icon(
                               Icons.add_a_photo_outlined,
                               color: AppColors.darkRed,
                               size: 32,
                             ),
-                            SizedBox(height: 8),
+                            const SizedBox(height: 8),
                             Text(
-                              'Tambah Foto Menu (Opsional)',
-                              style: TextStyle(
+                              l10n.addMenuPhotoOptional,
+                              style: const TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
                                 color: Colors.black87,
@@ -255,9 +259,9 @@ class _RestaurantMenuFormPageState extends State<RestaurantMenuFormPage> {
               ),
               const SizedBox(height: 18),
 
-              const Text(
-                'Kategori Menu',
-                style: TextStyle(
+              Text(
+                l10n.menuCategory,
+                style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: Colors.black87,
@@ -301,7 +305,7 @@ class _RestaurantMenuFormPageState extends State<RestaurantMenuFormPage> {
                               ),
                               const SizedBox(width: 6),
                               Text(
-                                opt.label,
+                                opt.labelBuilder(l10n),
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
@@ -322,18 +326,18 @@ class _RestaurantMenuFormPageState extends State<RestaurantMenuFormPage> {
 
               CustomTextField(
                 controller: _nameController,
-                hintText: 'Nama Menu (contoh: Nasi Kebuli Kambing)',
+                hintText: l10n.menuNameHint,
                 prefixIcon: Icons.restaurant_menu,
                 borderColor: _softBorder,
                 validator: (val) => val == null || val.trim().isEmpty
-                    ? 'Nama menu wajib diisi'
+                    ? l10n.menuNameRequired
                     : null,
               ),
               const SizedBox(height: 14),
 
               CustomTextField(
                 controller: _priceController,
-                hintText: 'Harga Menu (contoh: 35.000)',
+                hintText: l10n.menuPriceHint,
                 prefixText: 'Rp ',
                 borderColor: _softBorder,
                 keyboardType: TextInputType.number,
@@ -343,7 +347,7 @@ class _RestaurantMenuFormPageState extends State<RestaurantMenuFormPage> {
                 ],
                 validator: (val) {
                   final parsed = CurrencyHelper.parseRupiah(val ?? '');
-                  if (parsed <= 0) return 'Harga menu wajib diisi';
+                  if (parsed <= 0) return l10n.menuPriceRequired;
                   return null;
                 },
               ),
@@ -351,7 +355,7 @@ class _RestaurantMenuFormPageState extends State<RestaurantMenuFormPage> {
 
               CustomTextField(
                 controller: _descController,
-                hintText: 'Deskripsi singkat menu (Opsional)',
+                hintText: l10n.menuShortDescOptionalHint,
                 borderColor: _softBorder,
                 minLines: 2,
                 maxLines: 3,
@@ -367,22 +371,22 @@ class _RestaurantMenuFormPageState extends State<RestaurantMenuFormPage> {
                 ),
                 child: SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text(
-                    'Menu tersedia',
-                    style: TextStyle(
+                  title: Text(
+                    l10n.menuAvailable,
+                    style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   value: _isAvailable,
-                  activeColor: AppColors.mediumBrown,
+                  activeTrackColor: AppColors.mediumBrown,
                   onChanged: (val) => setState(() => _isAvailable = val),
                 ),
               ),
               const SizedBox(height: 24),
 
               PrimaryButton(
-                text: _isEditMode ? 'Simpan Perubahan' : 'Simpan Menu',
+                text: _isEditMode ? l10n.saveChanges : l10n.saveMenu,
                 isLoading: _isSaving,
                 icon: Icons.check,
                 onPressed: _submitForm,

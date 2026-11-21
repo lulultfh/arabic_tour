@@ -458,5 +458,58 @@
     "placeholders": {
       "count": {}
     }
-  }
+  },
+  "freePrice": "Free",
+  "menuAvailable": "Available",
+  "menuSoldOut": "Sold Out",
+  "restaurantOpenShort": "Open",
+  "restaurantClosedShort": "Closed",
+  "defaultMenuDescription": "Featured menu from {restaurantName}.",
+  "@defaultMenuDescription": {
+    "placeholders": {
+      "restaurantName": {}
+    }
+  },
+  "servedAtRestaurant": "Served at {restaurantName}",
+  "@servedAtRestaurant": {
+    "placeholders": {
+      "restaurantName": {}
+    }
+  },
+  "portionTimesPrice": "{count} portions × {price}",
+  "@portionTimesPrice": {
+    "placeholders": {
+      "count": {},
+      "price": {}
+    }
+  },
+  "viewRestaurant": "View Restaurant",
+  "editMenu": "Edit Menu",
+  "addMenu": "Add Menu",
+  "addMenuPhotoOptional": "Add Menu Photo (Optional)",
+  "menuCategory": "Menu Category",
+  "menuCategoryFood": "Food",
+  "menuCategoryDrink": "Drink",
+  "menuCategorySnack": "Snack",
+  "menuNameHint": "Menu Name (e.g., Lamb Kebuli Rice)",
+  "menuNameRequired": "Menu name is required",
+  "menuPriceHint": "Menu Price (e.g., 35.000)",
+  "menuPriceRequired": "Menu price is required",
+  "menuShortDescOptionalHint": "Short menu description (Optional)",
+  "saveMenu": "Save Menu",
+  "menuListTitle": "Menu List",
+  "menuListUpdated": "Menu list updated successfully",
+  "searchMenuHint": "Search menu name...",
+  "filterCategoryTooltip": "Filter Category",
+  "menuNotFound": "Menu not found",
+  "emptyMenuAdminHint": "Tap the + button to add a menu or adjust search filters.",
+  "deleteMenuTitle": "Delete Menu",
+  "confirmDeleteMenuContent": "Are you sure you want to delete \"{name}\" from the menu list?",
+  "@confirmDeleteMenuContent": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "cancelAction": "Cancel",
+  "deleteAction": "Delete"
 }

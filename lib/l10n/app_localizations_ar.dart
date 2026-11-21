@@ -995,4 +995,109 @@ class AppLocalizationsAr extends AppLocalizations {
   String viewAllMenuWithCount(Object count) {
     return 'Lihat Semua Menu ($count)';
   }
+
+  @override
+  String get freePrice => 'مجاني';
+
+  @override
+  String get menuAvailable => 'متوفر';
+
+  @override
+  String get menuSoldOut => 'نفد';
+
+  @override
+  String get restaurantOpenShort => 'مفتوح';
+
+  @override
+  String get restaurantClosedShort => 'مغلق';
+
+  @override
+  String defaultMenuDescription(Object restaurantName) {
+    return 'قائمة مختارة من $restaurantName.';
+  }
+
+  @override
+  String servedAtRestaurant(Object restaurantName) {
+    return 'يُقدّم في $restaurantName';
+  }
+
+  @override
+  String portionTimesPrice(Object count, Object price) {
+    return '$count حصص × $price';
+  }
+
+  @override
+  String get viewRestaurant => 'عرض المطعم';
+
+  @override
+  String get editMenu => 'تعديل القائمة';
+
+  @override
+  String get addMenu => 'إضافة قائمة';
+
+  @override
+  String get addMenuPhotoOptional => 'إضافة صورة للقائمة (اختياري)';
+
+  @override
+  String get menuCategory => 'فئة القائمة';
+
+  @override
+  String get menuCategoryFood => 'طعام';
+
+  @override
+  String get menuCategoryDrink => 'مشروبات';
+
+  @override
+  String get menuCategorySnack => 'وجبات خفيفة';
+
+  @override
+  String get menuNameHint => 'اسم القائمة (مثال: أرز كبولي باللحم)';
+
+  @override
+  String get menuNameRequired => 'اسم القائمة مطلوب';
+
+  @override
+  String get menuPriceHint => 'سعر القائمة (مثال: 35.000)';
+
+  @override
+  String get menuPriceRequired => 'سعر القائمة مطلوب';
+
+  @override
+  String get menuShortDescOptionalHint => 'وصف مختصر للقائمة (اختياري)';
+
+  @override
+  String get saveMenu => 'حفظ القائمة';
+
+  @override
+  String get menuListTitle => 'قائمة الطعام';
+
+  @override
+  String get menuListUpdated => 'تم تحديث قائمة الطعام بنجاح';
+
+  @override
+  String get searchMenuHint => 'ابحث عن اسم القائمة...';
+
+  @override
+  String get filterCategoryTooltip => 'تصفية الفئة';
+
+  @override
+  String get menuNotFound => 'لم يتم العثور على قائمة';
+
+  @override
+  String get emptyMenuAdminHint =>
+      'اضغط على زر + لإضافة قائمة أو غيّر فلاتر البحث.';
+
+  @override
+  String get deleteMenuTitle => 'حذف القائمة';
+
+  @override
+  String confirmDeleteMenuContent(Object name) {
+    return 'هل أنت متأكد من حذف \"$name\" من قائمة الطعام؟';
+  }
+
+  @override
+  String get cancelAction => 'إلغاء';
+
+  @override
+  String get deleteAction => 'حذف';
 }

@@ -999,4 +999,109 @@ class AppLocalizationsEn extends AppLocalizations {
   String viewAllMenuWithCount(Object count) {
     return 'عرض جميع القوائم ($count)';
   }
+
+  @override
+  String get freePrice => 'Free';
+
+  @override
+  String get menuAvailable => 'Available';
+
+  @override
+  String get menuSoldOut => 'Sold Out';
+
+  @override
+  String get restaurantOpenShort => 'Open';
+
+  @override
+  String get restaurantClosedShort => 'Closed';
+
+  @override
+  String defaultMenuDescription(Object restaurantName) {
+    return 'Featured menu from $restaurantName.';
+  }
+
+  @override
+  String servedAtRestaurant(Object restaurantName) {
+    return 'Served at $restaurantName';
+  }
+
+  @override
+  String portionTimesPrice(Object count, Object price) {
+    return '$count portions × $price';
+  }
+
+  @override
+  String get viewRestaurant => 'View Restaurant';
+
+  @override
+  String get editMenu => 'Edit Menu';
+
+  @override
+  String get addMenu => 'Add Menu';
+
+  @override
+  String get addMenuPhotoOptional => 'Add Menu Photo (Optional)';
+
+  @override
+  String get menuCategory => 'Menu Category';
+
+  @override
+  String get menuCategoryFood => 'Food';
+
+  @override
+  String get menuCategoryDrink => 'Drink';
+
+  @override
+  String get menuCategorySnack => 'Snack';
+
+  @override
+  String get menuNameHint => 'Menu Name (e.g., Lamb Kebuli Rice)';
+
+  @override
+  String get menuNameRequired => 'Menu name is required';
+
+  @override
+  String get menuPriceHint => 'Menu Price (e.g., 35.000)';
+
+  @override
+  String get menuPriceRequired => 'Menu price is required';
+
+  @override
+  String get menuShortDescOptionalHint => 'Short menu description (Optional)';
+
+  @override
+  String get saveMenu => 'Save Menu';
+
+  @override
+  String get menuListTitle => 'Menu List';
+
+  @override
+  String get menuListUpdated => 'Menu list updated successfully';
+
+  @override
+  String get searchMenuHint => 'Search menu name...';
+
+  @override
+  String get filterCategoryTooltip => 'Filter Category';
+
+  @override
+  String get menuNotFound => 'Menu not found';
+
+  @override
+  String get emptyMenuAdminHint =>
+      'Tap the + button to add a menu or adjust search filters.';
+
+  @override
+  String get deleteMenuTitle => 'Delete Menu';
+
+  @override
+  String confirmDeleteMenuContent(Object name) {
+    return 'Are you sure you want to delete \"$name\" from the menu list?';
+  }
+
+  @override
+  String get cancelAction => 'Cancel';
+
+  @override
+  String get deleteAction => 'Delete';
 }

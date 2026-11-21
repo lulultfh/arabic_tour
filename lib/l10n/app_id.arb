@@ -438,6 +438,59 @@
     "placeholders": {
       "count": {}
     }
-  }
+  },
+  "freePrice": "Gratis",
+  "menuAvailable": "Tersedia",
+  "menuSoldOut": "Habis",
+  "restaurantOpenShort": "Buka",
+  "restaurantClosedShort": "Tutup",
+  "defaultMenuDescription": "Menu pilihan dari {restaurantName}.",
+  "@defaultMenuDescription": {
+    "placeholders": {
+      "restaurantName": {}
+    }
+  },
+  "servedAtRestaurant": "Disajikan di {restaurantName}",
+  "@servedAtRestaurant": {
+    "placeholders": {
+      "restaurantName": {}
+    }
+  },
+  "portionTimesPrice": "{count} porsi × {price}",
+  "@portionTimesPrice": {
+    "placeholders": {
+      "count": {},
+      "price": {}
+    }
+  },
+  "viewRestaurant": "Lihat Restoran",
+  "editMenu": "Edit Menu",
+  "addMenu": "Tambah Menu",
+  "addMenuPhotoOptional": "Tambah Foto Menu (Opsional)",
+  "menuCategory": "Kategori Menu",
+  "menuCategoryFood": "Makanan",
+  "menuCategoryDrink": "Minuman",
+  "menuCategorySnack": "Snack",
+  "menuNameHint": "Nama Menu (contoh: Nasi Kebuli Kambing)",
+  "menuNameRequired": "Nama menu wajib diisi",
+  "menuPriceHint": "Harga Menu (contoh: 35.000)",
+  "menuPriceRequired": "Harga menu wajib diisi",
+  "menuShortDescOptionalHint": "Deskripsi singkat menu (Opsional)",
+  "saveMenu": "Simpan Menu",
+  "menuListTitle": "Daftar Menu",
+  "menuListUpdated": "Daftar menu berhasil diperbarui",
+  "searchMenuHint": "Cari nama menu...",
+  "filterCategoryTooltip": "Filter Kategori",
+  "menuNotFound": "Menu tidak ditemukan",
+  "emptyMenuAdminHint": "Tekan tombol + untuk menambah menu atau ubah filter pencarian.",
+  "deleteMenuTitle": "Hapus Menu",
+  "confirmDeleteMenuContent": "Yakin ingin menghapus \"{name}\" dari daftar menu?",
+  "@confirmDeleteMenuContent": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "cancelAction": "Batal",
+  "deleteAction": "Hapus"  
 
 }
