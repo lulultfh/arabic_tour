@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-
 import 'package:arabic_tour/bloc/maps/maps_bloc.dart';
 import 'package:arabic_tour/bloc/qibla/qibla_bloc.dart';
 import 'package:arabic_tour/bloc/qibla/qibla_event.dart';
@@ -65,19 +64,11 @@ class _QiblaPageState extends State<QiblaPage> {
           foregroundColor: AppColors.darkOlive,
           elevation: 0,
           scrolledUnderElevation: 0,
-          // title: Text(
-          //   'Arah Kiblat',
-          //   style: AppTextStyles.titleMedium.copyWith(color: AppColors.darkOlive),
-          // ),
-          // actions: [
-          //   IconButton(
-          //     tooltip: 'Perbarui lokasi',
-          //     onPressed: () =>
-          //         context.read<MapsBloc>().add(const LoadMapsData()),
-          //     icon: const Icon(Icons.my_location),
-          //   ),
-          //   const SizedBox(width: 4),
-          // ],
+          centerTitle: true,
+          title: Text(
+            'Arah Kiblat',
+            style: AppTextStyles.titleMedium.copyWith(color: AppColors.darkOlive),
+          ),
         ),
         body: BlocBuilder<MapsBloc, MapsState>(
           builder: (context, mapsState) {
@@ -120,44 +111,51 @@ class _QiblaPageState extends State<QiblaPage> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
       children: [
-        Row(
-          children: [
-            const Icon(
-              Icons.location_on_outlined,
-              size: 16,
-              color: AppColors.darkOlive,
+        Center(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+            decoration: BoxDecoration(
+              color: AppColors.landingForest,
+              borderRadius: BorderRadius.circular(999),
             ),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Text(
-                city.isEmpty ? 'Lokasi saat ini' : city,
-                style: AppTextStyles.bodyLarge.copyWith(
-                  color: AppColors.darkOlive,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.location_on_outlined,
+                    size: 16, color: AppColors.lightSage),
+                const SizedBox(width: 8),
+                Text(
+                  city.isEmpty ? 'Lokasi saat ini' : city,
+                  style: AppTextStyles.bodyLarge.copyWith(color: AppColors.white),
                 ),
-              ),
+              ],
             ),
-          ],
+          ),
         ),
         const SizedBox(height: 28),
         Center(child: _QiblaCompass(direction: qibla.direction)),
         const SizedBox(height: 28),
-        Center(
-          child: Text(
-            '${qibla.direction.toStringAsFixed(1)}°',
-            style: AppTextStyles.displayLarge.copyWith(
-              fontSize: 44,
-              height: 1,
-              color: AppColors.darkOlive,
-            ),
-          ),
-        ),
-        const SizedBox(height: 6),
-        Center(
-          child: Text(
-            'Arah kiblat dari utara',
-            style: AppTextStyles.bodyLarge.copyWith(
-              color: AppColors.darkOlive,
-            ),
+        GlassContainer(
+          width: double.infinity,
+          borderRadius: 24,
+          opacity: 0.2,
+          padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 20),
+          child: Column(
+            children: [
+              Text(
+                '${qibla.direction.toStringAsFixed(1)}°',
+                style: AppTextStyles.displayLarge.copyWith(
+                  fontSize: 44,
+                  height: 1,
+                  color: AppColors.white,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Arah kiblat dari utara',
+                style: AppTextStyles.bodyLarge.copyWith(color: AppColors.softKhaki),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: 24),
@@ -172,8 +170,6 @@ class _QiblaPageState extends State<QiblaPage> {
   }
 }
 
-// Kompas: piringan glass berputar mengikuti sensor, jarum menunjuk ke Ka'bah.
-// Tanpa sensor, utara dianggap di atas layar.
 class _QiblaCompass extends StatelessWidget {
   final double direction;
 
