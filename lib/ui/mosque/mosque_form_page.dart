@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:arabic_tour/bloc/mosque/mosque_bloc.dart';
 import 'package:arabic_tour/bloc/mosque/mosque_event.dart';
 import 'package:arabic_tour/bloc/mosque/mosque_state.dart';
+import 'package:arabic_tour/core/services/localization_helper_service.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/core/widget/custom_button.dart';
 import 'package:arabic_tour/core/widget/custom_textfield.dart';
@@ -11,6 +12,9 @@ import 'package:arabic_tour/data/models/mosque.dart';
 /// Form tambah / edit masjid.
 /// - initialMosque: hasil pencarian OpenStreetMap (belum tersimpan, id null)
 /// - existingMosque: masjid dari database yang sedang diedit
+///
+/// Admin cukup mengisi nama Indonesia. Nama Inggris dan Arab diterjemahkan
+/// otomatis saat disimpan (hanya jika nama Indonesia baru/berubah).
 ///
 /// Harus berada di bawah `BlocProvider<MosqueBloc>` (pakai BlocProvider.value).
 class MosqueFormPage extends StatefulWidget {
@@ -26,9 +30,7 @@ class MosqueFormPage extends StatefulWidget {
 class _MosqueFormPageState extends State<MosqueFormPage> {
   final _formKey = GlobalKey<FormState>();
 
-  late final TextEditingController _nameArController;
   late final TextEditingController _nameIdController;
-  late final TextEditingController _nameEnController;
   late final TextEditingController _descriptionIdController;
   late final TextEditingController _addressController;
   late final TextEditingController _cityController;
@@ -48,9 +50,11 @@ class _MosqueFormPageState extends State<MosqueFormPage> {
     super.initState();
     final m = widget.existingMosque ?? widget.initialMosque;
 
-    _nameArController = TextEditingController(text: m?.nameAr);
-    _nameIdController = TextEditingController(text: m?.nameId);
-    _nameEnController = TextEditingController(text: m?.nameEn);
+    // Nama Indonesia diprefill dari nama yang sudah ada (atau nama hasil
+    // pencarian OSM sebagai fallback), karena dari sini terjemahan dibuat.
+    _nameIdController = TextEditingController(
+      text: m?.nameId ?? m?.nameEn ?? m?.nameAr ?? '',
+    );
     _descriptionIdController = TextEditingController(text: m?.descriptionId);
     _addressController = TextEditingController(text: m?.address);
     _cityController = TextEditingController(text: m?.city);
@@ -66,9 +70,7 @@ class _MosqueFormPageState extends State<MosqueFormPage> {
   @override
   void dispose() {
     for (final c in [
-      _nameArController,
       _nameIdController,
-      _nameEnController,
       _descriptionIdController,
       _addressController,
       _cityController,
@@ -86,15 +88,38 @@ class _MosqueFormPageState extends State<MosqueFormPage> {
     return v.isEmpty ? null : v;
   }
 
-  void _save() {
+  Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
+    setState(() => _isSaving = true);
 
+    final nameId = _nameIdController.text.trim();
     final source = widget.existingMosque;
+
+    // Terjemahan ulang hanya jika nama Indonesia berubah (atau tambah baru).
+    String nameEn;
+    String nameAr;
+    if (source != null &&
+        source.nameId?.trim() == nameId &&
+        (source.nameEn?.trim().isNotEmpty ?? false) &&
+        source.nameAr.trim().isNotEmpty) {
+      nameEn = source.nameEn!;
+      nameAr = source.nameAr;
+    } else {
+      final results = await Future.wait([
+        LocalizationHelperService.translateFromId(nameId, 'en'),
+        LocalizationHelperService.translateFromId(nameId, 'ar'),
+      ]);
+      nameEn = results[0];
+      nameAr = results[1];
+    }
+
+    if (!mounted) return;
+
     final mosque = MosqueModel(
       id: source?.id,
-      nameAr: _nameArController.text.trim(),
-      nameId: _nullIfEmpty(_nameIdController),
-      nameEn: _nullIfEmpty(_nameEnController),
+      nameAr: nameAr,
+      nameId: nameId,
+      nameEn: nameEn,
       descriptionId: _nullIfEmpty(_descriptionIdController),
       address: _addressController.text.trim(),
       city: _cityController.text.trim(),
@@ -107,7 +132,6 @@ class _MosqueFormPageState extends State<MosqueFormPage> {
       isActive: _isActive,
     );
 
-    setState(() => _isSaving = true);
     final bloc = context.read<MosqueBloc>();
     if (_isEditing && source?.id != null) {
       bloc.add(UpdateMosqueEvent(id: source!.id!, mosque: mosque));
@@ -143,10 +167,16 @@ class _MosqueFormPageState extends State<MosqueFormPage> {
             children: [
               _sectionTitle('Nama masjid'),
               const SizedBox(height: 12),
-              _field(_nameArController, 'Nama (Arab) *', Icons.translate,
+              _field(_nameIdController, 'Nama (Indonesia) *', Icons.mosque_outlined,
                   validator: _required),
-              _field(_nameIdController, 'Nama (Indonesia)', Icons.mosque_outlined),
-              _field(_nameEnController, 'Nama (Inggris)', Icons.language),
+              Padding(
+                padding: const EdgeInsets.only(left: 4, bottom: 14),
+                child: Text(
+                  'Cukup isi nama dalam bahasa Indonesia. '
+                  'Inggris dan Arab diterjemahkan otomatis.',
+                  style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                ),
+              ),
               const SizedBox(height: 10),
               _sectionTitle('Lokasi'),
               const SizedBox(height: 12),
@@ -189,7 +219,7 @@ class _MosqueFormPageState extends State<MosqueFormPage> {
                 icon: Icons.check,
                 isLoading: _isSaving,
                 // Tahan klik ganda saat proses simpan
-                onPressed: _isSaving ? null : _save,
+                onPressed: _isSaving ? null : () => _save(),
               ),
             ],
           ),
