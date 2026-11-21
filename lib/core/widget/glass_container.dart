@@ -102,21 +102,89 @@ class GlassContainer extends StatelessWidget {
 class GlassPill extends StatelessWidget {
   final Widget child;
   final VoidCallback? onTap;
+  final bool isSelected;
+  final Color? selectedColor;
+  final bool lightSurface;
+  final double height;
+  final EdgeInsetsGeometry padding;
 
-  const GlassPill({super.key, required this.child, this.onTap});
+  const GlassPill({
+    super.key, 
+    required this.child, 
+    this.onTap,
+    this.isSelected = false,
+    this.selectedColor,
+    this.lightSurface = false,
+    this.height = 38,
+    this.padding = const EdgeInsets.symmetric(horizontal: 14),
+    });
 
   @override
   Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(height / 2);
+
+    if (lightSurface) {
+      final activeBg = selectedColor ?? const Color(0xFF7A4341);
+      return ClipRRect(
+        borderRadius: radius,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            height: height,
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? activeBg
+                  : Colors.white.withOpacity(0.78),
+              borderRadius: radius,
+              border: Border.all(
+                color: isSelected
+                    ? activeBg
+                    : const Color(0xFFD6CEC8).withOpacity(0.85),
+                width: 1,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(isSelected ? 0.08 : 0.03),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: onTap,
+                borderRadius: radius,
+                child: Padding(
+                  padding: padding,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [child],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return GlassContainer(
-      height: 40,
-      borderRadius: 20,
+      height: height,
+      borderRadius: height / 2,
       blur: 16,
+      borderColor: isSelected
+          ? (selectedColor ?? AppColors.lightSage)
+          : null,
       child: Material(
-        color: Colors.transparent,
+        color: isSelected
+            ? (selectedColor ?? AppColors.mediumBrown).withOpacity(0.35)
+            : Colors.transparent,
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: padding,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,

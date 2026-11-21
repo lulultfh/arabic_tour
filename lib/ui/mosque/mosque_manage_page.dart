@@ -10,21 +10,27 @@ import 'package:arabic_tour/data/repositories/mosque_repository.dart';
 import 'package:arabic_tour/ui/mosque/mosque_detail_page.dart';
 import 'package:arabic_tour/ui/mosque/mosque_search_page.dart';
 
+/// Halaman masjid untuk admin ("Kelola Masjid": tambah, pilih, hapus) dan
+/// user ("Cari Masjid": hanya melihat masjid aktif).
 class MosqueManagePage extends StatelessWidget {
-  const MosqueManagePage({super.key});
+  final bool isAdmin;
+
+  const MosqueManagePage({super.key, required this.isAdmin});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => MosqueBloc(repository: MosqueRepository())
-        ..add(FetchAllMosques(onlyActive: false)),
-      child: const _MosqueManageView(),
+        ..add(FetchAllMosques(onlyActive: !isAdmin)),
+      child: _MosqueManageView(isAdmin: isAdmin),
     );
   }
 }
 
 class _MosqueManageView extends StatefulWidget {
-  const _MosqueManageView();
+  final bool isAdmin;
+
+  const _MosqueManageView({required this.isAdmin});
 
   @override
   State<_MosqueManageView> createState() => _MosqueManageViewState();
@@ -109,11 +115,35 @@ class _MosqueManageViewState extends State<_MosqueManageView> {
         .add(DeleteMultipleMosquesEvent(_selectedIds.toList()));
   }
 
+  Widget _buildCard(MosqueModel item, MosqueBloc bloc) {
+    final id = item.id;
+    return MosqueCard(
+      mosque: item,
+      isSelected: id != null && _selectedIds.contains(id),
+      onLongPress:
+          id == null || !widget.isAdmin ? null : () => _toggleSelection(id),
+      onTap: () {
+        if (_isSelectionMode) {
+          if (id != null) _toggleSelection(id);
+        } else {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => MosqueDetailPage(mosque: item, mosqueBloc: bloc),
+            ),
+          );
+        }
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<MosqueBloc>();
     final visible = _visible;
     final showLoadMore = _query.isEmpty && _hasMore;
+    // Dua card per baris
+    final rowCount = (visible.length + 1) ~/ 2;
 
     return BlocConsumer<MosqueBloc, MosqueState>(
       listener: _onBlocState,
@@ -123,11 +153,13 @@ class _MosqueManageViewState extends State<_MosqueManageView> {
         return Scaffold(
           backgroundColor: AppColors.lightSage,
           appBar: AppBar(
-            backgroundColor: AppColors.darkRed,
+            backgroundColor: AppColors.darkOlive,
             foregroundColor: AppColors.white,
+            elevation: 0,
+            scrolledUnderElevation: 0,
             title: _isSelectionMode
                 ? Text('${_selectedIds.length} dipilih')
-                : const Text('Kelola Masjid'),
+                : Text(widget.isAdmin ? 'Kelola Masjid' : 'Cari Masjid'),
             leading: _isSelectionMode
                 ? IconButton(
                     icon: const Icon(Icons.close),
@@ -135,7 +167,7 @@ class _MosqueManageViewState extends State<_MosqueManageView> {
                   )
                 : null,
             actions: [
-              if (!_isSelectionMode)
+              if (widget.isAdmin && !_isSelectionMode)
                 IconButton(
                   tooltip: 'Tambah masjid',
                   icon: const Icon(Icons.add),
@@ -188,9 +220,9 @@ class _MosqueManageViewState extends State<_MosqueManageView> {
                         : ListView.builder(
                             padding:
                                 const EdgeInsets.symmetric(horizontal: 16),
-                            itemCount: visible.length + (showLoadMore ? 1 : 0),
+                            itemCount: rowCount + (showLoadMore ? 1 : 0),
                             itemBuilder: (context, index) {
-                              if (index == visible.length) {
+                              if (index == rowCount) {
                                 return Padding(
                                   padding: const EdgeInsets.only(bottom: 16),
                                   child: TextButton(
@@ -200,30 +232,24 @@ class _MosqueManageViewState extends State<_MosqueManageView> {
                                 );
                               }
 
-                              final item = visible[index];
-                              final id = item.id;
-                              return MosqueCard(
-                                mosque: item,
-                                isSelected:
-                                    id != null && _selectedIds.contains(id),
-                                onLongPress: id == null
-                                    ? null
-                                    : () => _toggleSelection(id),
-                                onTap: () {
-                                  if (_isSelectionMode) {
-                                    if (id != null) _toggleSelection(id);
-                                  } else {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) => MosqueDetailPage(
-                                          mosque: item,
-                                          mosqueBloc: bloc,
-                                        ),
-                                      ),
-                                    );
-                                  }
-                                },
+                              final left = visible[index * 2];
+                              final rightIndex = index * 2 + 1;
+                              final right =
+                                  rightIndex < visible.length ? visible[rightIndex] : null;
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 12),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Expanded(child: _buildCard(left, bloc)),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: right == null
+                                          ? const SizedBox()
+                                          : _buildCard(right, bloc),
+                                    ),
+                                  ],
+                                ),
                               );
                             },
                           ),

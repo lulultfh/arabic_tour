@@ -8,6 +8,7 @@ import 'package:arabic_tour/core/widget/category_chip.dart';
 import 'package:arabic_tour/core/widget/search_bar.dart';
 import 'package:arabic_tour/data/models/hotel_model.dart';
 import 'package:arabic_tour/l10n/app_localizations.dart';
+import 'package:arabic_tour/ui/favorite/favorite_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -260,7 +261,6 @@ class _HotelsHomeScreenState extends State<HotelsHomeScreen> {
       case HotelSortOption.highestRating:
         return l10n.sortHighestRating;
       case HotelSortOption.newest:
-      default:
         return l10n.sortNewestFirst;
     }
   }
@@ -388,7 +388,6 @@ class _HotelsHomeScreenState extends State<HotelsHomeScreen> {
                     ),
                   ),
                 ),
-
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
@@ -458,7 +457,6 @@ class _HotelsHomeScreenState extends State<HotelsHomeScreen> {
                     ),
                   ),
                 ),
-
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.only(top: 12),
@@ -710,15 +708,7 @@ class _HotelsHomeScreenState extends State<HotelsHomeScreen> {
                           languageCode: languageCode,
                           index: index,
                           onTap: () => widget.onHotelTap?.call(hotel),
-                          onFavoriteTap: () {
-                            context.read<HotelBloc>().add(
-                                  ToggleHotelFavorite(
-                                    hotelId: hotel.id,
-                                    currentlyFavorite: hotel.isFavorite,
-                                    profileId: widget.profileId,
-                                  ),
-                                );
-                          },
+                          onFavoriteTap: () => _handleFavoriteTap(hotel),
                         );
                       },
                     ),
@@ -1247,7 +1237,7 @@ class _HotelCard extends StatelessWidget {
       color: Colors.white,
       borderRadius: BorderRadius.circular(24),
       elevation: 1.5,
-      shadowColor: Colors.black.withOpacity(0.06),
+      shadowColor: Colors.black.withValues(alpha: 0.06),
       child: InkWell(
         borderRadius: BorderRadius.circular(24),
         onTap: onTap,
@@ -1268,7 +1258,7 @@ class _HotelCard extends StatelessWidget {
                         ? Image.network(
                             primaryImage,
                             fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) =>
+                            errorBuilder: (_, _, _) =>
                                 _FallbackBuildingArt(index: index),
                           )
                         : _FallbackBuildingArt(index: index),
@@ -1283,7 +1273,7 @@ class _HotelCard extends StatelessWidget {
                           vertical: 5,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.94),
+                          color: Colors.white.withValues(alpha: 0.94),
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
@@ -1299,7 +1289,7 @@ class _HotelCard extends StatelessWidget {
                     top: 12,
                     right: 12,
                     child: Material(
-                      color: Colors.black.withOpacity(0.35),
+                      color: Colors.black.withValues(alpha: 0.35),
                       shape: const CircleBorder(),
                       child: InkWell(
                         customBorder: const CircleBorder(),
@@ -1330,7 +1320,7 @@ class _HotelCard extends StatelessWidget {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.45),
+                          color: Colors.black.withValues(alpha: 0.45),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Row(
@@ -1551,8 +1541,8 @@ class _FallbackBuildingArt extends StatelessWidget {
                   mainAxisSpacing: 6,
                   crossAxisSpacing: 6,
                 ),
-                itemBuilder: (_, __) => Container(
-                  color: Colors.white.withOpacity(0.45),
+                itemBuilder: (_, _) => Container(
+                  color: Colors.white.withValues(alpha: 0.45),
                 ),
               ),
             ),

@@ -2,8 +2,10 @@ import 'package:arabic_tour/bloc/hotel/hotel_bloc.dart';
 import 'package:arabic_tour/bloc/hotel/hotel_event.dart';
 import 'package:arabic_tour/bloc/hotel/hotel_state.dart';
 import 'package:arabic_tour/bloc/language/language_bloc.dart';
-import 'package:arabic_tour/core/helper/currency_helper.dart';
+import 'package:arabic_tour/bloc/maps/maps_bloc.dart';
 import 'package:arabic_tour/core/helper/error_helper.dart';
+import 'package:arabic_tour/core/helper/format_currency.dart';
+import 'package:arabic_tour/core/services/osm_routing_service.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/core/widget/custom_button.dart';
 import 'package:arabic_tour/data/models/hotel_menu_item_models.dart';
@@ -12,6 +14,7 @@ import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
 class HotelDetailScreen extends StatefulWidget {
@@ -38,7 +41,6 @@ class HotelDetailScreen extends StatefulWidget {
 
 class _HotelDetailScreenState extends State<HotelDetailScreen> {
   static const Color _bgColor = Color(0xFFF6F7F4);
-  static const Color _darkOliveHeader = Color(0xFF3E5243);
   static const Color _primaryGreen = Color(0xFF1F3A2E);
   static const Color _darkButton = Color(0xFF112119);
   static const Color _softIconBg = Color(0xFFE7EFE9);
@@ -113,8 +115,7 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
     AppLocalizations l10n,
   ) {
     final hotelName = hotel.getName(lang);
-    final lat = hotel.latitude;
-    final lng = hotel.longitude;
+    final destination = _resolveCoordinates(hotel);
 
     if (destination == null) {
       ScaffoldMessenger.of(context)
@@ -127,11 +128,10 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
       return;
     }
 
-    final destination = LatLng(lat, lng);
     final subtitle = [
       if (hotel.address != null && hotel.address!.trim().isNotEmpty)
         hotel.address!.trim(),
-      hotel.city,
+      if (hotel.city.trim().isNotEmpty) hotel.city.trim(),
     ].join(', ');
 
     if (widget.mapsBuilder != null) {
@@ -147,17 +147,14 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
       return;
     }
 
-    // Default navigasi ke route /maps dengan membawa argumen tujuan rute
-    Navigator.of(context).pushNamed(
-      '/maps',
-      arguments: {
-        'destination': destination,
-        'destinationLat': lat,
-        'destinationLng': lng,
-        'destinationTitle': hotelName,
-        'destinationSubtitle': subtitle,
-        'hotel': hotel,
-      },
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => _HotelOsmDirectionsPage(
+          destination: destination,
+          destinationTitle: hotelName,
+          destinationSubtitle: subtitle,
+        ),
+      ),
     );
   }
 
@@ -168,7 +165,8 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
     AppLocalizations l10n,
   ) {
     final name = hotel.getName(lang);
-    final location = [hotel.city, hotel.country].where((e) => e.isNotEmpty).join(', ');
+    final location =
+        [hotel.city, hotel.country].where((e) => e.isNotEmpty).join(', ');
     final shareText = location.isNotEmpty ? '$name - $location' : name;
     Clipboard.setData(ClipboardData(text: shareText));
     ScaffoldMessenger.of(context).showSnackBar(
@@ -427,6 +425,7 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      // --- TOP IMAGE CAROUSEL + FLOATING ACTION BUTTONS ---
                       SizedBox(
                         height: 310,
                         child: Stack(
@@ -724,7 +723,8 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                               ),
                               const SizedBox(height: 8),
                               Text(
-                                descriptionText != null && descriptionText.trim().isNotEmpty
+                                descriptionText != null &&
+                                        descriptionText.trim().isNotEmpty
                                     ? descriptionText.trim()
                                     : l10n.hotelDefaultDescription,
                                 maxLines: _isAboutExpanded ? null : 3,
@@ -928,7 +928,10 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
 
               // --- BOTTOM GET DIRECTIONS CTA BAR ---
               Container(
-                padding: EdgeInsets.fromLTRB(18,10,18,
+                padding: EdgeInsets.fromLTRB(
+                  18,
+                  10,
+                  18,
                   MediaQuery.of(context).padding.bottom + 14,
                 ),
                 color: _bgColor,

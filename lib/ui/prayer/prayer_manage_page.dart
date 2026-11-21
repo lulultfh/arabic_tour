@@ -99,8 +99,10 @@ class _ManagePrayerPageState extends State<ManagePrayerPage> {
     return Scaffold(
       backgroundColor: AppColors.lightSage,
       appBar: AppBar(
-        backgroundColor: AppColors.darkRed,
+        backgroundColor: AppColors.darkOlive,
         foregroundColor: AppColors.white,
+        elevation: 0,
+        scrolledUnderElevation: 0,
         title: _isSelectionMode 
             ? Text('${_selectedIds.length} dipilih')
             : const Text('Kelola Jadwal Sholat'),

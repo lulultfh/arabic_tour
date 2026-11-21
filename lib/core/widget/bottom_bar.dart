@@ -1,19 +1,29 @@
+import 'package:arabic_tour/bloc/auth/auth_bloc.dart';
+import 'package:arabic_tour/bloc/auth/auth_state.dart';
 import 'package:arabic_tour/bloc/destination/destination_bloc.dart';
 import 'package:arabic_tour/bloc/destination/destination_event.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
+import 'package:arabic_tour/data/models/hotel_model.dart';
 import 'package:arabic_tour/data/models/user_model.dart';
 import 'package:arabic_tour/data/repositories/user_repository.dart';
 import 'package:arabic_tour/ui/dashboard_page.dart';
 import 'package:arabic_tour/ui/destination/destination_page.dart';
 import 'package:arabic_tour/ui/favorite/favorite_page.dart';
+import 'package:arabic_tour/ui/hotel/detail_hotel.dart';
+import 'package:arabic_tour/ui/hotel/form_hotel.dart';
+import 'package:arabic_tour/ui/hotel/home_admin_hotel.dart';
+import 'package:arabic_tour/ui/hotel/home_user_hotel.dart';
 import 'package:arabic_tour/ui/prayer/prayer_page.dart';
 import 'package:arabic_tour/ui/profile/profile_page.dart';
 import 'package:arabic_tour/ui/qibla/qibla_page.dart';
+import 'package:arabic_tour/ui/restaurant/restaurant_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:lucide_icons/lucide_icons.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   final int initialIndex;
@@ -62,19 +72,79 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   }
 
   void _openRestaurant() {
-    // TODO: Uncomment jika RestaurantPage sudah dibuat
-    // Navigator.push(
-    //   context,
-    //   MaterialPageRoute(builder: (_) => const RestaurantPage()),
-    // );
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const RestaurantPage()),
+    );
   }
 
-  void _openHotels() {
-    // TODO: Uncomment jika HotelsPage sudah dibuat
-    // Navigator.push(
-    //   context,
-    //   MaterialPageRoute(builder: (_) => const HotelsPage()),
-    // );
+  Future<bool> _resolveIsAdmin() async {
+    final loadedRole = user?.role?.toLowerCase().trim();
+    if (loadedRole == 'admin') return true;
+    if (loadedRole != null && loadedRole.isNotEmpty) return false;
+
+    final authState = context.read<AuthBloc>().state;
+    if (authState is Authenticated) {
+      final authRole = authState.user.role?.toLowerCase().trim();
+      if (authRole == 'admin') return true;
+      if (authRole != null && authRole.isNotEmpty) return false;
+    }
+
+    final metaRole = Supabase.instance.client.auth.currentUser
+        ?.userMetadata?['role']
+        ?.toString()
+        .toLowerCase()
+        .trim();
+    if (metaRole == 'admin') return true;
+    if (metaRole != null && metaRole.isNotEmpty) return false;
+
+    const storage = FlutterSecureStorage();
+    final storedRole =
+        (await storage.read(key: 'user_role'))?.toLowerCase().trim();
+    return storedRole == 'admin';
+  }
+
+  void _openHotelDetail(HotelModel hotel) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => HotelDetailScreen(
+          hotelId: hotel.id,
+          profileId: user?.id,
+          initialHotel: hotel,
+        ),
+      ),
+    );
+  }
+
+  void _openHotelForm(HotelModel? existingHotel) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => HotelFormScreen(existingHotel: existingHotel),
+      ),
+    );
+  }
+
+  Future<void> _openHotels() async {
+    final isAdmin = await _resolveIsAdmin();
+    if (!mounted) return;
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => isAdmin
+            ? ManageHotelsScreen(
+                onOpenHotelForm: _openHotelForm,
+                onHotelTap: _openHotelDetail,
+              )
+            : HotelsHomeScreen(
+                profileId: user?.id,
+                onHotelTap: _openHotelDetail,
+                onMapViewTap: () => Navigator.pushNamed(context, '/maps'),
+              ),
+      ),
+    );
   }
 
   void _openMasjid() {
@@ -93,6 +163,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       onOpenMasjid: _openMasjid,
       onOpenPrayer: _openPrayer,
       onOpenQibla: _openQibla,
+      onOpenHotelDetail: _openHotelDetail,
     );
   }
 
