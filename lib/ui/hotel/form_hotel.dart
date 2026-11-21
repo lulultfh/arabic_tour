@@ -14,6 +14,7 @@ import 'package:arabic_tour/core/widget/custom_button.dart';
 import 'package:arabic_tour/core/widget/custom_textfield.dart';
 import 'package:arabic_tour/data/models/hotel_model.dart';
 import 'package:arabic_tour/l10n/app_localizations.dart';
+import 'package:arabic_tour/ui/destination/location_picker_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -37,13 +38,11 @@ class _PhotoItem {
 
 class HotelFormScreen extends StatefulWidget {
   final HotelModel? existingHotel;
-  final void Function(HotelModel hotel)? onPickLocationOnMap;
   final String storageBucket;
 
   const HotelFormScreen({
     super.key,
     this.existingHotel,
-    this.onPickLocationOnMap,
     this.storageBucket = 'hotel-image',
   });
 
@@ -65,23 +64,22 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
   late final String _currentLang;
   bool _isSubmitting = false;
 
-  // --- Satu controller per field (otomatis diterjemahkan ke ar, en, id saat save) ---
   late final TextEditingController _nameController;
   late final TextEditingController _categoryController;
   late final TextEditingController _descriptionController;
   late final TextEditingController _familyRoomDescController;
   late final TextEditingController _halalBreakfastDescController;
-
-  // --- Controllers non-bahasa ---
   late final TextEditingController _cityController;
   late final TextEditingController _provinceController;
+  late final TextEditingController _countryController;
   late final TextEditingController _addressController;
   late final TextEditingController _prayerFacilitiesController;
   late final TextEditingController _qiblaDirectionController;
   late final TextEditingController _priceRangeController;
   late final TextEditingController _navigationUrlController;
 
-  // --- State foto & opsi ---
+  double? _latitude;
+  double? _longitude;
   late final List<_PhotoItem> _photos;
   int _coverPhotoIndex = 0;
   late bool _familyRoomAvailable;
@@ -116,8 +114,13 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
       text: hotel?.getHalalBreakfastDesc(_currentLang) ?? '',
     );
 
-    _cityController = TextEditingController(text: hotel?.city ?? '');
-    _provinceController = TextEditingController(text: hotel?.province ?? '');
+    _cityController = TextEditingController(text: hotel?.city ?? 'Yogyakarta');
+    _provinceController = TextEditingController(
+      text: hotel?.province ?? 'Daerah Istimewa Yogyakarta',
+    );
+    _countryController = TextEditingController(
+      text: hotel?.country ?? 'Indonesia',
+    );
     _addressController = TextEditingController(text: hotel?.address ?? '');
     _prayerFacilitiesController =
         TextEditingController(text: hotel?.prayerFacilities ?? '');
@@ -127,14 +130,16 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
           : '',
     );
 
-    final initialPriceParsed = CurrencyHelper.parseRupiah(hotel?.priceRange ?? '');
+    final initialPriceParsed =
+        CurrencyHelper.parseRupiah(hotel?.priceRange ?? '');
     _priceRangeController = TextEditingController(
       text: initialPriceParsed > 0
           ? CurrencyHelper.formatThousands(initialPriceParsed.toStringAsFixed(0))
           : '',
     );
 
-    _navigationUrlController = TextEditingController(text: '');
+    _navigationUrlController =
+        TextEditingController(text: hotel?.navigationUrl ?? '');
 
     _photos = (hotel?.imageUrls ?? const [])
         .where((url) => url.trim().isNotEmpty)
@@ -156,6 +161,7 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
     _halalBreakfastDescController.dispose();
     _cityController.dispose();
     _provinceController.dispose();
+    _countryController.dispose();
     _addressController.dispose();
     _prayerFacilitiesController.dispose();
     _qiblaDirectionController.dispose();
@@ -164,13 +170,48 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
     super.dispose();
   }
 
+  Future<void> _openMapPicker() async {
+    if (_isSubmitting) return;
+
+    final result = await Navigator.push<PickedLocationResult>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => LocationPickerPage(
+          initialLatitude: _latitude,
+          initialLongitude: _longitude,
+        ),
+      ),
+    );
+
+    if (result != null && mounted) {
+      setState(() {
+        _latitude = result.latitude;
+        _longitude = result.longitude;
+        if (result.address.isNotEmpty) {
+          _addressController.text = result.address;
+        }
+        if (result.city.isNotEmpty) {
+          _cityController.text = result.city;
+        }
+        if (result.province.isNotEmpty) {
+          _provinceController.text = result.province;
+        }
+        if (result.country.isNotEmpty) {
+          _countryController.text = result.country;
+        }
+        if (_navigationUrlController.text.trim().isEmpty) {
+          _navigationUrlController.text =
+              'https://www.openstreetmap.org/?mlat=${result.latitude}&mlon=${result.longitude}#map=17/${result.latitude}/${result.longitude}';
+        }
+      });
+    }
+  }
+
   bool _containsArabic(String text) {
     return RegExp(r'[\u0600-\u06FF]').hasMatch(text);
   }
 
-  /// Menerjemahkan input satu field ke 3 bahasa (`id`, `en`, `ar`) menggunakan
-  /// `LocalizationHelperService.translateFromId`.
-  Future  _translateToAllLanguages(String rawText) async {
+  Future _translateToAllLanguages(String rawText) async {
     final trimmed = rawText.trim();
     if (trimmed.isEmpty) {
       return {
@@ -184,7 +225,8 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
     if (_containsArabic(trimmed) || _currentLang == 'en') {
       final convertedToId =
           await LocalizationHelperService.translateFromId(trimmed, 'id');
-      idSource = convertedToId.trim().isNotEmpty ? convertedToId.trim() : trimmed;
+      idSource =
+          convertedToId.trim().isNotEmpty ? convertedToId.trim() : trimmed;
     } else {
       idSource = trimmed;
     }
@@ -267,9 +309,7 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
     }
   }
 
-  /// Mengupload seluruh foto lokal ke Supabase Storage lalu mengembalikan daftar
-  /// URL publik sesuai urutan saat ini (indeks 0 menjadi cover).
-  Future<List<String>> _uploadPhotosToSupabaseStorage() async {
+  Future <List<String>> _uploadPhotosToSupabaseStorage() async {
     final storage = SupabaseServices.client.storage.from(widget.storageBucket);
     final uploadedUrls = <String>[];
 
@@ -284,10 +324,9 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
       final bytes = await xFile.readAsBytes();
 
       final dotIndex = xFile.name.lastIndexOf('.');
-      final rawExt =
-          dotIndex != -1 && dotIndex < xFile.name.length - 1
-              ? xFile.name.substring(dotIndex + 1).toLowerCase()
-              : 'jpg';
+      final rawExt = dotIndex != -1 && dotIndex < xFile.name.length - 1
+          ? xFile.name.substring(dotIndex + 1).toLowerCase()
+          : 'jpg';
       final safeExt = rawExt.replaceAll(RegExp(r'[^a-z0-9]'), '');
       final ext = safeExt.isEmpty ? 'jpg' : safeExt;
 
@@ -354,6 +393,11 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
           _nameController.text.trim();
 
       final qiblaParsed = double.tryParse(_qiblaDirectionController.text.trim());
+      final customNavUrl = _nullableTrimmed(_navigationUrlController.text);
+      final resolvedNavUrl = customNavUrl ??
+          ((_latitude != null && _longitude != null)
+              ? 'https://www.openstreetmap.org/?mlat=$_latitude&mlon=$_longitude#map=17/$_latitude/$_longitude'
+              : null);
 
       final payload = <String, dynamic>{
         'name_ar': resolvedNameAr,
@@ -367,8 +411,10 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
         'category_id': _nullableTrimmed(categoryMap['id']),
         'city': _cityController.text.trim(),
         'province': _nullableTrimmed(_provinceController.text),
+        'country': _nullableTrimmed(_countryController.text) ?? 'Indonesia',
         'address': _nullableTrimmed(_addressController.text),
-        'country': widget.existingHotel?.country ?? 'Indonesia',
+        if (_latitude != null) 'latitude': _latitude,
+        if (_longitude != null) 'longitude': _longitude,
         'family_room_available': _familyRoomAvailable,
         'family_room_desc_ar': _nullableTrimmed(familyRoomDescMap['ar']),
         'family_room_desc_en': _nullableTrimmed(familyRoomDescMap['en']),
@@ -383,6 +429,7 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
         'prayer_facilities': _nullableTrimmed(_prayerFacilitiesController.text),
         'qibla_direction_deg': qiblaParsed,
         'price_range': _buildFormattedPriceRange(),
+        'navigation_url': resolvedNavUrl,
         'is_featured': _isFeatured,
         'is_active': _isActive,
         'image_urls': finalImageUrls,
@@ -419,8 +466,7 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
     final confirmed = await CustomAlertDialog.showDeleteDialog(
       context: context,
       title: 'Delete hotel?',
-      content:
-          'Permanent. Menu items for "$displayName" are deleted too.',
+      content: 'Permanent. Menu items for "$displayName" are deleted too.',
       isDelete: true,
     );
 
@@ -432,6 +478,7 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final hasCoordinates = _latitude != null && _longitude != null;
 
     return Scaffold(
       backgroundColor: _bgColor,
@@ -451,7 +498,6 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
 
             return Column(
               children: [
-                // --- TOP APP BAR ---
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
                   child: Row(
@@ -504,14 +550,12 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
                   ),
                 ),
 
-                // --- FORM BODY ---
                 Expanded(
                   child: Form(
                     key: _formKey,
                     child: ListView(
                       padding: const EdgeInsets.fromLTRB(16, 6, 16, 28),
                       children: [
-                        // 1. PHOTOS CARD
                         _SectionCard(
                           title: 'Photos',
                           child: Column(
@@ -546,7 +590,7 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
                         ),
                         const SizedBox(height: 14),
 
-                        // 2. DETAILS CARD (Satu input per field -> otomatis ke ID, EN, AR)
+                        // 2. DETAILS CARD
                         _SectionCard(
                           title: 'Details',
                           child: Column(
@@ -582,12 +626,50 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
                         ),
                         const SizedBox(height: 14),
 
-                        // 3. LOCATION CARD
                         _SectionCard(
                           title: 'Location',
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
+                              SizedBox(
+                                width: double.infinity,
+                                height: 54,
+                                child: ElevatedButton.icon(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: _softSage,
+                                    foregroundColor: _primaryGreen,
+                                    elevation: 0,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(14),
+                                    ),
+                                  ),
+                                  onPressed: isBusy ? null : _openMapPicker,
+                                  icon: const Icon(
+                                    Icons.location_on_outlined,
+                                    size: 20,
+                                  ),
+                                  label: Text(
+                                    hasCoordinates
+                                        ? 'Change location (${_latitude!.toStringAsFixed(4)}, ${_longitude!.toStringAsFixed(4)})'
+                                        : 'Pick location on map',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+                              const _FieldLabel('Address'),
+                              CustomTextField(
+                                controller: _addressController,
+                                hintText: 'Street, number, district',
+                                minLines: 2,
+                                maxLines: 4,
+                              ),
+                              const SizedBox(height: 14),
                               const _FieldLabel('City *'),
                               CustomTextField(
                                 controller: _cityController,
@@ -606,51 +688,16 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
                                 hintText: 'DI Yogyakarta',
                               ),
                               const SizedBox(height: 14),
-                              const _FieldLabel('Address'),
+                              const _FieldLabel('Country'),
                               CustomTextField(
-                                controller: _addressController,
-                                hintText: 'Street, number, district',
-                                minLines: 3,
-                                maxLines: 4,
-                              ),
-                              const SizedBox(height: 14),
-                              SizedBox(
-                                width: double.infinity,
-                                height: 54,
-                                child: ElevatedButton.icon(
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: _softSage,
-                                    foregroundColor: _primaryGreen,
-                                    elevation: 0,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(14),
-                                    ),
-                                  ),
-                                  onPressed: widget.existingHotel != null &&
-                                          widget.onPickLocationOnMap != null
-                                      ? () => widget.onPickLocationOnMap!(
-                                            widget.existingHotel!,
-                                          )
-                                      : null,
-                                  icon: const Icon(
-                                    Icons.location_on_outlined,
-                                    size: 20,
-                                  ),
-                                  label: const Text(
-                                    'Pick location on map',
-                                    style: TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ),
+                                controller: _countryController,
+                                hintText: 'Indonesia',
                               ),
                             ],
                           ),
                         ),
                         const SizedBox(height: 14),
 
-                        // 4. MUSLIM-FRIENDLY CARD
                         _SectionCard(
                           title: 'Muslim-friendly',
                           child: Column(
@@ -714,7 +761,6 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
                         ),
                         const SizedBox(height: 14),
 
-                        // 5. GENERAL CARD
                         _SectionCard(
                           title: 'General',
                           child: Column(
@@ -758,7 +804,6 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
                         ),
                         const SizedBox(height: 20),
 
-                        // 6. SAVE BUTTON
                         PrimaryButton(
                           text: _isEditMode ? 'Save changes' : 'Save hotel',
                           isLoading: isBusy,
@@ -768,7 +813,6 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
                           borderRadius: 999,
                         ),
 
-                        // 7. DELETE BUTTON (EDIT MODE ONLY)
                         if (_isEditMode) ...[
                           const SizedBox(height: 12),
                           SizedBox(
