@@ -41,7 +41,37 @@ class _MosqueFormPageState extends State<MosqueFormPage> {
   late bool _isActive;
   bool _isSaving = false;
 
+  // Nilai awal, untuk mendeteksi apakah ada perubahan saat mode edit.
+  late final List<String> _initialTexts;
+  late final LatLng? _initialPoint;
+  late final bool _initialWomenPrayerArea;
+  late final bool _initialAblutionFacility;
+  late final bool _initialIsActive;
+
   bool get _isEditing => widget.existingMosque != null;
+
+  List<TextEditingController> get _textControllers => [
+        _nameIdController,
+        _descriptionIdController,
+        _addressController,
+        _cityController,
+        _provinceController,
+        _countryController,
+      ];
+
+  /// Saat edit: true hanya jika ada field yang berbeda dari data awal.
+  /// Saat tambah baru: selalu true.
+  bool get _hasChanges {
+    if (!_isEditing) return true;
+    final texts = _textControllers.map((c) => c.text.trim()).toList();
+    for (var i = 0; i < texts.length; i++) {
+      if (texts[i] != _initialTexts[i]) return true;
+    }
+    return _point != _initialPoint ||
+        _womenPrayerArea != _initialWomenPrayerArea ||
+        _ablutionFacility != _initialAblutionFacility ||
+        _isActive != _initialIsActive;
+  }
 
   @override
   void initState() {
@@ -62,6 +92,17 @@ class _MosqueFormPageState extends State<MosqueFormPage> {
     _womenPrayerArea = m?.womenPrayerArea ?? false;
     _ablutionFacility = m?.ablutionFacility ?? false;
     _isActive = m?.isActive ?? true;
+
+    _initialTexts = _textControllers.map((c) => c.text.trim()).toList();
+    _initialPoint = _point;
+    _initialWomenPrayerArea = _womenPrayerArea;
+    _initialAblutionFacility = _ablutionFacility;
+    _initialIsActive = _isActive;
+
+    // Rebuild tiap teks berubah agar status tombol Simpan ikut diperbarui.
+    for (final c in _textControllers) {
+      c.addListener(() => setState(() {}));
+    }
   }
 
   @override
@@ -205,8 +246,10 @@ class _MosqueFormPageState extends State<MosqueFormPage> {
       child: Scaffold(
         backgroundColor: AppColors.lightSage,
         appBar: AppBar(
-          backgroundColor: AppColors.darkRed,
+          backgroundColor: AppColors.darkOlive,
           foregroundColor: AppColors.white,
+          elevation: 0,
+          scrolledUnderElevation: 0,
           title: Text(_isEditing ? 'Edit Masjid' : 'Simpan Masjid'),
         ),
         body: Form(
@@ -273,8 +316,9 @@ class _MosqueFormPageState extends State<MosqueFormPage> {
                 text: _isEditing ? 'Simpan Perubahan' : 'Tambah Masjid',
                 icon: Icons.check,
                 isLoading: _isSaving,
-                // Tahan klik ganda saat proses simpan
-                onPressed: _isSaving ? null : () => _save(),
+                backgroundColor: AppColors.darkOlive,
+                // Nonaktif saat sedang menyimpan, atau saat mode edit tanpa perubahan
+                onPressed: (_isSaving || !_hasChanges) ? null : () => _save(),
               ),
             ],
           ),
