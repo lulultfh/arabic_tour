@@ -14,9 +14,7 @@ import 'package:arabic_tour/ui/destination/destination_detail_page.dart';
 import 'package:arabic_tour/ui/destination/destination_page.dart';
 import 'package:arabic_tour/ui/prayer/prayer_page.dart';
 import 'package:arabic_tour/ui/qibla/qibla_page.dart';
-// import 'package:arabic_tour/ui/restaurant/restaurant_page.dart';
-// import 'package:arabic_tour/ui/hotels/hotels_page.dart';
-// import 'package:arabic_tour/ui/masjid/masjid_page.dart';
+import 'package:arabic_tour/ui/restaurant/restaurant_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:latlong2/latlong.dart';
@@ -101,11 +99,10 @@ class _DashboardPageState extends State<DashboardPage> {
       widget.onOpenRestaurant!();
       return;
     }
-    // TODO: Uncomment jika RestaurantPage sudah dibuat
-    // Navigator.push(
-    //   context,
-    //   MaterialPageRoute(builder: (_) => const RestaurantPage()),
-    // );
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const RestaurantPage()),
+    );
   }
 
   void _handleOpenHotels() {
@@ -113,11 +110,6 @@ class _DashboardPageState extends State<DashboardPage> {
       widget.onOpenHotels!();
       return;
     }
-    // TODO: Uncomment jika HotelsPage sudah dibuat
-    // Navigator.push(
-    //   context,
-    //   MaterialPageRoute(builder: (_) => const HotelsPage()),
-    // );
   }
 
   void _handleOpenMasjid() {
