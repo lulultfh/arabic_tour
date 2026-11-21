@@ -12,7 +12,7 @@ class Country {
 class CountryService {
   static List<Country>? _cache;
 
-  static const List<Country> _fallback = [
+  static const List<Country> fallbackCountries = [
     Country('Indonesia', '+62', '🇮🇩'),
     Country('Malaysia', '+60', '🇲🇾'),
     Country('Singapore', '+65', '🇸🇬'),
@@ -62,7 +62,7 @@ class CountryService {
       _cache = list;
       return list;
     } catch (_) {
-      return _fallback; 
+      return fallbackCountries;
     }
   }
 }

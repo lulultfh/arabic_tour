@@ -2,32 +2,42 @@ import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:arabic_tour/bloc/auth/auth_bloc.dart';
 import 'package:arabic_tour/bloc/hotel/hotel_bloc.dart';
+import 'package:arabic_tour/bloc/destination/destination_bloc.dart';
+import 'package:arabic_tour/bloc/favorite/favorite_bloc.dart';
+import 'package:arabic_tour/bloc/favorite/favorite_event.dart';
+import 'package:arabic_tour/bloc/language/language_bloc.dart';
 import 'package:arabic_tour/bloc/maps/maps_bloc.dart';
+import 'package:arabic_tour/bloc/mosque/mosque_bloc.dart';
+import 'package:arabic_tour/bloc/prayer_today/prayer_today_bloc.dart';
 import 'package:arabic_tour/bloc/profile/profile_bloc.dart';
 import 'package:arabic_tour/bloc/language/language_bloc.dart';
 import 'package:arabic_tour/bloc/qibla/qibla_bloc.dart';
 import 'package:arabic_tour/bloc/mosque/mosque_bloc.dart';
 import 'package:arabic_tour/data/repositories/hotel_repository.dart';
 import 'package:arabic_tour/data/repositories/maps_repository.dart';
+import 'package:arabic_tour/data/repositories/mosque_repository.dart';
+import 'package:arabic_tour/data/repositories/prayer_repository.dart';
 import 'package:arabic_tour/data/repositories/profile_repository.dart';
-import 'package:arabic_tour/core/widget/bottom_bar.dart';
+import 'package:arabic_tour/data/repositories/qibla_repository.dart';
 import 'package:arabic_tour/data/repositories/user_repository.dart';
 import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:arabic_tour/ui/auth/login_page.dart';
 import 'package:arabic_tour/ui/hotel/home_admin_hotel.dart';
 import 'package:arabic_tour/ui/hotel/home_user_hotel.dart';
 import 'package:arabic_tour/ui/maps/maps_page.dart';
+import 'package:arabic_tour/ui/onboarding/choose_language.dart';
+import 'package:arabic_tour/ui/onboarding/welcome.dart';
 import 'package:arabic_tour/ui/profile/profile_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart'; 
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:intl/date_symbol_data_local.dart';
-import 'package:intl/intl.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class MyHttpOverrides extends HttpOverrides {
   @override
@@ -79,6 +89,13 @@ class MyApp extends StatelessWidget {
   final String? userRole;
   const MyApp({super.key, required this.isLoggedIn, this.userRole});
 
+  Widget _initialScreen() {
+    if (isLoggedIn || Supabase.instance.client.auth.currentSession != null) {
+      return const MainNavigationScreen();
+    }
+    return const ChooseLanguagePage();
+  }
+
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
@@ -89,7 +106,12 @@ class MyApp extends StatelessWidget {
         BlocProvider(create: (context) => MapsBloc(mapsRepository: MapsRepository(),)..add(const LoadMapsData())),
         BlocProvider(create: (context)=> HotelBloc(repository: HotelRepository())),
         BlocProvider(create: (context) => PrayerTodayBloc(repository: PrayerRepository())),
-        BlocProvider(create:(context) => QiblaBloc(repository: QiblaRepository()),),
+        BlocProvider(create:(context) => QiblaBloc(repository: QiblaRepository()),)
+        BlocProvider(create: (context) => DestinationBloc(repository: DestinationRepository())),
+        BlocProvider(
+          create: (context) =>
+              FavoriteBloc(repository: FavoriteRepository())..add(LoadFavorites()),
+        ),
         BlocProvider(create: (context) => MosqueBloc(repository: MosqueRepository())),
       ],
       child: BlocBuilder<LanguageBloc, LanguageState>(
@@ -97,7 +119,7 @@ class MyApp extends StatelessWidget {
           return MaterialApp(
             debugShowCheckedModeBanner: false,
             locale: languageState.locale,
-            localizationsDelegates: [
+            localizationsDelegates: const [
               AppLocalizations.delegate,
               GlobalMaterialLocalizations.delegate,
               GlobalWidgetsLocalizations.delegate,
@@ -113,13 +135,13 @@ class MyApp extends StatelessWidget {
                 textDirection: languageState.locale.languageCode == 'ar'
                     ? ui.TextDirection.rtl
                     : ui.TextDirection.ltr,
-                child: child!,
+                child: child ?? const SizedBox.shrink(),
               );
             },
-            initialRoute: isLoggedIn ? '/home' : '/login',
+            home: _initialScreen(),
             routes: {
               '/login': (context) => const LoginPage(),
-              '/home': (context) => const ProfilePage(), 
+              '/home': (context) => const ProfilePage(),
               '/maps': (context) => const MapsPage(),
               '/language': (context) => const ChooseLanguagePage(),
               '/welcome': (context) => const WelcomePage(),

@@ -22,6 +22,7 @@
   "emailAddress": "E-mail Address",
   "nationality": "Nationality",
   "selectNationality": "Select nationality",
+  "nationalityRequired": "Please select your nationality",
   "saveChanges": "Save Changes",
   "profileUpdated": "Profile successfully updated!",
   "changeProfilePicture": "Change Profile Picture",

@@ -94,4 +94,13 @@ class AppErrorMessage {
 
     return l10n.errorGeneric;
   }
+
+  static String _detail(Object error) {
+    final value = error.toString();
+    final separator = value.indexOf('(');
+    if (separator >= 0 && value.endsWith(')')) {
+      return value.substring(separator + 1, value.length - 1);
+    }
+    return 'periksa izin database dan upload gambar';
+  }
 }

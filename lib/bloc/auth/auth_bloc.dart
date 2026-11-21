@@ -39,14 +39,22 @@ class AuthBloc extends Bloc<AuthEvent, AuthState>{
       }
     });
 
-    on<GoogleLoginRequested>((event,emit)async{
+    on<GoogleLoginRequested>(
+      (event, emit) => _oauthLogin(emit, repository.signInWithGoogle, 'Google'),
+    );
+
+    on<AppleLoginRequested>(
+      (event, emit) => _oauthLogin(emit, repository.signInWithApple, 'Apple'),
+    );
+
+    on<GuestLoginRequested>((event, emit) async {
       emit(AuthLoading());
-      developer.log('Attempting Google Sign -In', name :'AuthBloc');
-      try{
-        await repository.signInWithGoogle();
-      }catch(e){
-        emit(AuthError(e.toString()));
-        developer.log('Google Sign-In Error:$e', name:'AuthBloc');
+      try {
+        final user = await repository.signInAsGuest();
+        emit(Authenticated(user));
+      } catch (e) {
+        emit(AuthError(e.toString().replaceAll('Exception: ', '')));
+        developer.log('Guest Sign-In Error: $e', name: 'AuthBloc');
       }
     });
 
@@ -114,5 +122,24 @@ class AuthBloc extends Bloc<AuthEvent, AuthState>{
         emit(AuthError(e.toString()));
       }
     });
+  }
+
+  /// OAuth membuka browser, sesi masuk lewat deep link. Tunggu sesinya supaya
+  /// UI bisa lanjut (Authenticated) atau menampilkan error.
+  Future<void> _oauthLogin(
+    Emitter<AuthState> emit,
+    Future<void> Function() launch,
+    String provider,
+  ) async {
+    emit(AuthLoading());
+    developer.log('Attempting $provider Sign-In', name: 'AuthBloc');
+    try {
+      await launch();
+      final user = await repository.waitForOAuthSession();
+      emit(Authenticated(user));
+    } catch (e) {
+      emit(AuthError(e.toString().replaceAll('Exception: ', '')));
+      developer.log('$provider Sign-In Error: $e', name: 'AuthBloc');
+    }
   }
 }

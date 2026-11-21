@@ -238,6 +238,12 @@ abstract class AppLocalizations {
   /// **'Pilih kewarganegaraan'**
   String get selectNationality;
 
+  /// No description provided for @nationalityRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Silakan pilih kewarganegaraan'**
+  String get nationalityRequired;
+
   /// No description provided for @saveChanges.
   ///
   /// In id, this message translates to:

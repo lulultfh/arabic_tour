@@ -78,6 +78,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get selectNationality => 'Pilih kewarganegaraan';
 
   @override
+  String get nationalityRequired => 'Silakan pilih kewarganegaraan';
+
+  @override
   String get saveChanges => 'Simpan Perubahan';
 
   @override

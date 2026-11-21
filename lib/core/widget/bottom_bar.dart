@@ -1,17 +1,24 @@
-import 'package:arabic_tour/ui/profile/profile_page.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:arabic_tour/bloc/destination/destination_bloc.dart';
+import 'package:arabic_tour/bloc/destination/destination_event.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/data/models/user_model.dart';
 import 'package:arabic_tour/data/repositories/user_repository.dart';
 import 'package:arabic_tour/ui/dashboard_page.dart';
-
+import 'package:arabic_tour/ui/destination/destination_page.dart';
+import 'package:arabic_tour/ui/favorite/favorite_page.dart';
+import 'package:arabic_tour/ui/prayer/prayer_page.dart';
+import 'package:arabic_tour/ui/profile/profile_page.dart';
+import 'package:arabic_tour/ui/qibla/qibla_page.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   final int initialIndex;
   const MainNavigationScreen({super.key, this.initialIndex = 0});
+
   @override
   State<MainNavigationScreen> createState() => _MainNavigationScreenState();
 }
@@ -22,13 +29,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   bool isLoading = true;
   late final BottomBarController bottomBarController;
   UserModel? user;
-  final List<Widget> pages = const [
-    DashboardPage(),
-    DashboardPage(),
-    DashboardPage(),
-    DashboardPage(),
-    ProfilePage()
-  ];
 
   void toggleBottomBar(bool visible) {
     if (showBottomBar == visible) return;
@@ -37,11 +37,87 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     });
   }
 
+  void _openExplore({String? category, bool openSearch = false}) {
+    setState(() => currentIndex = 1);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<DestinationBloc>().add(
+            FetchDestinations(
+              destinationType: category,
+              isRefresh: true,
+            ),
+          );
+    });
+  }
+
+  void _openPrayer() {
+    setState(() => currentIndex = 2);
+  }
+
+  void _openQibla() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const QiblaPage()),
+    );
+  }
+
+  void _openRestaurant() {
+    // TODO: Uncomment jika RestaurantPage sudah dibuat
+    // Navigator.push(
+    //   context,
+    //   MaterialPageRoute(builder: (_) => const RestaurantPage()),
+    // );
+  }
+
+  void _openHotels() {
+    // TODO: Uncomment jika HotelsPage sudah dibuat
+    // Navigator.push(
+    //   context,
+    //   MaterialPageRoute(builder: (_) => const HotelsPage()),
+    // );
+  }
+
+  void _openMasjid() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const PrayerPage()),
+    );
+  }
+
+  Widget _buildDashboard() {
+    return DashboardPage(
+      onOpenExplore: _openExplore,
+      onOpenDestination: () => _openExplore(),
+      onOpenRestaurant: _openRestaurant,
+      onOpenHotels: _openHotels,
+      onOpenMasjid: _openMasjid,
+      onOpenPrayer: _openPrayer,
+      onOpenQibla: _openQibla,
+    );
+  }
+
+  Widget _buildCurrentPage() {
+    switch (currentIndex) {
+      case 0:
+        return _buildDashboard();
+      case 1:
+        return const DestinationPage();
+      case 2:
+        return const PrayerPage();
+      case 3:
+        return const FavoritePage();
+      case 4:
+        return const ProfilePage();
+      default:
+        return _buildDashboard();
+    }
+  }
+
   @override
   void initState() {
     super.initState();
     bottomBarController = BottomBarController();
-    currentIndex = widget.initialIndex.clamp(0, 0).toInt();
+    currentIndex = widget.initialIndex.clamp(0, 4).toInt();
     loadUser();
   }
 
@@ -86,16 +162,16 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       },
       body: (context, scrollController) =>
           NotificationListener<UserScrollNotification>(
-            onNotification: (notification) {
-              if (notification.direction == ScrollDirection.reverse) {
-                bottomBarController.hide();
-              } else if (notification.direction == ScrollDirection.forward) {
-                bottomBarController.show();
-              }
-              return false;
-            },
-            child: pages[currentIndex],
-          ),
+        onNotification: (notification) {
+          if (notification.direction == ScrollDirection.reverse) {
+            bottomBarController.hide();
+          } else if (notification.direction == ScrollDirection.forward) {
+            bottomBarController.show();
+          }
+          return false;
+        },
+        child: _buildCurrentPage(),
+      ),
       child: AnimatedContainer(
         height: 72,
         duration: const Duration(milliseconds: 300),

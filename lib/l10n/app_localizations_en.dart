@@ -78,6 +78,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selectNationality => 'Select nationality';
 
   @override
+  String get nationalityRequired => 'Please select your nationality';
+
+  @override
   String get saveChanges => 'Save Changes';
 
   @override

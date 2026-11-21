@@ -22,6 +22,7 @@
   "emailAddress": "Alamat E-mail",
   "nationality": "Kewarganegaraan",
   "selectNationality": "Pilih kewarganegaraan",
+  "nationalityRequired": "Silakan pilih kewarganegaraan",
   "saveChanges": "Simpan Perubahan",
   "profileUpdated": "Profil berhasil diperbarui!",
   "changeProfilePicture": "Ubah Foto Profil",

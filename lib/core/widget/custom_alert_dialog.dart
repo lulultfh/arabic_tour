@@ -13,20 +13,75 @@ class CustomAlertDialog {
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.oliveGreen,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-        title: Text(title, style: TextStyle(color: AppColors.white, fontWeight: FontWeight.bold)),
-        content: Text(content, style: TextStyle(color: AppColors.deepForestGreen)),
+        title: Text(
+          title,
+          style: const TextStyle(
+            color: AppColors.white,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        content: Text(
+          content,
+          style: const TextStyle(color: AppColors.deepForestGreen),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text("Batal", style: TextStyle(color: AppColors.error)),
+            child: const Text(
+              "Batal",
+              style: TextStyle(color: AppColors.error),
+            ),
           ),
           ElevatedButton(
-            onPressed: () => Navigator.pop(context, true), 
+            onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.error,
               foregroundColor: Colors.white,
             ),
-            child: Text(isDelete?"Hapus": "Keluar"),
+            child: Text(isDelete ? "Hapus" : "Keluar"),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static Future<bool?> showConfirmDialog({
+    required BuildContext context,
+    required String title,
+    required String content,
+    String confirmText = "Simpan",
+  }) {
+    return showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.oliveGreen,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+        title: Text(
+          title,
+          style: const TextStyle(
+            color: AppColors.white,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        content: Text(
+          content,
+          style: const TextStyle(color: AppColors.deepForestGreen),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text(
+              "Batal",
+              style: TextStyle(color: AppColors.white),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.mediumBrown,
+              foregroundColor: Colors.white,
+            ),
+            child: Text(confirmText),
           ),
         ],
       ),

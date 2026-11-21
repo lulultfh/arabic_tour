@@ -78,6 +78,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get selectNationality => 'اختر الجنسية';
 
   @override
+  String get nationalityRequired => 'يرجى اختيار جنسيتك';
+
+  @override
   String get saveChanges => 'حفظ التغييرات';
 
   @override
