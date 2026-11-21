@@ -3,8 +3,10 @@ import 'package:arabic_tour/bloc/destination/destination_bloc.dart';
 import 'package:arabic_tour/bloc/destination/destination_event.dart';
 import 'package:arabic_tour/bloc/destination/destination_state.dart';
 import 'package:arabic_tour/bloc/maps/maps_bloc.dart';
+import 'package:arabic_tour/core/helper/error_helper.dart';
 import 'package:arabic_tour/core/widget/destination_card.dart';
 import 'package:arabic_tour/core/widget/search_bar.dart';
+import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:arabic_tour/ui/destination/destination_form_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -71,6 +73,7 @@ class _DestinationPageState extends State<DestinationPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: const Color(0xFFEBE5E3),
       floatingActionButton: Padding(
@@ -152,7 +155,7 @@ class _DestinationPageState extends State<DestinationPage> {
                       ),
                     );
                   } else if (state is DestinationError) {
-                    return Center(child: Text(state.message));
+                    return Center(child: Text(AppErrorMessage.from(state.error, l10n)));
                   } else if (state is DestinationsLoaded) {
                     final destinations = state.destinations;
 

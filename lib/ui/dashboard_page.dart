@@ -1,23 +1,33 @@
-﻿import 'package:arabic_tour/bloc/destination/destination_bloc.dart';
+﻿import 'package:arabic_tour/bloc/auth/auth_bloc.dart';
+import 'package:arabic_tour/bloc/auth/auth_state.dart';
+import 'package:arabic_tour/bloc/destination/destination_bloc.dart';
 import 'package:arabic_tour/bloc/destination/destination_event.dart';
 import 'package:arabic_tour/bloc/language/language_bloc.dart';
 import 'package:arabic_tour/bloc/maps/maps_bloc.dart';
 import 'package:arabic_tour/bloc/prayer_today/prayer_today_bloc.dart';
 import 'package:arabic_tour/bloc/prayer_today/prayer_today_event.dart';
+import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/core/widget/dashboard/dashboard_header.dart';
 import 'package:arabic_tour/core/widget/dashboard/dashboard_prayer_card.dart';
 import 'package:arabic_tour/core/widget/dashboard/dashboard_quick_menu.dart';
 import 'package:arabic_tour/core/widget/dashboard/featured_destination_card.dart';
 import 'package:arabic_tour/core/widget/dashboard/nearby_destination_row.dart';
 import 'package:arabic_tour/data/models/destination_model.dart';
+import 'package:arabic_tour/data/models/hotel_model.dart';
+import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:arabic_tour/ui/destination/destination_detail_page.dart';
 import 'package:arabic_tour/ui/destination/destination_page.dart';
+import 'package:arabic_tour/ui/hotel/home_admin_hotel.dart';
+import 'package:arabic_tour/ui/hotel/home_user_hotel.dart';
+import 'package:arabic_tour/ui/maps/maps_page.dart';
 import 'package:arabic_tour/ui/prayer/prayer_page.dart';
 import 'package:arabic_tour/ui/qibla/qibla_page.dart';
 import 'package:arabic_tour/ui/restaurant/restaurant_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class DashboardPage extends StatefulWidget {
   final void Function({String? category, bool openSearch})? onOpenExplore;
@@ -27,6 +37,7 @@ class DashboardPage extends StatefulWidget {
   final VoidCallback? onOpenMasjid;
   final VoidCallback? onOpenQibla;
   final VoidCallback? onOpenPrayer;
+  final void Function(HotelModel hotel)? onOpenHotelDetail;
 
   const DashboardPage({
     super.key,
@@ -37,6 +48,7 @@ class DashboardPage extends StatefulWidget {
     this.onOpenMasjid,
     this.onOpenQibla,
     this.onOpenPrayer,
+    this.onOpenHotelDetail,
   });
 
   @override
@@ -44,9 +56,6 @@ class DashboardPage extends StatefulWidget {
 }
 
 class _DashboardPageState extends State<DashboardPage> {
-  static const Color _primaryBrown = Color(0xFF7A4341);
-  static const Color _bgPage = Color(0xFFF5F1EF);
-
   List<DestinationModel> _featuredDestinations = [];
   List<_GeoDestinationItem> _allGeoDestinations = [];
   bool _isLoadingDestinations = true;
@@ -105,11 +114,76 @@ class _DashboardPageState extends State<DashboardPage> {
     );
   }
 
-  void _handleOpenHotels() {
+  bool _isAdminUser() {
+    final authState = context.read<AuthBloc>().state;
+    if (authState is Authenticated) {
+      final role = authState.user.role?.toLowerCase().trim();
+      if (role == 'admin') return true;
+      if (role != null && role.isNotEmpty) return false;
+    }
+
+    final metaRole = Supabase.instance.client.auth.currentUser
+        ?.userMetadata?['role']
+        ?.toString()
+        .toLowerCase()
+        .trim();
+    if (metaRole == 'admin') return true;
+    if (metaRole != null && metaRole.isNotEmpty) return false;
+
+    return false;
+  }
+
+  Future<void> _handleOpenHotels() async {
     if (widget.onOpenHotels != null) {
       widget.onOpenHotels!();
       return;
     }
+
+    bool isAdmin = _isAdminUser();
+
+    if (!isAdmin) {
+      const storage = FlutterSecureStorage();
+      final storedRole = (await storage.read(key: 'user_role'))
+          ?.toLowerCase()
+          .trim();
+      if (storedRole == 'admin') {
+        isAdmin = true;
+      }
+    }
+
+    if (!mounted) return;
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => isAdmin
+            ? const ManageHotelsScreen()
+            : HotelsHomeScreen(
+                onHotelTap: (hotel) {
+                  if (widget.onOpenHotelDetail != null) {
+                    widget.onOpenHotelDetail!(hotel);
+                    return;
+                  }
+                  Navigator.pushNamed(
+                    context,
+                    '/maps',
+                    arguments: {
+                      'hotel': hotel,
+                      'query': hotel.address?.trim().isNotEmpty == true
+                          ? '${hotel.nameId ?? hotel.nameAr}, ${hotel.address}, ${hotel.city}'
+                          : '${hotel.nameId ?? hotel.nameAr}, ${hotel.city}',
+                    },
+                  );
+                },
+                onMapViewTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const MapsPage()),
+                  );
+                },
+              ),
+      ),
+    );
   }
 
   void _handleOpenMasjid() {
@@ -155,12 +229,13 @@ class _DashboardPageState extends State<DashboardPage> {
       ]);
       final featuredList = results[0];
       final allList = results[1];
-      final resolvedFeatured =
-          featuredList.isNotEmpty ? featuredList : allList.take(5).toList();
+      final resolvedFeatured = featuredList.isNotEmpty
+          ? featuredList
+          : allList.take(5).toList();
 
       final geoItems = <_GeoDestinationItem>[];
       for (final item in allList) {
-        final point = _extractLatLngFromModel(item);
+        final point = _extractLatLngFromJson(item.toJson());
         if (point != null) {
           geoItems.add(_GeoDestinationItem(destination: item, point: point));
         }
@@ -177,8 +252,7 @@ class _DashboardPageState extends State<DashboardPage> {
     }
   }
 
-  LatLng? _extractLatLngFromModel(DestinationModel model) {
-    final map = model.toJson();
+  LatLng? _extractLatLngFromJson(Map<String, dynamic> map) {
     final lat = (map['latitude'] as num?)?.toDouble();
     final lng = (map['longitude'] as num?)?.toDouble();
     if (lat != null && lng != null) return LatLng(lat, lng);
@@ -240,7 +314,9 @@ class _DashboardPageState extends State<DashboardPage> {
 
   @override
   Widget build(BuildContext context) {
-    final langCode = context.watch<LanguageBloc>().state.locale.languageCode;
+    final l10n = AppLocalizations.of(context)!;
+    final langCode =
+        context.watch<LanguageBloc>().state.locale.languageCode.toLowerCase();
 
     return BlocListener<MapsBloc, MapsState>(
       listenWhen: (_, curr) => curr is MapsLoadSuccess,
@@ -250,10 +326,10 @@ class _DashboardPageState extends State<DashboardPage> {
         }
       },
       child: Scaffold(
-        backgroundColor: _bgPage,
+        backgroundColor: AppColors.white,
         body: SafeArea(
           child: RefreshIndicator(
-            color: _primaryBrown,
+            color: AppColors.landingForest,
             onRefresh: _loadInitialData,
             child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
@@ -282,8 +358,8 @@ class _DashboardPageState extends State<DashboardPage> {
                         onOpenQibla: _handleOpenQibla,
                       ),
                       const SizedBox(height: 24),
-                      _buildFeaturedSection(langCode),
-                      _buildNearbySection(langCode),
+                      _buildFeaturedSection(l10n, langCode),
+                      _buildNearbySection(l10n, langCode),
                     ]),
                   ),
                 ),
@@ -295,33 +371,36 @@ class _DashboardPageState extends State<DashboardPage> {
     );
   }
 
-  Widget _buildFeaturedSection(String langCode) {
+  Widget _buildFeaturedSection(AppLocalizations l10n, String langCode) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            const Expanded(
+            Expanded(
               child: Text(
-                'Destinasi Unggulan',
-                style: TextStyle(
+                l10n.featuredDestinations,
+                style: const TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFF1A1A1A),
+                  color: AppColors.black,
                 ),
               ),
             ),
             TextButton(
               onPressed: () => _handleOpenDestination(),
               style: TextButton.styleFrom(
-                foregroundColor: _primaryBrown,
+                foregroundColor: AppColors.landingForest,
                 padding: const EdgeInsets.symmetric(horizontal: 6),
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              child: const Text(
-                'Lihat semua',
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+              child: Text(
+                l10n.seeAll,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ],
@@ -331,7 +410,7 @@ class _DashboardPageState extends State<DashboardPage> {
           const SizedBox(
             height: 205,
             child: Center(
-              child: CircularProgressIndicator(color: _primaryBrown),
+              child: CircularProgressIndicator(color: AppColors.landingForest),
             ),
           )
         else if (_featuredDestinations.isEmpty)
@@ -339,12 +418,13 @@ class _DashboardPageState extends State<DashboardPage> {
             height: 110,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.white,
               borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.lightSage),
             ),
-            child: const Text(
-              'Belum ada destinasi unggulan',
-              style: TextStyle(color: Color(0xFF777777), fontSize: 13),
+            child: Text(
+              l10n.noFeaturedDestinations,
+              style: const TextStyle(color: AppColors.darkOlive, fontSize: 13),
             ),
           )
         else
@@ -368,7 +448,7 @@ class _DashboardPageState extends State<DashboardPage> {
     );
   }
 
-  Widget _buildNearbySection(String langCode) {
+  Widget _buildNearbySection(AppLocalizations l10n, String langCode) {
     return BlocBuilder<MapsBloc, MapsState>(
       builder: (_, mapsState) {
         if (mapsState is! MapsLoadSuccess) {
@@ -386,13 +466,13 @@ class _DashboardPageState extends State<DashboardPage> {
             const SizedBox(height: 24),
             Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'Terdekat dari Kamu',
-                    style: TextStyle(
+                    l10n.nearbyFromYou,
+                    style: const TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w800,
-                      color: Color(0xFF1A1A1A),
+                      color: AppColors.black,
                     ),
                   ),
                 ),
@@ -401,7 +481,7 @@ class _DashboardPageState extends State<DashboardPage> {
                   style: const TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF777777),
+                    color: AppColors.darkOlive,
                   ),
                 ),
               ],

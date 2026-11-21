@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:arabic_tour/bloc/destination/destination_bloc.dart';
 import 'package:arabic_tour/bloc/destination/destination_event.dart';
 import 'package:arabic_tour/bloc/destination/destination_state.dart';
+import 'package:arabic_tour/core/helper/error_helper.dart';
 import 'package:arabic_tour/core/helper/format_currency.dart';
 import 'package:arabic_tour/core/services/localization_helper_service.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
@@ -11,6 +12,7 @@ import 'package:arabic_tour/core/widget/custom_textfield.dart';
 import 'package:arabic_tour/data/models/destination_media_model.dart';
 import 'package:arabic_tour/data/models/destination_model.dart';
 import 'package:arabic_tour/data/models/destination_photo_item.dart';
+import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:arabic_tour/ui/destination/location_picker_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -925,6 +927,7 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: const Color(0xFFEBE5E3),
       appBar: AppBar(
@@ -948,7 +951,7 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
             Navigator.pop(context, true);
           } else if (state is DestinationError) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.message)),
+              SnackBar(content: Text(AppErrorMessage.from(state.error, l10n))),
             );
           }
         },

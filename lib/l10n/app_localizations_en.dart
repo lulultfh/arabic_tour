@@ -218,4 +218,131 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invalidPhoneNumber => 'Phone number must be at least 10 digits';
+
+  @override
+  String get errorHotelNotFound => 'Hotel not found.';
+
+  @override
+  String get errorHotelLoadFailed =>
+      'Failed to load hotel data. Please try again.';
+
+  @override
+  String get errorMenuLoadFailed =>
+      'Failed to load hotel menu. Please try again.';
+
+  @override
+  String get errorDestinationNotFound => 'Destination not found.';
+
+  @override
+  String get errorDestinationLoadFailed =>
+      'Failed to load destination data. Please try again.';
+
+  @override
+  String get errorUnauthorized =>
+      'You do not have permission to access this data.';
+
+  @override
+  String get errorDataUnavailable => 'Data is not yet available.';
+
+  @override
+  String get errorDataStructure => 'A data structure error occurred.';
+
+  @override
+  String get errorInvalidLocation => 'Invalid location data.';
+
+  @override
+  String get errorNoInternet => 'No internet connection.';
+
+  @override
+  String get errorServerConnection => 'Unable to connect to the server.';
+
+  @override
+  String get errorConnectionTimeout => 'Request timeout. Please try again.';
+
+  @override
+  String get errorDataFormat => 'Invalid data format.';
+
+  @override
+  String get errorGeneric => 'An error occurred. Please try again.';
+
+  @override
+  String get hotelsTitle => 'Hotels';
+
+  @override
+  String get hotelsSubtitle => 'Muslim-friendly stays near you';
+
+  @override
+  String get searchHotelOrCity => 'Search hotel or city';
+
+  @override
+  String hotelsAvailableCount(int count) {
+    return '$count hotels available';
+  }
+
+  @override
+  String get sortFeaturedFirst => 'Featured first';
+
+  @override
+  String get sortHighestRating => 'Highest rating';
+
+  @override
+  String get sortNewestFirst => 'Newest first';
+
+  @override
+  String get muslimFriendlyFilters => 'Muslim-friendly filters';
+
+  @override
+  String get reset => 'Reset';
+
+  @override
+  String get applyFilters => 'Apply filters';
+
+  @override
+  String get halalBreakfast => 'Halal breakfast';
+
+  @override
+  String get prayerRoom => 'Prayer room';
+
+  @override
+  String get familyRoom => 'Family';
+
+  @override
+  String get featuredBadge => 'Featured';
+
+  @override
+  String get noHotelsFound => 'No hotels found';
+
+  @override
+  String get tryAdjustingSearchOrFilter =>
+      'Try adjusting your search or filter.';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get featuredDestinations => 'Featured Destinations';
+
+  @override
+  String get seeAll => 'See all';
+
+  @override
+  String get noFeaturedDestinations => 'No featured destinations yet';
+
+  @override
+  String get nearbyFromYou => 'Nearby from You';
+
+  @override
+  String get quickMenuDestination => 'Destination';
+
+  @override
+  String get quickMenuRestaurant => 'Restaurant';
+
+  @override
+  String get quickMenuHotels => 'Hotels';
+
+  @override
+  String get quickMenuMasjid => 'Masjid';
+
+  @override
+  String get quickMenuQibla => 'Qibla';
 }
