@@ -3,16 +3,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:arabic_tour/bloc/mosque/mosque_bloc.dart';
 import 'package:arabic_tour/bloc/mosque/mosque_event.dart';
 import 'package:arabic_tour/bloc/mosque/mosque_state.dart';
+import 'package:arabic_tour/core/services/localization_helper_service.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/core/widget/custom_button.dart';
 import 'package:arabic_tour/core/widget/custom_textfield.dart';
 import 'package:arabic_tour/data/models/mosque.dart';
+import 'package:arabic_tour/ui/destination/location_picker_page.dart';
+import 'package:latlong2/latlong.dart';
 
-/// Form tambah / edit masjid.
-/// - initialMosque: hasil pencarian OpenStreetMap (belum tersimpan, id null)
-/// - existingMosque: masjid dari database yang sedang diedit
-///
-/// Harus berada di bawah `BlocProvider<MosqueBloc>` (pakai BlocProvider.value).
 class MosqueFormPage extends StatefulWidget {
   final MosqueModel? initialMosque;
   final MosqueModel? existingMosque;
@@ -26,15 +24,17 @@ class MosqueFormPage extends StatefulWidget {
 class _MosqueFormPageState extends State<MosqueFormPage> {
   final _formKey = GlobalKey<FormState>();
 
-  late final TextEditingController _nameArController;
   late final TextEditingController _nameIdController;
-  late final TextEditingController _nameEnController;
   late final TextEditingController _descriptionIdController;
   late final TextEditingController _addressController;
   late final TextEditingController _cityController;
   late final TextEditingController _provinceController;
   late final TextEditingController _countryController;
-  late final TextEditingController _navigationUrlController;
+
+  /// Titik lokasi masjid. Dari hasil OSM, atau dipilih lewat peta.
+  LatLng? _point;
+  /// Link navigasi lama (dipakai jika belum ada titik).
+  String? _navigationUrl;
 
   late bool _womenPrayerArea;
   late bool _ablutionFacility;
@@ -48,15 +48,16 @@ class _MosqueFormPageState extends State<MosqueFormPage> {
     super.initState();
     final m = widget.existingMosque ?? widget.initialMosque;
 
-    _nameArController = TextEditingController(text: m?.nameAr);
-    _nameIdController = TextEditingController(text: m?.nameId);
-    _nameEnController = TextEditingController(text: m?.nameEn);
+    _nameIdController = TextEditingController(
+      text: m?.nameId ?? m?.nameEn ?? m?.nameAr ?? '',
+    );
     _descriptionIdController = TextEditingController(text: m?.descriptionId);
     _addressController = TextEditingController(text: m?.address);
     _cityController = TextEditingController(text: m?.city);
     _provinceController = TextEditingController(text: m?.province);
     _countryController = TextEditingController(text: m?.country ?? 'Indonesia');
-    _navigationUrlController = TextEditingController(text: m?.navigationUrl);
+    _point = m?.point;
+    _navigationUrl = m?.navigationUrl;
 
     _womenPrayerArea = m?.womenPrayerArea ?? false;
     _ablutionFacility = m?.ablutionFacility ?? false;
@@ -66,15 +67,12 @@ class _MosqueFormPageState extends State<MosqueFormPage> {
   @override
   void dispose() {
     for (final c in [
-      _nameArController,
       _nameIdController,
-      _nameEnController,
       _descriptionIdController,
       _addressController,
       _cityController,
       _provinceController,
       _countryController,
-      _navigationUrlController,
     ]) {
       c.dispose();
     }
@@ -86,28 +84,103 @@ class _MosqueFormPageState extends State<MosqueFormPage> {
     return v.isEmpty ? null : v;
   }
 
-  void _save() {
-    if (!_formKey.currentState!.validate()) return;
+  String _osmUrl(LatLng p) =>
+      'https://www.openstreetmap.org/?mlat=${p.latitude}&mlon=${p.longitude}'
+      '#map=17/${p.latitude}/${p.longitude}';
 
+  /// Sama seperti destinasi: isi alamat, kota, provinsi, negara dari titik peta.
+  Future<void> _openMapPicker() async {
+    final result = await Navigator.push<PickedLocationResult>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => LocationPickerPage(
+          initialLatitude: _point?.latitude,
+          initialLongitude: _point?.longitude,
+        ),
+      ),
+    );
+    if (result == null || !mounted) return;
+
+    setState(() {
+      _point = LatLng(result.latitude, result.longitude);
+      if (result.address.isNotEmpty) _addressController.text = result.address;
+      if (result.city.isNotEmpty) _cityController.text = result.city;
+      if (result.province.isNotEmpty) {
+        _provinceController.text = result.province;
+      }
+      if (result.country.isNotEmpty) _countryController.text = result.country;
+    });
+  }
+
+  Future<void> _save() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _isSaving = true);
+
+    final nameId = _nameIdController.text.trim();
     final source = widget.existingMosque;
+
+    // Terjemahan ulang hanya jika nama Indonesia berubah (atau tambah baru).
+    String nameEn;
+    String nameAr;
+    if (source != null &&
+        source.nameId?.trim() == nameId &&
+        (source.nameEn?.trim().isNotEmpty ?? false) &&
+        source.nameAr.trim().isNotEmpty) {
+      nameEn = source.nameEn!;
+      nameAr = source.nameAr;
+    } else {
+      final results = await Future.wait([
+        LocalizationHelperService.translateFromId(nameId, 'en'),
+        LocalizationHelperService.translateFromId(nameId, 'ar'),
+      ]);
+      nameEn = results[0];
+      nameAr = results[1];
+    }
+
+    // Deskripsi diterjemahkan seperti nama. Terjemahan lama dipakai jika tidak berubah.
+    final descId = _nullIfEmpty(_descriptionIdController);
+    String? descEn;
+    String? descAr;
+    if (descId != null) {
+      if (source != null &&
+          source.descriptionId?.trim() == descId &&
+          (source.descriptionEn?.trim().isNotEmpty ?? false) &&
+          (source.descriptionAr?.trim().isNotEmpty ?? false)) {
+        descEn = source.descriptionEn;
+        descAr = source.descriptionAr;
+      } else {
+        final results = await Future.wait([
+          LocalizationHelperService.translateFromId(descId, 'en'),
+          LocalizationHelperService.translateFromId(descId, 'ar'),
+        ]);
+        descEn = results[0];
+        descAr = results[1];
+      }
+    }
+
+    if (!mounted) return;
+
     final mosque = MosqueModel(
       id: source?.id,
-      nameAr: _nameArController.text.trim(),
-      nameId: _nullIfEmpty(_nameIdController),
-      nameEn: _nullIfEmpty(_nameEnController),
-      descriptionId: _nullIfEmpty(_descriptionIdController),
+      nameAr: nameAr,
+      nameId: nameId,
+      nameEn: nameEn,
+      descriptionId: descId,
+      descriptionEn: descEn,
+      descriptionAr: descAr,
       address: _addressController.text.trim(),
       city: _cityController.text.trim(),
       province: _nullIfEmpty(_provinceController),
       country: _countryController.text.trim(),
+      point: _point,
       qiblaDirectionDeg: source?.qiblaDirectionDeg,
       womenPrayerArea: _womenPrayerArea,
       ablutionFacility: _ablutionFacility,
-      navigationUrl: _nullIfEmpty(_navigationUrlController),
+      // Link OSM dibentuk dari titik peta, seperti destinasi
+      navigationUrl: _point != null ? _osmUrl(_point!) : _navigationUrl,
       isActive: _isActive,
     );
 
-    setState(() => _isSaving = true);
     final bloc = context.read<MosqueBloc>();
     if (_isEditing && source?.id != null) {
       bloc.add(UpdateMosqueEvent(id: source!.id!, mosque: mosque));
@@ -143,10 +216,16 @@ class _MosqueFormPageState extends State<MosqueFormPage> {
             children: [
               _sectionTitle('Nama masjid'),
               const SizedBox(height: 12),
-              _field(_nameArController, 'Nama (Arab) *', Icons.translate,
+              _field(_nameIdController, 'Nama (Indonesia) *', Icons.mosque_outlined,
                   validator: _required),
-              _field(_nameIdController, 'Nama (Indonesia)', Icons.mosque_outlined),
-              _field(_nameEnController, 'Nama (Inggris)', Icons.language),
+              Padding(
+                padding: const EdgeInsets.only(left: 4, bottom: 14),
+                child: Text(
+                  'Cukup isi nama dalam bahasa Indonesia. '
+                  'Inggris dan Arab diterjemahkan otomatis.',
+                  style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                ),
+              ),
               const SizedBox(height: 10),
               _sectionTitle('Lokasi'),
               const SizedBox(height: 12),
@@ -157,14 +236,20 @@ class _MosqueFormPageState extends State<MosqueFormPage> {
               _field(_provinceController, 'Provinsi', Icons.map_outlined),
               _field(_countryController, 'Negara *', Icons.public_outlined,
                   validator: _required),
-              _field(_navigationUrlController, 'Link navigasi (opsional)',
-                  Icons.directions_outlined),
+              _buildLocationPicker(),
               const SizedBox(height: 10),
               _sectionTitle('Keterangan'),
               const SizedBox(height: 12),
               _field(_descriptionIdController, 'Deskripsi (opsional)',
                   Icons.notes_outlined,
                   maxLines: 3, minLines: 1),
+              Padding(
+                padding: const EdgeInsets.only(left: 4, bottom: 14),
+                child: Text(
+                  'Deskripsi diterjemahkan otomatis ke Inggris dan Arab.',
+                  style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                ),
+              ),
               const SizedBox(height: 10),
               _sectionTitle('Fasilitas'),
               const SizedBox(height: 12),
@@ -189,7 +274,7 @@ class _MosqueFormPageState extends State<MosqueFormPage> {
                 icon: Icons.check,
                 isLoading: _isSaving,
                 // Tahan klik ganda saat proses simpan
-                onPressed: _isSaving ? null : _save,
+                onPressed: _isSaving ? null : () => _save(),
               ),
             ],
           ),
@@ -217,6 +302,66 @@ class _MosqueFormPageState extends State<MosqueFormPage> {
         keyboardType: keyboardType,
         maxLines: maxLines,
         minLines: minLines,
+      ),
+    );
+  }
+
+  Widget _buildLocationPicker() {
+    final hasPoint = _point != null;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: InkWell(
+        onTap: _openMapPicker,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: hasPoint ? AppColors.mediumBrown : Colors.black12,
+              width: hasPoint ? 1.5 : 1,
+            ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: AppColors.darkRed.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(Icons.map_outlined, color: AppColors.darkRed),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      hasPoint ? 'Titik lokasi dipilih' : 'Pilih titik di peta',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.darkOlive,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      hasPoint
+                          ? '${_point!.latitude.toStringAsFixed(5)}, '
+                              '${_point!.longitude.toStringAsFixed(5)}'
+                          : 'Tap untuk memilih lokasi masjid di peta',
+                      style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right, color: Colors.black45),
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+import 'package:latlong2/latlong.dart';
+
 class MosqueModel {
   final String? id;
   final String nameAr;
@@ -10,7 +13,8 @@ class MosqueModel {
   final String city;
   final String? province;
   final String country;
-  final String? location;
+  /// Titik lokasi masjid (kolom `location` berbentuk POINT). Null jika belum ada.
+  final LatLng? point;
   final double? qiblaDirectionDeg;
   final bool womenPrayerArea;
   final bool ablutionFacility;
@@ -31,7 +35,7 @@ class MosqueModel {
     required this.city,
     this.province,
     required this.country,
-    this.location,
+    this.point,
     this.qiblaDirectionDeg,
     required this.womenPrayerArea,
     required this.ablutionFacility,
@@ -61,7 +65,7 @@ class MosqueModel {
       city: json['city'] ?? '',
       province: json['province'],
       country: json['country'] ?? '',
-      location: json['location'],
+      point: _parsePoint(json['location']),
       qiblaDirectionDeg: json['qibla_direction_deg'] != null
           ? (json['qibla_direction_deg'] as num).toDouble()
           : null,
@@ -78,14 +82,56 @@ class MosqueModel {
     );
   }
 
+  /// Membaca kolom geografi dari DB: teks `POINT(lng lat)`, EWKB hex (format
+  /// default PostGIS), atau GeoJSON. Null jika tidak valid.
+  static LatLng? _parsePoint(dynamic loc) {
+    if (loc is Map && loc['coordinates'] is List) {
+      final c = loc['coordinates'] as List;
+      if (c.length < 2) return null;
+      return LatLng((c[1] as num).toDouble(), (c[0] as num).toDouble());
+    }
+    if (loc is! String || loc.isEmpty) return null;
+
+    if (loc.startsWith('POINT(')) {
+      final end = loc.lastIndexOf(')');
+      if (end <= 6) return null;
+      final parts = loc.substring(6, end).trim().split(RegExp(r'\s+'));
+      if (parts.length < 2) return null;
+      final lng = double.tryParse(parts[0]);
+      final lat = double.tryParse(parts[1]);
+      if (lat == null || lng == null) return null;
+      return LatLng(lat, lng);
+    }
+
+    if (RegExp(r'^[0-9a-fA-F]+$').hasMatch(loc) && loc.length >= 42) {
+      try {
+        final bytes = Uint8List(loc.length ~/ 2);
+        for (var i = 0; i < bytes.length; i++) {
+          bytes[i] = int.parse(loc.substring(i * 2, i * 2 + 2), radix: 16);
+        }
+        final data = ByteData.sublistView(bytes);
+        final endian = bytes[0] == 1 ? Endian.little : Endian.big;
+        final type = data.getUint32(1, endian);
+        var offset = 5;
+        if (type & 0x20000000 != 0) offset += 4; // flag SRID
+        final x = data.getFloat64(offset, endian);
+        final y = data.getFloat64(offset + 8, endian);
+        return LatLng(y, x);
+      } catch (_) {
+        return null;
+      }
+    }
+    return null;
+  }
+
   /// Konversi elemen Overpass API (OpenStreetMap) menjadi draft masjid.
-  /// Hanya mengisi field yang ada di tabel `mosques`; koordinat dipakai
-  /// terpisah (lihat OsmMosque) dan tidak disimpan.
+  /// [point] adalah koordinat hasil OSM (OsmMosque.point) dan ikut disimpan.
   factory MosqueModel.fromOsm(
     Map<String, dynamic> tags, {
     required String city,
     required String country,
     String? navigationUrl,
+    LatLng? point,
   }) {
     final name = (tags['name'] ?? tags['name:id'] ?? tags['name:en'] ?? 'Masjid tanpa nama') as String;
     final street = [
@@ -101,6 +147,7 @@ class MosqueModel {
       city: (tags['addr:city'] as String?) ?? city,
       province: tags['addr:state'] as String?,
       country: country,
+      point: point,
       navigationUrl: navigationUrl,
       womenPrayerArea: false,
       ablutionFacility: false,
@@ -115,6 +162,7 @@ class MosqueModel {
     String? province,
     String? country,
     String? navigationUrl,
+    LatLng? point,
   }) {
     return MosqueModel(
       id: id,
@@ -128,7 +176,7 @@ class MosqueModel {
       city: city ?? this.city,
       province: province ?? this.province,
       country: country ?? this.country,
-      location: location,
+      point: point ?? this.point,
       qiblaDirectionDeg: qiblaDirectionDeg,
       womenPrayerArea: womenPrayerArea,
       ablutionFacility: ablutionFacility,
@@ -151,7 +199,9 @@ class MosqueModel {
       'city': city,
       'province': province,
       'country': country,
-      'location': location,
+      // Seperti destinasi: hanya dikirim jika ada koordinat
+      if (point != null)
+        'location': 'POINT(${point!.longitude} ${point!.latitude})',
       'qibla_direction_deg': qiblaDirectionDeg,
       'women_prayer_area': womenPrayerArea,
       'ablution_facility': ablutionFacility,

@@ -179,6 +179,7 @@ out center 50;
         tags,
         city: city,
         country: country,
+        point: point,
         navigationUrl:
             'https://www.openstreetmap.org/?mlat=${point.latitude}'
             '&mlon=${point.longitude}#map=18/${point.latitude}/${point.longitude}',
