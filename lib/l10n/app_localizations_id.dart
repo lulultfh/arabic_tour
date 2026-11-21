@@ -222,4 +222,105 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get invalidPhoneNumber => 'Nomor telepon minimal 10 digit';
+
+  @override
+  String get errorHotelNotFound => 'Hotel tidak ditemukan.';
+
+  @override
+  String get errorHotelLoadFailed =>
+      'Gagal memuat data hotel. Silakan coba lagi.';
+
+  @override
+  String get errorMenuLoadFailed =>
+      'Gagal memuat menu makanan hotel. Silakan coba lagi.';
+
+  @override
+  String get errorDestinationNotFound => 'Destinasi tidak ditemukan.';
+
+  @override
+  String get errorDestinationLoadFailed =>
+      'Gagal memuat data destinasi. Silakan coba lagi.';
+
+  @override
+  String get errorUnauthorized =>
+      'Kamu tidak memiliki izin mengakses data ini.';
+
+  @override
+  String get errorDataUnavailable => 'Data belum tersedia.';
+
+  @override
+  String get errorDataStructure => 'Terjadi kesalahan pada struktur data.';
+
+  @override
+  String get errorInvalidLocation => 'Data lokasi tidak valid.';
+
+  @override
+  String get errorNoInternet => 'Tidak ada koneksi internet.';
+
+  @override
+  String get errorServerConnection => 'Tidak dapat terhubung ke server.';
+
+  @override
+  String get errorConnectionTimeout =>
+      'Permintaan melebihi batas waktu. Silakan coba lagi.';
+
+  @override
+  String get errorDataFormat => 'Format data tidak valid.';
+
+  @override
+  String get errorGeneric => 'Terjadi kesalahan. Silakan coba lagi.';
+
+  @override
+  String get hotelsTitle => 'Hotel';
+
+  @override
+  String get hotelsSubtitle => 'Penginapan ramah Muslim di sekitarmu';
+
+  @override
+  String get searchHotelOrCity => 'Cari hotel atau kota';
+
+  @override
+  String hotelsAvailableCount(int count) {
+    return '$count hotel tersedia';
+  }
+
+  @override
+  String get sortFeaturedFirst => 'Unggulan dulu';
+
+  @override
+  String get sortHighestRating => 'Rating tertinggi';
+
+  @override
+  String get sortNewestFirst => 'Terbaru dulu';
+
+  @override
+  String get muslimFriendlyFilters => 'Filter Ramah Muslim';
+
+  @override
+  String get reset => 'Reset';
+
+  @override
+  String get applyFilters => 'Terapkan Filter';
+
+  @override
+  String get halalBreakfast => 'Sarapan halal';
+
+  @override
+  String get prayerRoom => 'Ruang salat';
+
+  @override
+  String get familyRoom => 'Keluarga';
+
+  @override
+  String get featuredBadge => 'Unggulan';
+
+  @override
+  String get noHotelsFound => 'Hotel tidak ditemukan';
+
+  @override
+  String get tryAdjustingSearchOrFilter =>
+      'Coba ubah kata kunci pencarian atau filter.';
+
+  @override
+  String get retry => 'Coba Lagi';
 }

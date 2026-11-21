@@ -70,5 +70,41 @@
   "alreadyHaveAccount": "لديك حساب بالفعل؟ ",
   "registrationSuccess": "تم التسجيل بنجاح!",
   "nameTooShort": "يجب ألا يقل الاسم عن حرفين",
-  "invalidPhoneNumber": "يجب ألا يقل رقم الهاتف عن 10 أرقام"
+  "invalidPhoneNumber": "يجب ألا يقل رقم الهاتف عن 10 أرقام",
+  "errorHotelNotFound": "الفندق غير موجود.",
+  "errorHotelLoadFailed": "فشل تحميل بيانات الفندق. يرجى المحاولة مرة أخرى.",
+  "errorMenuLoadFailed": "فشل تحميل قائمة طعام الفندق. يرجى المحاولة مرة أخرى.",
+  "errorDestinationNotFound": "الوجهة غير موجودة.",
+  "errorDestinationLoadFailed": "فشل تحميل بيانات الوجهات. يرجى المحاولة مرة أخرى.",
+  "errorUnauthorized": "ليس لديك الصلاحية للوصول إلى هذه البيانات.",
+  "errorDataUnavailable": "البيانات غير متوفرة حالياً.",
+  "errorDataStructure": "حدث خطأ في هيكل البيانات.",
+  "errorInvalidLocation": "بيانات الموقع غير صالحة.",
+  "errorNoInternet": "لا يوجد اتصال بالإنترنت.",
+  "errorServerConnection": "تعذر الاتصال بالخادم.",
+  "errorConnectionTimeout": "انتهت مهلة الطلب. يرجى المحاولة مرة أخرى.",
+  "errorDataFormat": "تنسيق البيانات غير صالح.",
+  "errorGeneric": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
+  "hotelsTitle": "الفنادق",
+  "hotelsSubtitle": "إقامات صديقة للمسلمين بالقرب منك",
+  "searchHotelOrCity": "ابحث عن فندق أو مدينة",
+  "hotelsAvailableCount": "{count} فنادق متاحة",
+  "@hotelsAvailableCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "sortFeaturedFirst": "المميزة أولاً",
+  "sortHighestRating": "الأعلى تقييماً",
+  "sortNewestFirst": "الأحدث أولاً",
+  "muslimFriendlyFilters": "فلاتر صديقة للمسلمين",
+  "reset": "إعادة ضبط",
+  "applyFilters": "تطبيق الفلاتر",
+  "halalBreakfast": "إفطار حلال",
+  "prayerRoom": "مصلى",
+  "familyRoom": "عائلي",
+  "featuredBadge": "مميز",
+  "noHotelsFound": "لم يتم العثور على فنادق",
+  "tryAdjustingSearchOrFilter": "جرّب تعديل البحث أو عوامل التصفية.",
+  "retry": "إعادة المحاولة"
 }

@@ -1,5 +1,6 @@
 import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/l10n/app_localizations.dart';
+import 'package:arabic_tour/ui/emergency/emergency_page.dart';
 import 'package:arabic_tour/ui/profile/edit_profile_page.dart';
 import 'package:arabic_tour/ui/setting/about_page.dart';
 import 'package:arabic_tour/ui/setting/language/language_page.dart';
@@ -177,6 +178,16 @@ class _ProfilePageState extends State<ProfilePage> {
                             Navigator.push(
                               context,
                               MaterialPageRoute(builder: (_) => const LocationPage()),
+                            );
+                          },
+                        ),
+                        _MenuItem(
+                          icon: Icons.emergency_outlined,
+                          title: 'Emergency',
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (_) => const EmergencyPage()),
                             );
                           },
                         ),

@@ -1,7 +1,6 @@
 import 'dart:developer' as developer;
 import 'package:arabic_tour/bloc/favorite/favorite_event.dart';
 import 'package:arabic_tour/bloc/favorite/favorite_state.dart';
-import 'package:arabic_tour/core/helper/error_helper.dart';
 import 'package:arabic_tour/data/models/destination_model.dart';
 import 'package:arabic_tour/data/repositories/favorite_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -39,7 +38,7 @@ class FavoriteBloc extends Bloc<FavoriteEvent, FavoriteState> {
         emit(
           state.copyWith(
             isLoading: false,
-            errorMessage: AppErrorMessage.from(e),
+            error: e,
           ),
         );
       }
@@ -89,11 +88,12 @@ class FavoriteBloc extends Bloc<FavoriteEvent, FavoriteState> {
           state.copyWith(
             favoriteIds: prevIds,
             favoriteDestinations: prevList,
-            errorMessage: AppErrorMessage.from(e),
+            error: e,
           ),
         );
       }
     });
+
     on<ClearFavorites>((event, emit) {
       emit(const FavoriteState());
     });

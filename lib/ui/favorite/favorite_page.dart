@@ -1,7 +1,9 @@
 import 'package:arabic_tour/bloc/favorite/favorite_bloc.dart';
 import 'package:arabic_tour/bloc/favorite/favorite_event.dart';
 import 'package:arabic_tour/bloc/favorite/favorite_state.dart';
+import 'package:arabic_tour/core/helper/error_helper.dart';
 import 'package:arabic_tour/core/widget/favorite_destination_card.dart';
+import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:arabic_tour/ui/destination/destination_detail_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -22,16 +24,22 @@ class _FavoritePageState extends State<FavoritePage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
       backgroundColor: const Color(0xFFEBE5E3),
       body: SafeArea(
         child: BlocConsumer<FavoriteBloc, FavoriteState>(
+          listenWhen: (prev, curr) =>
+              curr.error != null && prev.error != curr.error,
           listener: (context, state) {
-            if (state.errorMessage != null) {
-              ScaffoldMessenger.of(context)
-                ..hideCurrentSnackBar()
-                ..showSnackBar(SnackBar(content: Text(state.errorMessage!)));
-            }
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(
+                SnackBar(
+                  content: Text(AppErrorMessage.from(state.error!, l10n)),
+                ),
+              );
           },
           builder: (context, state) {
             final items = state.favoriteDestinations;
@@ -65,7 +73,6 @@ class _FavoritePageState extends State<FavoritePage> {
                     ],
                   ),
                 ),
-
                 Expanded(
                   child: Builder(
                     builder: (context) {
