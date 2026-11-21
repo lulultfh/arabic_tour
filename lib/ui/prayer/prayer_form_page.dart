@@ -4,10 +4,9 @@ import 'package:geocoding/geocoding.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:arabic_tour/bloc/maps/maps_bloc.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
-import 'package:arabic_tour/core/widget/custom_button.dart';
-import 'package:arabic_tour/core/widget/custom_textfield.dart';
-import 'package:arabic_tour/data/repositories/prayer_repository.dart';
+import 'package:arabic_tour/core/widget/glass_container.dart';
 import 'package:arabic_tour/data/models/prayer_schedule.dart';
+import 'package:arabic_tour/data/repositories/prayer_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 typedef GpsPlace = ({String city, String country});
@@ -30,10 +29,10 @@ Future<GpsPlace> reverseGeocodeCity(LatLng position) async {
 }
 
 class PrayerFormPage extends StatefulWidget {
-  final PrayerScheduleModel? initialSchedule; // Dari search Aladhan
-  final PrayerScheduleModel? existingSchedule; // Dari DB (edit)
+  // Diisi kalau jadwal berasal dari pencarian Aladhan
+  final PrayerScheduleModel? initialSchedule;
 
-  const PrayerFormPage({super.key, this.initialSchedule, this.existingSchedule});
+  const PrayerFormPage({super.key, this.initialSchedule});
 
   @override
   State<PrayerFormPage> createState() => _PrayerFormPageState();
@@ -42,6 +41,7 @@ class PrayerFormPage extends StatefulWidget {
 class _PrayerFormPageState extends State<PrayerFormPage> {
   final _formKey = GlobalKey<FormState>();
   final _repo = PrayerRepository();
+
   late final TextEditingController _cityController;
   late final TextEditingController _countryController;
   late final TextEditingController _timezoneController;
@@ -49,6 +49,7 @@ class _PrayerFormPageState extends State<PrayerFormPage> {
   late final TextEditingController _calculationMethodController;
   late final TextEditingController _sourceController;
   late final Map<String, TextEditingController> _timeControllers;
+
   late DateTime _scheduleDate;
   bool _waitingForGps = false;
   bool _isSaving = false;
@@ -56,27 +57,38 @@ class _PrayerFormPageState extends State<PrayerFormPage> {
   @override
   void initState() {
     super.initState();
-    final schedule = widget.existingSchedule ?? widget.initialSchedule;
-    _scheduleDate = schedule?.scheduleDate ?? DateTime.now();
-    _cityController = TextEditingController(text: schedule?.city);
-    _countryController = TextEditingController(text: schedule?.country ?? 'Indonesia');
-    _timezoneController = TextEditingController(text: schedule?.timezone ?? 'Asia/Jakarta');
+    final s = widget.initialSchedule;
+    _scheduleDate = s?.scheduleDate ?? DateTime.now();
+
+    _cityController = TextEditingController(text: s?.city);
+    _countryController = TextEditingController(text: s?.country ?? 'Indonesia');
+    _timezoneController = TextEditingController(text: s?.timezone ?? 'Asia/Jakarta');
     _dateController = TextEditingController(text: _formatDate(_scheduleDate));
-    _calculationMethodController = TextEditingController(text: schedule?.calculationMethod ?? 'Kementerian Agama Republik Indonesia');
-    _sourceController = TextEditingController(text: schedule?.source ?? 'Manual');
+    _calculationMethodController = TextEditingController(
+      text: s?.calculationMethod ?? 'Kementerian Agama Republik Indonesia',
+    );
+    _sourceController = TextEditingController(text: s?.source ?? 'Manual');
     _timeControllers = {
-      'fajr': TextEditingController(text: schedule?.fajr),
-      'sunrise': TextEditingController(text: schedule?.sunrise),
-      'dhuhr': TextEditingController(text: schedule?.dhuhr),
-      'asr': TextEditingController(text: schedule?.asr),
-      'maghrib': TextEditingController(text: schedule?.maghrib),
-      'isha': TextEditingController(text: schedule?.isha),
+      'fajr': TextEditingController(text: s?.fajr),
+      'sunrise': TextEditingController(text: s?.sunrise),
+      'dhuhr': TextEditingController(text: s?.dhuhr),
+      'asr': TextEditingController(text: s?.asr),
+      'maghrib': TextEditingController(text: s?.maghrib),
+      'isha': TextEditingController(text: s?.isha),
     };
   }
 
   @override
   void dispose() {
-    for (final c in [_cityController, _countryController, _timezoneController, _dateController, _calculationMethodController, _sourceController, ..._timeControllers.values]) {
+    for (final c in [
+      _cityController,
+      _countryController,
+      _timezoneController,
+      _dateController,
+      _calculationMethodController,
+      _sourceController,
+      ..._timeControllers.values,
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -94,17 +106,29 @@ class _PrayerFormPageState extends State<PrayerFormPage> {
       if (!mounted) return;
       setState(() {
         _waitingForGps = false;
-        if (place.city.isNotEmpty) _cityController.text = place.city.replaceFirst(RegExp(r'^(Kota|Kabupaten|Kab\.?)\s+', caseSensitive: false), '');
+        if (place.city.isNotEmpty) {
+          _cityController.text = place.city.replaceFirst(
+            RegExp(r'^(Kota|Kabupaten|Kab\.?)\s+', caseSensitive: false),
+            '',
+          );
+        }
         if (place.country.isNotEmpty) _countryController.text = place.country;
       });
     } else if (state is MapsLoadFailure) {
       setState(() => _waitingForGps = false);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(state.errorMessage)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(state.errorMessage)),
+      );
     }
   }
 
   Future<void> _selectDate() async {
-    final selected = await showDatePicker(context: context, initialDate: _scheduleDate, firstDate: DateTime(2020), lastDate: DateTime(2100));
+    final selected = await showDatePicker(
+      context: context,
+      initialDate: _scheduleDate,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2100),
+    );
     if (selected == null) return;
     setState(() {
       _scheduleDate = selected;
@@ -114,17 +138,18 @@ class _PrayerFormPageState extends State<PrayerFormPage> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
-    setState(() => _isSaving = true);
 
     final user = Supabase.instance.client.auth.currentUser;
     if (user == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('User tidak login')));
-      setState(() => _isSaving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('User tidak login')),
+      );
       return;
     }
 
+    setState(() => _isSaving = true);
+
     final schedule = PrayerScheduleModel(
-      id: widget.existingSchedule?.id,
       city: _cityController.text.trim(),
       country: _countryController.text.trim(),
       timezone: _timezoneController.text.trim(),
@@ -141,14 +166,14 @@ class _PrayerFormPageState extends State<PrayerFormPage> {
     );
 
     try {
-      if (widget.existingSchedule != null) {
-        await _repo.updatePrayerSchedule(widget.existingSchedule!.id!, schedule);
-      } else {
-        await _repo.addPrayerSchedule(schedule);
-      }
+      await _repo.addPrayerSchedule(schedule);
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Gagal menyimpan: $e')));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Gagal menyimpan: $e')),
+        );
+      }
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
@@ -156,69 +181,112 @@ class _PrayerFormPageState extends State<PrayerFormPage> {
 
   @override
   Widget build(BuildContext context) {
-    final isEditing = widget.existingSchedule != null;
-
     return BlocListener<MapsBloc, MapsState>(
       listener: _onMapsState,
       child: Scaffold(
         backgroundColor: AppColors.lightSage,
         appBar: AppBar(
-          backgroundColor: AppColors.darkRed,
+          backgroundColor: AppColors.darkOlive,
           foregroundColor: AppColors.white,
-          title: Text(isEditing ? 'Edit Jadwal' : 'Simpan Jadwal'),
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          title: const Text('Jadwal'),
+         actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Center(
+              child: GlassPill(
+                onTap: _isSaving ? null : _save,
+                child: _isSaving
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppColors.lightSage,
+                        ),
+                      )
+                    : const Text(
+                        'Tambah',
+                        style: TextStyle(
+                          color: AppColors.lightSage,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+              ),
+            ),
+          ),
+        ],
         ),
         body: Form(
           key: _formKey,
           child: ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              _sectionTitle('Informasi jadwal'),
+              _sectionTitle('Lokasi dan tanggal'),
               const SizedBox(height: 12),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 14),
-                child: OutlinedButton.icon(
-                  onPressed: _waitingForGps ? null : _useCurrentLocation,
-                  icon: _waitingForGps ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.my_location),
-                  label: Text(_waitingForGps ? 'Mencari lokasi...' : 'Gunakan lokasi saya (GPS)'),
-                  style: OutlinedButton.styleFrom(foregroundColor: AppColors.darkOlive, minimumSize: const Size.fromHeight(48)),
+              _card([
+                _row(
+                  Icons.location_city_outlined,
+                  'Kota',
+                  _cityController,
+                  hint: 'Nama kota',
                 ),
-              ),
-              _field(_cityController, 'Nama kota', Icons.location_city_outlined),
-              _field(_countryController, 'Negara', Icons.public_outlined),
-              _field(
-                _timezoneController,
-                'Timezone, contoh: Asia/Jakarta',
-                Icons.schedule,
-              ),
-              GestureDetector(
-                onTap: _selectDate,
-                child: AbsorbPointer(
-                  child: _field(
-                    _dateController,
-                    'Tanggal jadwal',
-                    Icons.calendar_today_outlined,
-                  ),
+                _row(
+                  Icons.public_outlined,
+                  'Negara',
+                  _countryController,
+                  hint: 'Negara',
                 ),
-              ),
-              const SizedBox(height: 10),
+                _row(
+                  Icons.schedule,
+                  'Zona waktu',
+                  _timezoneController,
+                  hint: 'Asia/Jakarta',
+                ),
+                _row(
+                  Icons.calendar_today_outlined,
+                  'Tanggal',
+                  _dateController,
+                  readOnly: true,
+                  onTap: _selectDate,
+                ),
+              ]),
+              const SizedBox(height: 14),
               _sectionTitle('Waktu sholat'),
               const SizedBox(height: 12),
-              ..._timeFields(),
-              const SizedBox(height: 10),
+              _card([
+                _row(Icons.nights_stay_outlined, 'Subuh', _timeControllers['fajr']!,
+                    hint: '04:18', timeField: true),
+                _row(Icons.wb_twilight_outlined, 'Syuruq', _timeControllers['sunrise']!,
+                    hint: '05:30', timeField: true),
+                _row(Icons.wb_sunny_outlined, 'Zuhur', _timeControllers['dhuhr']!,
+                    hint: '11:52', timeField: true),
+                _row(Icons.sunny_snowing, 'Asar', _timeControllers['asr']!,
+                    hint: '15:12', timeField: true),
+                _row(Icons.wb_twilight, 'Maghrib', _timeControllers['maghrib']!,
+                    hint: '17:58', timeField: true),
+                _row(Icons.nightlight_outlined, 'Isya', _timeControllers['isha']!,
+                    hint: '19:10', timeField: true),
+              ]),
+              const SizedBox(height: 14),
               _sectionTitle('Sumber data'),
               const SizedBox(height: 12),
-              _field(
-                _calculationMethodController,
-                'Metode kalkulasi',
-                Icons.calculate_outlined,
-              ),
-              _field(_sourceController, 'Source', Icons.source_outlined),
-              const SizedBox(height: 14),
-              PrimaryButton(
-                text: isEditing ? 'Simpan Perubahan' : 'Tambah Jadwal',
-                icon: Icons.check,
-                onPressed: _save,
-              ),
+              _card([
+                _row(
+                  Icons.calculate_outlined,
+                  'Metode',
+                  _calculationMethodController,
+                  hint: 'Metode kalkulasi',
+                ),
+                _row(
+                  Icons.source_outlined,
+                  'Sumber',
+                  _sourceController,
+                  hint: 'Manual',
+                ),
+              ]),
             ],
           ),
         ),
@@ -226,41 +294,81 @@ class _PrayerFormPageState extends State<PrayerFormPage> {
     );
   }
 
-  Widget _field(TextEditingController controller, String hint, IconData icon) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: CustomTextField(
-        controller: controller,
-        hintText: hint,
-        prefixIcon: icon,
-        validator: _required,
+  Widget _card(List<Widget> children) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(children: _withDividers(children)),
+    );
+  }
+
+  List<Widget> _withDividers(List<Widget> rows) {
+    final out = <Widget>[];
+    for (var i = 0; i < rows.length; i++) {
+      out.add(rows[i]);
+      if (i < rows.length - 1) {
+        out.add(const Divider(height: 1, indent: 48, color: Color(0xFFEDEBE4)));
+      }
+    }
+    return out;
+  }
+
+  // Satu baris: ikon dan label di kiri, isian di kanan (gaya halaman detail)
+  Widget _row(
+    IconData icon,
+    String label,
+    TextEditingController controller, {
+    String? hint,
+    bool readOnly = false,
+    bool timeField = false,
+    VoidCallback? onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        child: Row(
+          children: [
+            Icon(icon, color: AppColors.mediumBrown, size: 20),
+            const SizedBox(width: 12),
+            SizedBox(
+              width: 80,
+              child: Text(
+                label,
+                style: const TextStyle(fontSize: 14, color: Colors.black87),
+              ),
+            ),
+            Expanded(
+              child: TextFormField(
+                controller: controller,
+                readOnly: readOnly,
+                onTap: onTap,
+                textAlign: TextAlign.end,
+                keyboardType: timeField ? TextInputType.datetime : TextInputType.text,
+                validator: _required,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.darkOlive,
+                ),
+                decoration: InputDecoration(
+                  hintText: hint,
+                  border: InputBorder.none,
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  List<Widget> _timeFields() {
-    const fields = [
-      ('fajr', 'Subuh', Icons.nights_stay_outlined),
-      ('sunrise', 'Syuruq', Icons.wb_twilight_outlined),
-      ('dhuhr', 'Zuhur', Icons.wb_sunny_outlined),
-      ('asr', 'Asar', Icons.sunny_snowing),
-      ('maghrib', 'Maghrib', Icons.wb_twilight),
-      ('isha', 'Isya', Icons.nightlight_outlined),
-    ];
-
-    return fields
-        .map(
-          (field) => _field(
-            _timeControllers[field.$1]!,
-            'Waktu ${field.$2}, contoh: 04:18',
-            field.$3,
-          ),
-        )
-        .toList();
-  }
-
   String? _required(String? value) {
-    if (value == null || value.trim().isEmpty) return 'Bagian ini wajib diisi';
+    if (value == null || value.trim().isEmpty) return 'Wajib diisi';
     return null;
   }
 
