@@ -55,7 +55,7 @@ dependencies:
   flutter_compass: ^0.8.1
   geocoding: ^5.0.1
   uuid: ^4.5.1
-  url_launcher: ^6.3.3
+  url_launcher: ^6.3.2
 
 dev_dependencies:
   flutter_test:
