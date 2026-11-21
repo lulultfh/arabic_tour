@@ -1,7 +1,6 @@
 import 'dart:developer' as developer;
 import 'package:arabic_tour/bloc/favorite/favorite_event.dart';
 import 'package:arabic_tour/bloc/favorite/favorite_state.dart';
-import 'package:arabic_tour/data/models/destination_model.dart';
 import 'package:arabic_tour/data/repositories/favorite_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -15,16 +14,18 @@ class FavoriteBloc extends Bloc<FavoriteEvent, FavoriteState> {
       }
 
       try {
-        final destinations = await repository.getFavoriteDestinations();
-        final ids = destinations.map((d) => d.id).toSet();
+        final items = await repository.getFavorites();
+        final ids = items.map((item) => item.targetId).toSet();
+
         developer.log(
-          'LoadFavorites success. Total: ${destinations.length}',
+          'LoadFavorites success. Total items: ${items.length}',
           name: 'FavoriteBloc',
         );
+
         emit(
           state.copyWith(
             favoriteIds: ids,
-            favoriteDestinations: destinations,
+            favoriteItems: items,
             isLoading: false,
             clearError: true,
           ),
@@ -46,36 +47,71 @@ class FavoriteBloc extends Bloc<FavoriteEvent, FavoriteState> {
 
     on<ToggleFavorite>((event, emit) async {
       final destination = event.destination;
+      final restaurant = event.restaurant;
+      final hotel = event.hotel;
+      final targetId = destination?.id ?? restaurant?.id ?? hotel?.id;
+      if (targetId == null) return;
+
       final prevIds = Set<String>.from(state.favoriteIds);
-      final prevList = List<DestinationModel>.from(state.favoriteDestinations);
-      final currentlyFav = prevIds.contains(destination.id);
+      final prevItems = List<FavoriteItem>.from(state.favoriteItems);
+
+      final currentlyFav = prevIds.contains(targetId);
       final nextIds = Set<String>.from(prevIds);
-      final nextList = List<DestinationModel>.from(prevList);
+      final nextItems = List<FavoriteItem>.from(prevItems);
 
       if (currentlyFav) {
-        nextIds.remove(destination.id);
-        nextList.removeWhere((item) => item.id == destination.id);
+        nextIds.remove(targetId);
+        nextItems.removeWhere((item) => item.targetId == targetId);
       } else {
-        nextIds.add(destination.id);
-        nextList.insert(0, destination);
+        nextIds.add(targetId);
+        final now = DateTime.now();
+        if (destination != null) {
+          nextItems.insert(
+            0,
+            FavoriteItem.destination(
+              id: targetId,
+              createdAt: now,
+              destination: destination,
+            ),
+          );
+        } else if (restaurant != null) {
+          nextItems.insert(
+            0,
+            FavoriteItem.restaurant(
+              id: targetId,
+              createdAt: now,
+              restaurant: restaurant,
+            ),
+          );
+        } else if (hotel != null) {
+          nextItems.insert(
+            0,
+            FavoriteItem.hotel(
+              id: targetId,
+              createdAt: now,
+              hotel: hotel,
+            ),
+          );
+        }
       }
 
       emit(
         state.copyWith(
           favoriteIds: nextIds,
-          favoriteDestinations: nextList,
+          favoriteItems: nextItems,
           clearError: true,
         ),
       );
 
       try {
-        if (currentlyFav) {
-          await repository.removeFavorite(destination.id);
-        } else {
-          await repository.addFavorite(destination.id);
-        }
+        await repository.toggleFavorite(
+          destinationId: destination?.id,
+          restaurantId: restaurant?.id,
+          hotelId: hotel?.id,
+          isCurrentlyFavorite: currentlyFav,
+        );
         developer.log(
-          'ToggleFavorite success (${destination.id}: ${!currentlyFav})',
+          'ToggleFavorite success ($targetId: ${!currentlyFav})',
           name: 'FavoriteBloc',
         );
       } catch (e) {
@@ -87,7 +123,7 @@ class FavoriteBloc extends Bloc<FavoriteEvent, FavoriteState> {
         emit(
           state.copyWith(
             favoriteIds: prevIds,
-            favoriteDestinations: prevList,
+            favoriteItems: prevItems,
             error: e,
           ),
         );
