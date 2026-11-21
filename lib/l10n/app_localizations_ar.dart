@@ -344,4 +344,279 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quickMenuQibla => 'القبلة';
+
+  @override
+  String get hotelCoordinatesUnavailable =>
+      'إحداثيات موقع الفندق غير متوفرة للملاحة.';
+
+  @override
+  String hotelShareCopied(Object name) {
+    return 'تم نسخ معلومات \"$name\" للمشاركة.';
+  }
+
+  @override
+  String get restaurantMenuTitle => 'قائمة المطعم';
+
+  @override
+  String get hotelMenuEmpty => 'لا تتوفر قائمة طعام للفندق حالياً.';
+
+  @override
+  String get halalBreakfastMenuLabel => 'قائمة إفطار حلال';
+
+  @override
+  String get muslimFriendlySectionTitle => 'صديق للمسلمين';
+
+  @override
+  String get certifiedHalalBuffetAvailable => 'بوفيه حلال معتمد متاح';
+
+  @override
+  String get halalBreakfastInfoUnavailable =>
+      'معلومات الإفطار الحلال غير متوفرة';
+
+  @override
+  String get familyRoomsTitle => 'غرف عائلية';
+
+  @override
+  String get connectingRoomsForFamilies => 'غرف متصلة مناسبة للعائلات';
+
+  @override
+  String get familyRoomInfoUnavailable => 'معلومات الغرف العائلية غير متوفرة';
+
+  @override
+  String get prayerFacilitiesTitle => 'مرافق الصلاة';
+
+  @override
+  String get prayerRoomAvailable => 'مصلى متاح';
+
+  @override
+  String qiblaWithDegree(int deg) {
+    return 'القبلة $deg°';
+  }
+
+  @override
+  String get qiblaDirectionTitle => 'اتجاه القبلة';
+
+  @override
+  String get qiblaArrowInEveryRoom => 'سهم اتجاه القبلة في كل غرفة';
+
+  @override
+  String get aboutSectionTitle => 'حول الفندق';
+
+  @override
+  String get hotelDefaultDescription =>
+      'فندق صديق للمسلمين يقدم طعاماً حلالاً ومرافق عائلية مريحة.';
+
+  @override
+  String get showLess => 'عرض أقل';
+
+  @override
+  String get readMore => 'اقرأ المزيد';
+
+  @override
+  String get viewRouteOnMap => 'عرض المسار على الخريطة';
+
+  @override
+  String get getDirections => 'الحصول على الاتجاهات';
+
+  @override
+  String get currentLocationError => 'تعذر الحصول على موقعك الحالي.';
+
+  @override
+  String osmRouteLoadError(Object error) {
+    return 'فشل تحميل مسار الخريطة: $error';
+  }
+
+  @override
+  String get findingBestRoute => 'جارٍ البحث عن أفضل مسار...';
+
+  @override
+  String distanceLabel(Object distance) {
+    return 'المسافة $distance';
+  }
+
+  @override
+  String get centerRouteTooltip => 'توسيط المسار';
+
+  @override
+  String routeOptionLabel(int index, Object duration, Object distance) {
+    return 'المسار $index · $duration ($distance)';
+  }
+
+  @override
+  String get editHotel => 'تعديل الفندق';
+
+  @override
+  String get addHotel => 'إضافة فندق';
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String get saveHotel => 'حفظ الفندق';
+
+  @override
+  String get deleteHotel => 'حذف الفندق';
+
+  @override
+  String confirmDeleteHotel(Object name) {
+    return 'حذف \"$name\" نهائياً؟';
+  }
+
+  @override
+  String get photos => 'الصور';
+
+  @override
+  String get addPhoto => 'إضافة صورة';
+
+  @override
+  String get cover => 'الغلاف';
+
+  @override
+  String get photoCoverHint =>
+      'الصورة الأولى هي الغلاف. اضغط على صورة لتعيينها كغلاف.';
+
+  @override
+  String get details => 'التفاصيل';
+
+  @override
+  String get hotelName => 'اسم الفندق';
+
+  @override
+  String get requiredField => 'هذا الحقل مطلوب';
+
+  @override
+  String get category => 'الفئة';
+
+  @override
+  String get description => 'الوصف';
+
+  @override
+  String get pickLocationOnMap => 'اختر الموقع على الخريطة';
+
+  @override
+  String changeLocation(Object lat, Object lng) {
+    return 'تغيير الموقع ($lat, $lng)';
+  }
+
+  @override
+  String get address => 'العنوان';
+
+  @override
+  String get city => 'المدينة';
+
+  @override
+  String get province => 'المحافظة';
+
+  @override
+  String get muslimFriendly => 'صديق للمسلمين';
+
+  @override
+  String get familyRoomSubtitle => 'غرف متصلة متاحة';
+
+  @override
+  String get halalBreakfastSubtitle => 'بوفيه حلال معتمد';
+
+  @override
+  String get noteOptional => 'ملاحظة (اختياري)';
+
+  @override
+  String get prayerFacilities => 'مرافق الصلاة';
+
+  @override
+  String get qiblaDirection => 'اتجاه القبلة (0–359°)';
+
+  @override
+  String get qiblaRangeError => 'أدخل رقماً بين 0 و359';
+
+  @override
+  String get general => 'عام';
+
+  @override
+  String get pricePerNightIdr => 'السعر لليلة (IDR)';
+
+  @override
+  String get navigationUrl => 'رابط الملاحة';
+
+  @override
+  String get featured => 'مميز';
+
+  @override
+  String get featuredSubtitle => 'يظهر أولاً في القائمة الرئيسية';
+
+  @override
+  String get active => 'نشط';
+
+  @override
+  String get activeSubtitle => 'مرئي للمسافرين';
+
+  @override
+  String saveFailedWithError(Object error) {
+    return 'فشل الحفظ: $error';
+  }
+
+  @override
+  String get manageHotels => 'إدارة الفنادق';
+
+  @override
+  String get hidden => 'مخفي';
+
+  @override
+  String get editHotelSubtitle => 'الصور، التفاصيل، الموقع، المرافق';
+
+  @override
+  String get viewDetail => 'عرض التفاصيل';
+
+  @override
+  String get viewDetailSubtitle => 'شاهده كما يراه المسافر';
+
+  @override
+  String get hideFromTravelers => 'إخفاء عن المسافرين';
+
+  @override
+  String get hideFromTravelersSubtitle =>
+      'الاحتفاظ بالبيانات وإزالته من القائمة';
+
+  @override
+  String get showToTravelers => 'إظهار للمسافرين';
+
+  @override
+  String get showToTravelersSubtitle => 'جعله مرئياً في قائمة الفنادق';
+
+  @override
+  String get removeFromFeatured => 'إزالة من المميزة';
+
+  @override
+  String get removeFromFeaturedSubtitle =>
+      'إيقاف عرضه أولاً في القائمة الرئيسية';
+
+  @override
+  String get setAsFeatured => 'تعيين كمميز';
+
+  @override
+  String get setAsFeaturedSubtitle => 'إبرازه أولاً في القائمة الرئيسية';
+
+  @override
+  String get deleteHotelSubtitle => 'نهائي. سيتم حذف عناصر القائمة أيضاً.';
+
+  @override
+  String get filters => 'الفلاتر';
+
+  @override
+  String get distanceFromYou => 'المسافة منك';
+
+  @override
+  String withinKm(Object km) {
+    return 'ضمن $km كم';
+  }
+
+  @override
+  String get priceRange => 'النطاق السعري';
+
+  @override
+  String get facilities => 'المرافق';
+
+  @override
+  String showHotelsCount(Object count) {
+    return 'عرض $count فنادق';
+  }
 }

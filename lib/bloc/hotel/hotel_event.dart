@@ -13,20 +13,20 @@ abstract class HotelEvent extends Equatable {
   List<Object?> get props => const [];
 }
 
-/// Event untuk mengambil daftar semua hotel ramah Muslim.
 class FetchHotels extends HotelEvent {
   final String? profileId;
   final HotelSortOption sortOption;
+  final bool includeInactive;
 
   const FetchHotels({
     this.profileId,
-    this.sortOption = HotelSortOption.newest,
+    this.sortOption = HotelSortOption.featuredFirst,
+    this.includeInactive = false,
   });
 
   @override
-  List<Object?> get props => [profileId, sortOption];
+  List<Object?> get props => [profileId, sortOption, includeInactive];
 }
-
 /// Event untuk mencari dan memfilter daftar hotel.
 class SearchAndFilterHotels extends HotelEvent {
   final String? profileId;

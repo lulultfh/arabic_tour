@@ -20,6 +20,12 @@ class AppTextStyles {
     color: Color(0xFFF4F1EA),
   );
 
+  static const TextStyle titleLarge = TextStyle(
+    fontSize: 20,
+    fontWeight: FontWeight.w700,
+    color: Color(0xFF1A1A1A),
+  );
+  
   static const TextStyle bodyLarge = TextStyle(
     fontSize: 14,
     fontWeight: FontWeight.normal,
