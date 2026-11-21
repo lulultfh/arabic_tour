@@ -1,13 +1,17 @@
-
 import 'package:arabic_tour/bloc/hotel/hotel_bloc.dart';
 import 'package:arabic_tour/bloc/hotel/hotel_event.dart';
 import 'package:arabic_tour/bloc/hotel/hotel_state.dart';
 import 'package:arabic_tour/core/helper/error_helper.dart';
+import 'package:arabic_tour/core/theme/text.dart';
 import 'package:arabic_tour/core/widget/bottom_sheet.dart';
+import 'package:arabic_tour/core/widget/category_chip.dart';
 import 'package:arabic_tour/core/widget/custom_alert_dialog.dart';
 import 'package:arabic_tour/core/widget/pagination.dart';
+import 'package:arabic_tour/core/widget/search_bar.dart';
 import 'package:arabic_tour/data/models/hotel_model.dart';
 import 'package:arabic_tour/l10n/app_localizations.dart';
+import 'package:arabic_tour/ui/hotel/detail_hotel.dart';
+import 'package:arabic_tour/ui/hotel/form_hotel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -17,6 +21,12 @@ enum _HotelAdminAction {
   toggleVisibility,
   toggleFeatured,
   delete,
+}
+
+enum _HotelVisibilityFilter {
+  all,
+  active,
+  hidden,
 }
 
 class ManageHotelsScreen extends StatefulWidget {
@@ -36,13 +46,78 @@ class ManageHotelsScreen extends StatefulWidget {
 class _ManageHotelsScreenState extends State<ManageHotelsScreen> {
   static const Color _bgColor = Color(0xFFF6F7F4);
   static const Color _primaryGreen = Color(0xFF1F3A2E);
-  static const Color _textDark = Color(0xFF161B18);
+  static const Color _textDark = Color(0xFF1A1A1A);
   static const Color _textMuted = Color(0xFF6B726E);
+
+  final TextEditingController _searchController = TextEditingController();
+  _HotelVisibilityFilter _visibilityFilter = _HotelVisibilityFilter.all;
+  List<HotelModel> _cachedHotels = [];
 
   @override
   void initState() {
     super.initState();
-    context.read<HotelBloc>().add(const FetchHotels());
+    final currentState = context.read<HotelBloc>().state;
+    if (currentState is HotelsLoaded) {
+      _cachedHotels = currentState.hotels;
+    }
+    context.read<HotelBloc>().add(const FetchHotels(includeInactive: true));
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  List<HotelModel> _filterHotels(
+    List<HotelModel> hotels,
+    String languageCode,
+  ) {
+    final query = _searchController.text.trim().toLowerCase();
+
+    return hotels.where((hotel) {
+      final matchesVisibility = switch (_visibilityFilter) {
+        _HotelVisibilityFilter.all => true,
+        _HotelVisibilityFilter.active => hotel.isActive,
+        _HotelVisibilityFilter.hidden => !hotel.isActive,
+      };
+      if (!matchesVisibility) return false;
+
+      if (query.isEmpty) return true;
+
+      final name = hotel.getName(languageCode).toLowerCase();
+      final city = hotel.city.toLowerCase();
+      final province = (hotel.province ?? '').toLowerCase();
+      return name.contains(query) ||
+          city.contains(query) ||
+          province.contains(query);
+    }).toList();
+  }
+
+  void _openHotelForm(HotelModel? existingHotel) {
+    if (widget.onOpenHotelForm != null) {
+      widget.onOpenHotelForm!(existingHotel);
+      return;
+    }
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => HotelFormScreen(existingHotel: existingHotel),
+      ),
+    );
+  }
+
+  void _openHotelDetail(HotelModel hotel) {
+    if (widget.onHotelTap != null) {
+      widget.onHotelTap!(hotel);
+      return;
+    }
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => HotelDetailScreen(hotelId: hotel.id),
+      ),
+    );
   }
 
   Future<void> _onMoreOptionsTap(
@@ -51,12 +126,13 @@ class _ManageHotelsScreenState extends State<ManageHotelsScreen> {
     String languageCode,
     int index,
   ) async {
+    final l10n = AppLocalizations.of(context)!;
     final hotelName = hotel.getName(languageCode);
     final pricePart =
         (hotel.priceRange != null && hotel.priceRange!.trim().isNotEmpty)
             ? ' · ${hotel.priceRange!.trim()}'
             : '';
-    final statusPart = hotel.isActive ? 'Active' : 'Hidden';
+    final statusPart = hotel.isActive ? l10n.active : l10n.hidden;
 
     final selected = await AppActionBottomSheet.show<_HotelAdminAction>(
       context,
@@ -69,49 +145,53 @@ class _ManageHotelsScreenState extends State<ManageHotelsScreen> {
               ? Image.network(
                   hotel.imageUrls.first,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => _MiniHotelThumb(index: index),
+                  errorBuilder: (_, _, _) => _MiniHotelThumb(index: index),
                 )
               : _MiniHotelThumb(index: index),
         ),
       ),
-      title: hotel.getName(languageCode),
+      title: hotelName,
       subtitle: '${hotel.city}$pricePart · $statusPart',
       items: [
-        const AppActionSheetItem(
+        AppActionSheetItem(
           value: _HotelAdminAction.edit,
           icon: Icons.edit_outlined,
-          title: 'Edit hotel',
-          subtitle: 'Photos, details, location, facilities',
+          title: l10n.editHotel,
+          subtitle: l10n.editHotelSubtitle,
         ),
-        const AppActionSheetItem(
+        AppActionSheetItem(
           value: _HotelAdminAction.viewDetail,
           icon: Icons.visibility_outlined,
-          title: 'View detail',
-          subtitle: 'See it as a traveler does',
+          title: l10n.viewDetail,
+          subtitle: l10n.viewDetailSubtitle,
         ),
         AppActionSheetItem(
           value: _HotelAdminAction.toggleVisibility,
           icon: hotel.isActive
               ? Icons.visibility_off_outlined
               : Icons.visibility_outlined,
-          title: hotel.isActive ? 'Hide from travelers' : 'Show to travelers',
+          title: hotel.isActive
+              ? l10n.hideFromTravelers
+              : l10n.showToTravelers,
           subtitle: hotel.isActive
-              ? 'Keep the data, remove it from the list'
-              : 'Make it visible on the hotel list',
+              ? l10n.hideFromTravelersSubtitle
+              : l10n.showToTravelersSubtitle,
         ),
         AppActionSheetItem(
           value: _HotelAdminAction.toggleFeatured,
           icon: Icons.star_border_rounded,
-          title: hotel.isFeatured ? 'Remove from featured' : 'Set as featured',
+          title: hotel.isFeatured
+              ? l10n.removeFromFeatured
+              : l10n.setAsFeatured,
           subtitle: hotel.isFeatured
-              ? 'Stop showing it first on the home list'
-              : 'Highlight it first on the home list',
+              ? l10n.removeFromFeaturedSubtitle
+              : l10n.setAsFeaturedSubtitle,
         ),
-        const AppActionSheetItem(
+        AppActionSheetItem(
           value: _HotelAdminAction.delete,
           icon: Icons.delete_outline_rounded,
-          title: 'Delete hotel',
-          subtitle: 'Permanent. Menu items are deleted too.',
+          title: l10n.deleteHotel,
+          subtitle: l10n.deleteHotelSubtitle,
           isDestructive: true,
           showDividerBefore: true,
         ),
@@ -122,10 +202,10 @@ class _ManageHotelsScreenState extends State<ManageHotelsScreen> {
 
     switch (selected) {
       case _HotelAdminAction.edit:
-        widget.onOpenHotelForm?.call(hotel);
+        _openHotelForm(hotel);
         break;
       case _HotelAdminAction.viewDetail:
-        widget.onHotelTap?.call(hotel);
+        _openHotelDetail(hotel);
         break;
       case _HotelAdminAction.toggleVisibility:
         context.read<HotelBloc>().add(
@@ -146,9 +226,8 @@ class _ManageHotelsScreenState extends State<ManageHotelsScreen> {
       case _HotelAdminAction.delete:
         final confirmed = await CustomAlertDialog.showDeleteDialog(
           context: context,
-          title: 'Hapus Hotel?',
-          content:
-              'Apakah Anda yakin ingin menghapus "$hotelName" secara permanen? Data menu hotel juga akan terhapus.',
+          title: l10n.deleteHotel,
+          content: l10n.confirmDeleteHotel(hotelName),
           isDelete: true,
         );
         if (confirmed == true && context.mounted) {
@@ -162,106 +241,142 @@ class _ManageHotelsScreenState extends State<ManageHotelsScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final languageCode = l10n.localeName;
+    final canPop = Navigator.canPop(context);
 
     return Scaffold(
       backgroundColor: _bgColor,
+      floatingActionButton: Padding(
+        padding: EdgeInsets.only(bottom: canPop ? 8 : 88),
+        child: FloatingActionButton(
+          onPressed: () => _openHotelForm(null),
+          backgroundColor: _primaryGreen,
+          foregroundColor: Colors.white,
+          elevation: 3,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: const Icon(Icons.add, size: 26),
+        ),
+      ),
       body: SafeArea(
         child: BlocConsumer<HotelBloc, HotelState>(
           listener: (context, state) {
-            if (state is HotelError) {
+            if (state is HotelsLoaded) {
+              _cachedHotels = state.hotels;
+            } else if (state is HotelError) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text(AppErrorMessage.from(state.error, l10n))),
               );
             }
           },
           builder: (context, state) {
-            final allHotels =
-                state is HotelsLoaded ? state.hotels : <HotelModel>[];
+            if (state is HotelsLoaded) {
+              _cachedHotels = state.hotels;
+            }
+            final filteredHotels = _filterHotels(_cachedHotels, languageCode);
 
             return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // --- HEADER ---
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
                   child: Row(
                     children: [
-                      Material(
-                        color: Colors.white,
-                        shape: const CircleBorder(),
-                        elevation: 1,
-                        child: InkWell(
-                          customBorder: const CircleBorder(),
-                          onTap: () => Navigator.maybePop(context),
-                          child: const SizedBox(
-                            width: 42,
-                            height: 42,
-                            child: Icon(
-                              Icons.arrow_back,
-                              color: _textDark,
-                              size: 20,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'Manage hotels',
-                              style: TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.w800,
+                      if (canPop) ...[
+                        Material(
+                          color: Colors.white,
+                          shape: const CircleBorder(),
+                          elevation: 1,
+                          child: InkWell(
+                            customBorder: const CircleBorder(),
+                            onTap: () => Navigator.pop(context),
+                            child: const Padding(
+                              padding: EdgeInsets.all(10),
+                              child: Icon(
+                                Icons.arrow_back_ios_new_rounded,
+                                size: 18,
                                 color: _textDark,
-                                letterSpacing: -0.4,
                               ),
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              l10n.hotelsAvailableCount(allHotels.length),
-                              style: const TextStyle(
-                                fontSize: 13,
-                                color: _textMuted,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      ElevatedButton.icon(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: _primaryGreen,
-                          foregroundColor: Colors.white,
-                          elevation: 0,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 11,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(999),
                           ),
                         ),
-                        onPressed: () => widget.onOpenHotelForm?.call(null),
-                        icon: const Icon(Icons.add, size: 18),
-                        label: const Text(
-                          'Add',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                          ),
+                        const SizedBox(width: 12),
+                      ],
+                      Expanded(
+                        child: Text(
+                          l10n.manageHotels,
+                          style: AppTextStyles.titleLarge,
                         ),
                       ),
                     ],
                   ),
                 ),
 
+                // --- SEARCH BAR ---
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: CustomSearchBar(
+                    showLocation: false,
+                    hintText: l10n.searchHotelOrCity,
+                    controller: _searchController,
+                    onChanged: (_) => setState(() {}),
+                    onSubmitted: (_) => setState(() {}),
+                    onSearchTap: () => setState(() {}),
+                    onClearTap: () {
+                      _searchController.clear();
+                      setState(() {});
+                    },
+                  ),
+                ),
+
+                const SizedBox(height: 10),
+
+                // --- FILTER CHIPS: ALL / ACTIVE / HIDDEN ---
+                GlassCategoryChips(
+                  defaultActiveColor: _primaryGreen,
+                  items: [
+                    GlassChipItem(
+                      label: 'All',
+                      icon: Icons.layers_outlined,
+                      isSelected:
+                          _visibilityFilter == _HotelVisibilityFilter.all,
+                      onTap: () => setState(
+                        () => _visibilityFilter = _HotelVisibilityFilter.all,
+                      ),
+                    ),
+                    GlassChipItem(
+                      label: l10n.active,
+                      icon: Icons.visibility_outlined,
+                      isSelected:
+                          _visibilityFilter == _HotelVisibilityFilter.active,
+                      activeColor: const Color(0xFF23533B),
+                      onTap: () => setState(
+                        () => _visibilityFilter = _HotelVisibilityFilter.active,
+                      ),
+                    ),
+                    GlassChipItem(
+                      label: l10n.hidden,
+                      icon: Icons.visibility_off_outlined,
+                      isSelected:
+                          _visibilityFilter == _HotelVisibilityFilter.hidden,
+                      activeColor: const Color(0xFF5A625E),
+                      onTap: () => setState(
+                        () => _visibilityFilter = _HotelVisibilityFilter.hidden,
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 10),
+
                 // --- LIST BERTAHAP PER 10 ITEM ---
                 Expanded(
-                  child: state is HotelLoading && allHotels.isEmpty
+                  child: state is HotelLoading && _cachedHotels.isEmpty
                       ? const Center(
                           child: CircularProgressIndicator(color: _primaryGreen),
                         )
-                      : allHotels.isEmpty
+                      : filteredHotels.isEmpty
                           ? Center(
                               child: Text(
                                 l10n.noHotelsFound,
@@ -273,14 +388,14 @@ class _ManageHotelsScreenState extends State<ManageHotelsScreen> {
                               ),
                             )
                           : Pagination<HotelModel>(
-                              items: allHotels,
+                              items: filteredHotels,
                               stepSize: 10,
                               itemBuilder: (context, hotel, index) {
                                 return _AdminHotelRowCard(
                                   hotel: hotel,
                                   languageCode: languageCode,
                                   index: index,
-                                  onTap: () => widget.onHotelTap?.call(hotel),
+                                  onTap: () => _openHotelDetail(hotel),
                                   onMoreTap: () => _onMoreOptionsTap(
                                     context,
                                     hotel,
@@ -336,14 +451,15 @@ class _AdminHotelRowCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final hasImage = hotel.imageUrls.isNotEmpty;
-    final statusLabel = hotel.isActive ? 'Active' : 'Hidden';
+    final statusLabel = hotel.isActive ? l10n.active : l10n.hidden;
 
     return Material(
       color: Colors.white,
       borderRadius: BorderRadius.circular(18),
       elevation: 1,
-      shadowColor: Colors.black.withOpacity(0.04),
+      shadowColor: Colors.black.withValues(alpha: 0.04),
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
         onTap: onTap,
@@ -360,7 +476,7 @@ class _AdminHotelRowCard extends StatelessWidget {
                       ? Image.network(
                           hotel.imageUrls.first,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) =>
+                          errorBuilder: (_, _, _) =>
                               _MiniHotelThumb(index: index),
                         )
                       : _MiniHotelThumb(index: index),
@@ -482,7 +598,7 @@ class _MiniHotelThumb extends StatelessWidget {
             right: 10,
             child: CircleAvatar(
               radius: 5,
-              backgroundColor: Colors.white.withOpacity(0.45),
+              backgroundColor: Colors.white.withValues(alpha: 0.45),
             ),
           ),
           Align(
@@ -504,8 +620,8 @@ class _MiniHotelThumb extends StatelessWidget {
                   mainAxisSpacing: 3,
                   crossAxisSpacing: 3,
                 ),
-                itemBuilder: (_, __) => Container(
-                  color: Colors.white.withOpacity(0.45),
+                itemBuilder: (_, _) => Container(
+                  color: Colors.white.withValues(alpha: 0.45),
                 ),
               ),
             ),

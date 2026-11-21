@@ -105,5 +105,147 @@
   "featuredBadge": "مميز",
   "noHotelsFound": "لم يتم العثور على فنادق",
   "tryAdjustingSearchOrFilter": "جرّب تعديل البحث أو عوامل التصفية.",
-  "retry": "إعادة المحاولة"
+  "retry": "إعادة المحاولة",
+  "featuredDestinations": "الوجهات المميزة",
+  "seeAll": "عرض الكل",
+  "noFeaturedDestinations": "لا توجد وجهات مميزة بعد",
+  "nearbyFromYou": "القريبة منك",
+  "quickMenuDestination": "الوجهات",
+  "quickMenuRestaurant": "مطاعم",
+  "quickMenuHotels": "فنادق",
+  "quickMenuMasjid": "مسجد",
+  "quickMenuQibla": "القبلة",
+  "hotelCoordinatesUnavailable": "إحداثيات موقع الفندق غير متوفرة للملاحة.",
+  "hotelShareCopied": "تم نسخ معلومات \"{name}\" للمشاركة.",
+  "@hotelShareCopied": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "restaurantMenuTitle": "قائمة المطعم",
+  "hotelMenuEmpty": "لا تتوفر قائمة طعام للفندق حالياً.",
+  "halalBreakfastMenuLabel": "قائمة إفطار حلال",
+  "muslimFriendlySectionTitle": "صديق للمسلمين",
+  "certifiedHalalBuffetAvailable": "بوفيه حلال معتمد متاح",
+  "halalBreakfastInfoUnavailable": "معلومات الإفطار الحلال غير متوفرة",
+  "familyRoomsTitle": "غرف عائلية",
+  "connectingRoomsForFamilies": "غرف متصلة مناسبة للعائلات",
+  "familyRoomInfoUnavailable": "معلومات الغرف العائلية غير متوفرة",
+  "prayerFacilitiesTitle": "مرافق الصلاة",
+  "prayerRoomAvailable": "مصلى متاح",
+  "qiblaWithDegree": "القبلة {deg}°",
+  "@qiblaWithDegree": {
+    "placeholders": {
+      "deg": { "type": "int" }
+    }
+  },
+  "qiblaDirectionTitle": "اتجاه القبلة",
+  "qiblaArrowInEveryRoom": "سهم اتجاه القبلة في كل غرفة",
+  "aboutSectionTitle": "حول الفندق",
+  "hotelDefaultDescription": "فندق صديق للمسلمين يقدم طعاماً حلالاً ومرافق عائلية مريحة.",
+  "showLess": "عرض أقل",
+  "readMore": "اقرأ المزيد",
+  "viewRouteOnMap": "عرض المسار على الخريطة",
+  "getDirections": "الحصول على الاتجاهات",
+  "currentLocationError": "تعذر الحصول على موقعك الحالي.",
+  "osmRouteLoadError": "فشل تحميل مسار الخريطة: {error}",
+  "@osmRouteLoadError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "findingBestRoute": "جارٍ البحث عن أفضل مسار...",
+  "distanceLabel": "المسافة {distance}",
+  "@distanceLabel": {
+    "placeholders": {
+      "distance": {}
+    }
+  },
+  "centerRouteTooltip": "توسيط المسار",
+  "routeOptionLabel": "المسار {index} · {duration} ({distance})",
+  "@routeOptionLabel": {
+    "placeholders": {
+      "index": { "type": "int" },
+      "duration": {},
+      "distance": {}
+    }
+  },
+  "editHotel": "تعديل الفندق",
+  "addHotel": "إضافة فندق",
+  "save": "حفظ",
+  "saveHotel": "حفظ الفندق",
+  "deleteHotel": "حذف الفندق",
+  "confirmDeleteHotel": "حذف \"{name}\" نهائياً؟",
+  "photos": "الصور",
+  "addPhoto": "إضافة صورة",
+  "cover": "الغلاف",
+  "photoCoverHint": "الصورة الأولى هي الغلاف. اضغط على صورة لتعيينها كغلاف.",
+  "details": "التفاصيل",
+  "hotelName": "اسم الفندق",
+  "requiredField": "هذا الحقل مطلوب",
+  "category": "الفئة",
+  "description": "الوصف",
+  "location": "الموقع",
+  "pickLocationOnMap": "اختر الموقع على الخريطة",
+  "changeLocation": "تغيير الموقع ({lat}, {lng})",
+  "@changeLocation": {
+    "placeholders": {
+      "lat": {},
+      "lng": {}
+    }
+  },
+  "address": "العنوان",
+  "city": "المدينة",
+  "province": "المحافظة",
+  "muslimFriendly": "صديق للمسلمين",
+  "familyRoomSubtitle": "غرف متصلة متاحة",
+  "halalBreakfastSubtitle": "بوفيه حلال معتمد",
+  "noteOptional": "ملاحظة (اختياري)",
+  "prayerFacilities": "مرافق الصلاة",
+  "qiblaDirection": "اتجاه القبلة (0–359°)",
+  "qiblaRangeError": "أدخل رقماً بين 0 و359",
+  "general": "عام",
+  "pricePerNightIdr": "السعر لليلة (IDR)",
+  "navigationUrl": "رابط الملاحة",
+  "featured": "مميز",
+  "featuredSubtitle": "يظهر أولاً في القائمة الرئيسية",
+  "active": "نشط",
+  "activeSubtitle": "مرئي للمسافرين",
+  "saveFailedWithError": "فشل الحفظ: {error}",
+  "@saveFailedWithError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "manageHotels": "إدارة الفنادق",
+  "hidden": "مخفي",
+  "editHotelSubtitle": "الصور، التفاصيل، الموقع، المرافق",
+  "viewDetail": "عرض التفاصيل",
+  "viewDetailSubtitle": "شاهده كما يراه المسافر",
+  "hideFromTravelers": "إخفاء عن المسافرين",
+  "hideFromTravelersSubtitle": "الاحتفاظ بالبيانات وإزالته من القائمة",
+  "showToTravelers": "إظهار للمسافرين",
+  "showToTravelersSubtitle": "جعله مرئياً في قائمة الفنادق",
+  "removeFromFeatured": "إزالة من المميزة",
+  "removeFromFeaturedSubtitle": "إيقاف عرضه أولاً في القائمة الرئيسية",
+  "setAsFeatured": "تعيين كمميز",
+  "setAsFeaturedSubtitle": "إبرازه أولاً في القائمة الرئيسية",
+  "deleteHotelSubtitle": "نهائي. سيتم حذف عناصر القائمة أيضاً.",
+  "filters": "الفلاتر",
+  "distanceFromYou": "المسافة منك",
+  "withinKm": "ضمن {km} كم",
+  "@withinKm": {
+    "placeholders": {
+      "km": {}
+    }
+  },
+  "priceRange": "النطاق السعري",
+  "facilities": "المرافق",
+  "category": "الفئة",
+  "showHotelsCount": "عرض {count} فنادق",
+  "@showHotelsCount": {
+    "placeholders": {
+      "count": {}
+    }
+  }
 }

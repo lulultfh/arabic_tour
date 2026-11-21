@@ -20,12 +20,16 @@ class HotelRepository {
     bool? familyRoomOnly,
     bool? prayerFacilitiesOnly,
     bool featuredFirst = false,
+    bool includeInactive = false,
   }) async {
     try {
       var query = _supabase
           .from('hotels')
-          .select()
-          .eq('is_active', true);
+          .select();
+      
+      if(!includeInactive){
+        query = query.eq('is_active', true);
+      }
 
       if (city != null && city.trim().isNotEmpty) {
         query = query.ilike('city', '%${city.trim()}%');
@@ -231,6 +235,7 @@ class HotelRepository {
     }
   }
 
+  /// [Admin] Menambahkan hotel baru ke tabel `hotels`.
   Future<void> createHotel(Map<String, dynamic> hotelData) async {
     try {
       await _supabase.from('hotels').insert(hotelData);
@@ -240,12 +245,62 @@ class HotelRepository {
     }
   }
 
+  /// [Admin] Memperbarui data hotel berdasarkan `hotelId`.
+  Future<void> updateHotel(
+    String hotelId,
+    Map<String, dynamic> hotelData,
+  ) async {
+    try {
+      await _supabase.from('hotels').update(hotelData).eq('id', hotelId);
+    } catch (e, stackTrace) {
+      debugPrint('Error updateHotel: $e\n$stackTrace');
+      throw Exception('Gagal memperbarui data hotel: $e');
+    }
+  }
+
+  /// [Admin] Menghapus hotel berdasarkan `hotelId`.
+  Future<void> deleteHotel(String hotelId) async {
+    try {
+      await _supabase.from('hotels').delete().eq('id', hotelId);
+    } catch (e, stackTrace) {
+      debugPrint('Error deleteHotel: $e\n$stackTrace');
+      throw Exception('Gagal menghapus hotel: $e');
+    }
+  }
+
+  /// [Admin] Menambahkan item menu makanan/restoran hotel.
   Future<void> createHotelMenuItem(Map<String, dynamic> menuData) async {
     try {
       await _supabase.from('hotel_menu_items').insert(menuData);
     } catch (e, stackTrace) {
       debugPrint('Error createHotelMenuItem: $e\n$stackTrace');
       throw Exception('Gagal menambahkan menu hotel: $e');
+    }
+  }
+
+  /// [Admin] Memperbarui item menu makanan/restoran hotel.
+  Future<void> updateHotelMenuItem(
+    String menuItemId,
+    Map<String, dynamic> menuData,
+  ) async {
+    try {
+      await _supabase
+          .from('hotel_menu_items')
+          .update(menuData)
+          .eq('id', menuItemId);
+    } catch (e, stackTrace) {
+      debugPrint('Error updateHotelMenuItem: $e\n$stackTrace');
+      throw Exception('Gagal memperbarui menu hotel: $e');
+    }
+  }
+
+  /// [Admin] Menghapus item menu makanan/restoran hotel.
+  Future<void> deleteHotelMenuItem(String menuItemId) async {
+    try {
+      await _supabase.from('hotel_menu_items').delete().eq('id', menuItemId);
+    } catch (e, stackTrace) {
+      debugPrint('Error deleteHotelMenuItem: $e\n$stackTrace');
+      throw Exception('Gagal menghapus menu hotel: $e');
     }
   }
 }

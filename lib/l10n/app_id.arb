@@ -106,5 +106,149 @@
   "featuredBadge": "Unggulan",
   "noHotelsFound": "Hotel tidak ditemukan",
   "tryAdjustingSearchOrFilter": "Coba ubah kata kunci pencarian atau filter.",
-  "retry": "Coba Lagi"
+  "retry": "Coba Lagi",
+  "featuredDestinations": "Destinasi Unggulan",
+  "seeAll": "Lihat semua",
+  "noFeaturedDestinations": "Belum ada destinasi unggulan",
+  "nearbyFromYou": "Terdekat dari Kamu",
+  "quickMenuDestination": "Destinasi",
+  "quickMenuRestaurant": "Restoran",
+  "quickMenuHotels": "Hotel",
+  "quickMenuMasjid": "Masjid",
+  "quickMenuQibla": "Kiblat",
+
+  "hotelCoordinatesUnavailable": "Koordinat lokasi hotel belum tersedia untuk rute.",
+  "hotelShareCopied": "Info \"{name}\" disalin untuk dibagikan.",
+  "@hotelShareCopied": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "restaurantMenuTitle": "Menu restoran",
+  "hotelMenuEmpty": "Belum ada menu makanan hotel tersedia.",
+  "halalBreakfastMenuLabel": "Menu sarapan halal",
+  "muslimFriendlySectionTitle": "Ramah Muslim",
+  "certifiedHalalBuffetAvailable": "Tersedia prasmanan bersertifikat halal",
+  "halalBreakfastInfoUnavailable": "Info sarapan halal belum tersedia",
+  "familyRoomsTitle": "Kamar keluarga",
+  "connectingRoomsForFamilies": "Tersedia kamar terhubung untuk keluarga",
+  "familyRoomInfoUnavailable": "Info kamar keluarga belum tersedia",
+  "prayerFacilitiesTitle": "Fasilitas salat",
+  "prayerRoomAvailable": "Tersedia ruang salat",
+  "qiblaWithDegree": "Kiblat {deg}°",
+  "@qiblaWithDegree": {
+    "placeholders": {
+      "deg": { "type": "int" }
+    }
+  },
+  "qiblaDirectionTitle": "Arah kiblat",
+  "qiblaArrowInEveryRoom": "Penunjuk arah kiblat di setiap kamar",
+  "aboutSectionTitle": "Tentang",
+  "hotelDefaultDescription": "Hotel ramah Muslim dengan hidangan halal dan fasilitas keluarga yang nyaman.",
+  "showLess": "Tampilkan lebih sedikit",
+  "readMore": "Baca selengkapnya",
+  "viewRouteOnMap": "Lihat rute di peta",
+  "getDirections": "Petunjuk arah",
+  "currentLocationError": "Gagal mendapatkan lokasi Anda saat ini.",
+  "osmRouteLoadError": "Gagal memuat rute OSM: {error}",
+  "@osmRouteLoadError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "findingBestRoute": "Mencari rute terbaik...",
+  "distanceLabel": "Jarak {distance}",
+  "@distanceLabel": {
+    "placeholders": {
+      "distance": {}
+    }
+  },
+  "centerRouteTooltip": "Pusatkan rute",
+  "routeOptionLabel": "Rute {index} · {duration} ({distance})",
+  "@routeOptionLabel": {
+    "placeholders": {
+      "index": { "type": "int" },
+      "duration": {},
+      "distance": {}
+    }
+  },
+  "editHotel": "Edit hotel",
+  "addHotel": "Tambah hotel",
+  "save": "Simpan",
+  "saveHotel": "Simpan hotel",
+  "deleteHotel": "Hapus hotel",
+  "confirmDeleteHotel": "Hapus \"{name}\" secara permanen?",
+  "photos": "Foto",
+  "addPhoto": "Tambah foto",
+  "cover": "Sampul",
+  "photoCoverHint": "Foto pertama menjadi sampul. Ketuk foto untuk menjadikannya sampul.",
+  "details": "Detail",
+  "hotelName": "Nama hotel",
+  "requiredField": "Kolom ini wajib diisi",
+  "category": "Kategori",
+  "description": "Deskripsi",
+  "location": "Lokasi",
+  "pickLocationOnMap": "Pilih lokasi di peta",
+  "changeLocation": "Ubah lokasi ({lat}, {lng})",
+  "@changeLocation": {
+    "placeholders": {
+      "lat": {},
+      "lng": {}
+    }
+  },
+  "address": "Alamat",
+  "city": "Kota",
+  "province": "Provinsi",
+  "muslimFriendly": "Ramah Muslim",
+  "familyRoomSubtitle": "Tersedia kamar terhubung",
+  "halalBreakfastSubtitle": "Prasmanan bersertifikat halal",
+  "noteOptional": "Catatan (opsional)",
+  "prayerFacilities": "Fasilitas salat",
+  "qiblaDirection": "Arah kiblat (0–359°)",
+  "qiblaRangeError": "Masukkan 0–359",
+  "general": "Umum",
+  "pricePerNightIdr": "Harga per malam (IDR)",
+  "navigationUrl": "URL navigasi",
+  "featured": "Unggulan",
+  "featuredSubtitle": "Tampilkan di urutan teratas",
+  "active": "Aktif",
+  "activeSubtitle": "Terlihat oleh wisatawan",
+  "saveFailedWithError": "Gagal menyimpan: {error}",
+  "@saveFailedWithError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "manageHotels": "Kelola hotel",
+  "hidden": "Tersembunyi",
+  "editHotelSubtitle": "Foto, detail, lokasi, fasilitas",
+  "viewDetail": "Lihat detail",
+  "viewDetailSubtitle": "Lihat tampilan seperti wisatawan",
+  "hideFromTravelers": "Sembunyikan dari wisatawan",
+  "hideFromTravelersSubtitle": "Simpan data, hapus dari daftar",
+  "showToTravelers": "Tampilkan ke wisatawan",
+  "showToTravelersSubtitle": "Tampilkan kembali di daftar hotel",
+  "removeFromFeatured": "Hapus dari unggulan",
+  "removeFromFeaturedSubtitle": "Berhenti menampilkan di urutan teratas",
+  "setAsFeatured": "Jadikan unggulan",
+  "setAsFeaturedSubtitle": "Tampilkan di urutan teratas daftar",
+  "deleteHotelSubtitle": "Permanen. Item menu juga ikut terhapus.",
+  "filters": "Filter",
+  "distanceFromYou": "Jarak dari Anda",
+  "withinKm": "Dalam {km} km",
+  "@withinKm": {
+    "placeholders": {
+      "km": {}
+    }
+  },
+  "priceRange": "Rentang harga",
+  "facilities": "Fasilitas",
+  "category": "Kategori",
+  "showHotelsCount": "Tampilkan {count} hotel",
+  "@showHotelsCount": {
+    "placeholders": {
+      "count": {}
+    }
+  }
+
 }

@@ -8,7 +8,7 @@ import 'package:arabic_tour/core/helper/error_helper.dart';
 import 'package:arabic_tour/core/helper/format_currency.dart';
 import 'package:arabic_tour/core/services/localization_helper_service.dart';
 import 'package:arabic_tour/core/services/supabase_services.dart';
-import 'package:arabic_tour/core/theme/colors.dart';
+import 'package:arabic_tour/core/theme/text.dart';
 import 'package:arabic_tour/core/widget/custom_alert_dialog.dart';
 import 'package:arabic_tour/core/widget/custom_button.dart';
 import 'package:arabic_tour/core/widget/custom_textfield.dart';
@@ -134,7 +134,11 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
           : '',
     );
 
-    _navigationUrlController = TextEditingController(text: '');
+    _navigationUrlController =
+        TextEditingController(text: hotel?.navigationUrl ?? '');
+
+    _latitude = hotel?.latitude;
+    _longitude = hotel?.longitude;
 
     _photos = (hotel?.imageUrls ?? const [])
         .where((url) => url.trim().isNotEmpty)
@@ -162,6 +166,43 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
     _priceRangeController.dispose();
     _navigationUrlController.dispose();
     super.dispose();
+  }
+
+  void _openMapPicker() async {
+    if (_isSubmitting) return;
+
+    final result = await Navigator.push<PickedLocationResult>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => LocationPickerPage(
+          initialLatitude: _latitude,
+          initialLongitude: _longitude,
+        ),
+      ),
+    );
+
+    if (result != null && mounted) {
+      setState(() {
+        _latitude = result.latitude;
+        _longitude = result.longitude;
+        if (result.address.isNotEmpty) {
+          _addressController.text = result.address;
+        }
+        if (result.city.isNotEmpty) {
+          _cityController.text = result.city;
+        }
+        if (result.province.isNotEmpty) {
+          _provinceController.text = result.province;
+        }
+        if (result.country.isNotEmpty) {
+          _countryController.text = result.country;
+        }
+        if (_navigationUrlController.text.trim().isEmpty) {
+          _navigationUrlController.text =
+              'https://www.openstreetmap.org/?mlat=${result.latitude}&mlon=${result.longitude}#map=17/${result.latitude}/${result.longitude}';
+        }
+      });
+    }
   }
 
   bool _containsArabic(String text) {
@@ -209,8 +250,9 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
     };
   }
 
-  void _onAddPhotoPressed() async {
+  Future<void> _onAddPhotoPressed() async {
     if (_isSubmitting) return;
+    final l10n = AppLocalizations.of(context)!;
 
     try {
       final pickedFiles = await _imagePicker.pickMultiImage(
@@ -228,7 +270,7 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal memilih gambar: $e')),
+        SnackBar(content: Text(l10n.saveFailedWithError(e.toString()))),
       );
     }
   }
@@ -267,8 +309,15 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
     }
   }
 
-  /// Mengupload seluruh foto lokal ke Supabase Storage lalu mengembalikan daftar
-  /// URL publik sesuai urutan saat ini (indeks 0 menjadi cover).
+  String _extractExtension(XFile file) {
+    final dotIndex = file.name.lastIndexOf('.');
+    final rawExt = dotIndex != -1 && dotIndex < file.name.length - 1
+        ? file.name.substring(dotIndex + 1).toLowerCase()
+        : 'jpg';
+    final safeExt = rawExt.replaceAll(RegExp(r'[^a-z0-9]'), '');
+    return safeExt.isEmpty ? 'jpg' : safeExt;
+  }
+
   Future<List<String>> _uploadPhotosToSupabaseStorage() async {
     final storage = SupabaseServices.client.storage.from(widget.storageBucket);
     final uploadedUrls = <String>[];
@@ -282,15 +331,7 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
 
       final xFile = item.localFile!;
       final bytes = await xFile.readAsBytes();
-
-      final dotIndex = xFile.name.lastIndexOf('.');
-      final rawExt =
-          dotIndex != -1 && dotIndex < xFile.name.length - 1
-              ? xFile.name.substring(dotIndex + 1).toLowerCase()
-              : 'jpg';
-      final safeExt = rawExt.replaceAll(RegExp(r'[^a-z0-9]'), '');
-      final ext = safeExt.isEmpty ? 'jpg' : safeExt;
-
+      final ext = _extractExtension(xFile);
       final timestamp = DateTime.now().microsecondsSinceEpoch;
       final storagePath = 'hotel_covers/${timestamp}_$i.$ext';
 
@@ -323,9 +364,10 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
     return CurrencyHelper.formatRupiah(amount);
   }
 
-  void _saveHotel() async {
+  Future<void> _saveHotel() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     if (_isSubmitting) return;
+    final l10n = AppLocalizations.of(context)!;
 
     setState(() => _isSubmitting = true);
 
@@ -388,21 +430,20 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
         'image_urls': finalImageUrls,
       };
 
-      final bloc = context.read<HotelBloc>();
       if (_isEditMode) {
-        bloc.add(
-          UpdateHotelEvent(
-            hotelId: widget.existingHotel!.id,
-            hotelData: payload,
-          ),
-        );
+        context.read<HotelBloc>().add(
+              UpdateHotelEvent(
+                hotelId: widget.existingHotel!.id,
+                hotelData: payload,
+              ),
+            );
       } else {
-        bloc.add(CreateHotelEvent(payload));
+        context.read<HotelBloc>().add(CreateHotelEvent(payload));
       }
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal mengupload foto atau menyimpan hotel: $e')),
+        SnackBar(content: Text(l10n.saveFailedWithError(e.toString()))),
       );
     } finally {
       if (mounted) {
@@ -411,16 +452,16 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
     }
   }
 
-  void _confirmDeleteHotel() async {
+  Future<void> _confirmDeleteHotel() async {
     final hotel = widget.existingHotel;
     if (hotel == null) return;
+    final l10n = AppLocalizations.of(context)!;
 
     final displayName = hotel.getName(_currentLang);
     final confirmed = await CustomAlertDialog.showDeleteDialog(
       context: context,
-      title: 'Delete hotel?',
-      content:
-          'Permanent. Menu items for "$displayName" are deleted too.',
+      title: l10n.deleteHotel,
+      content: l10n.confirmDeleteHotel(displayName),
       isDelete: true,
     );
 
@@ -470,7 +511,7 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
                                 width: 42,
                                 height: 42,
                                 child: Icon(
-                                  Icons.arrow_back,
+                                  Icons.arrow_back_ios_new_rounded,
                                   color: _textDark,
                                   size: 20,
                                 ),
@@ -479,20 +520,15 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
                           ),
                           const SizedBox(width: 14),
                           Text(
-                            _isEditMode ? 'Edit hotel' : 'Add hotel',
-                            style: const TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.w800,
-                              color: _textDark,
-                              letterSpacing: -0.4,
-                            ),
+                            _isEditMode ? l10n.editHotel : l10n.addHotel,
+                            style: AppTextStyles.titleLarge,
                           ),
                         ],
                       ),
                       TextButton(
                         onPressed: isBusy ? null : _saveHotel,
                         child: Text(
-                          'Save',
+                          l10n.save,
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
@@ -503,8 +539,6 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
                     ],
                   ),
                 ),
-
-                // --- FORM BODY ---
                 Expanded(
                   child: Form(
                     key: _formKey,
@@ -513,7 +547,7 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
                       children: [
                         // 1. PHOTOS CARD
                         _SectionCard(
-                          title: 'Photos',
+                          title: l10n.photos,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -525,18 +559,20 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
                                     _PhotoTile(
                                       item: _photos[i],
                                       isCover: i == _coverPhotoIndex,
+                                      coverLabel: l10n.cover,
                                       onSetCover: () => _setAsCover(i),
                                       onRemove: () => _removePhoto(i),
                                     ),
                                   _AddPhotoTile(
+                                    label: l10n.addPhoto,
                                     onTap: isBusy ? () {} : _onAddPhotoPressed,
                                   ),
                                 ],
                               ),
                               const SizedBox(height: 10),
-                              const Text(
-                                'First photo is cover. Tap a photo to set cover.',
-                                style: TextStyle(
+                              Text(
+                                l10n.photoCoverHint,
+                                style: const TextStyle(
                                   fontSize: 12,
                                   color: _textMuted,
                                 ),
@@ -545,35 +581,33 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
                           ),
                         ),
                         const SizedBox(height: 14),
-
-                        // 2. DETAILS CARD (Satu input per field -> otomatis ke ID, EN, AR)
                         _SectionCard(
-                          title: 'Details',
+                          title: l10n.details,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const _FieldLabel('Hotel name *'),
+                              _FieldLabel('${l10n.hotelName} *'),
                               CustomTextField(
                                 controller: _nameController,
-                                hintText: 'Grand Syariah Hotel',
+                                hintText: l10n.hotelName,
                                 validator: (val) {
                                   if (val == null || val.trim().isEmpty) {
-                                    return 'Hotel name is required';
+                                    return l10n.requiredField;
                                   }
                                   return null;
                                 },
                               ),
                               const SizedBox(height: 14),
-                              const _FieldLabel('Category'),
+                              _FieldLabel(l10n.category),
                               CustomTextField(
                                 controller: _categoryController,
-                                hintText: 'Syariah, 4-Star',
+                                hintText: l10n.category,
                               ),
                               const SizedBox(height: 14),
-                              const _FieldLabel('Description'),
+                              _FieldLabel(l10n.description),
                               CustomTextField(
                                 controller: _descriptionController,
-                                hintText: 'Describe the hotel...',
+                                hintText: l10n.description,
                                 minLines: 4,
                                 maxLines: 5,
                               ),
@@ -581,10 +615,8 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
                           ),
                         ),
                         const SizedBox(height: 14),
-
-                        // 3. LOCATION CARD
                         _SectionCard(
-                          title: 'Location',
+                          title: l10n.location,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -636,61 +668,98 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
                                     Icons.location_on_outlined,
                                     size: 20,
                                   ),
-                                  label: const Text(
-                                    'Pick location on map',
-                                    style: TextStyle(
+                                  label: Text(
+                                    hasCoordinates
+                                        ? l10n.changeLocation(
+                                            _latitude!.toStringAsFixed(4),
+                                            _longitude!.toStringAsFixed(4),
+                                          )
+                                        : l10n.pickLocationOnMap,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
                                       fontSize: 15,
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
                                 ),
                               ),
+                              const SizedBox(height: 14),
+                              _FieldLabel(l10n.address),
+                              CustomTextField(
+                                controller: _addressController,
+                                hintText: l10n.address,
+                                minLines: 2,
+                                maxLines: 4,
+                              ),
+                              const SizedBox(height: 14),
+                              _FieldLabel('${l10n.city} *'),
+                              CustomTextField(
+                                controller: _cityController,
+                                hintText: l10n.city,
+                                validator: (val) {
+                                  if (val == null || val.trim().isEmpty) {
+                                    return l10n.requiredField;
+                                  }
+                                  return null;
+                                },
+                              ),
+                              const SizedBox(height: 14),
+                              _FieldLabel(l10n.province),
+                              CustomTextField(
+                                controller: _provinceController,
+                                hintText: l10n.province,
+                              ),
+                              const SizedBox(height: 14),
+                              _FieldLabel(l10n.searchCountry),
+                              CustomTextField(
+                                controller: _countryController,
+                                hintText: l10n.searchCountry,
+                              ),
                             ],
                           ),
                         ),
                         const SizedBox(height: 14),
-
-                        // 4. MUSLIM-FRIENDLY CARD
                         _SectionCard(
-                          title: 'Muslim-friendly',
+                          title: l10n.muslimFriendly,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               _SwitchRow(
-                                title: 'Family room',
-                                subtitle: 'Connecting rooms available',
+                                title: l10n.familyRoom,
+                                subtitle: l10n.familyRoomSubtitle,
                                 value: _familyRoomAvailable,
                                 onChanged: (val) =>
                                     setState(() => _familyRoomAvailable = val),
                               ),
                               const SizedBox(height: 10),
-                              const _FieldLabel('Family room note'),
+                              _FieldLabel(l10n.noteOptional),
                               CustomTextField(
                                 controller: _familyRoomDescController,
-                                hintText: 'Optional',
+                                hintText: l10n.noteOptional,
                               ),
                               const SizedBox(height: 14),
                               _SwitchRow(
-                                title: 'Halal breakfast',
-                                subtitle: 'Certified halal buffet',
+                                title: l10n.halalBreakfast,
+                                subtitle: l10n.halalBreakfastSubtitle,
                                 value: _halalBreakfast,
                                 onChanged: (val) =>
                                     setState(() => _halalBreakfast = val),
                               ),
                               const SizedBox(height: 10),
-                              const _FieldLabel('Halal breakfast note'),
+                              _FieldLabel(l10n.noteOptional),
                               CustomTextField(
                                 controller: _halalBreakfastDescController,
-                                hintText: 'Optional',
+                                hintText: l10n.noteOptional,
                               ),
                               const SizedBox(height: 14),
-                              const _FieldLabel('Prayer facilities'),
+                              _FieldLabel(l10n.prayerFacilities),
                               CustomTextField(
                                 controller: _prayerFacilitiesController,
-                                hintText: 'e.g. Mushola on 2nd floor',
+                                hintText: l10n.prayerRoom,
                               ),
                               const SizedBox(height: 14),
-                              const _FieldLabel('Qibla direction (0–359°)'),
+                              _FieldLabel(l10n.qiblaDirection),
                               CustomTextField(
                                 controller: _qiblaDirectionController,
                                 hintText: '295',
@@ -704,7 +773,7 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
                                   }
                                   final deg = int.tryParse(val.trim());
                                   if (deg == null || deg < 0 || deg > 359) {
-                                    return 'Enter 0–359';
+                                    return l10n.qiblaRangeError;
                                   }
                                   return null;
                                 },
@@ -713,14 +782,12 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
                           ),
                         ),
                         const SizedBox(height: 14),
-
-                        // 5. GENERAL CARD
                         _SectionCard(
-                          title: 'General',
+                          title: l10n.general,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const _FieldLabel('Price per night (IDR)'),
+                              _FieldLabel(l10n.pricePerNightIdr),
                               CustomTextField(
                                 controller: _priceRangeController,
                                 hintText: '750.000',
@@ -731,7 +798,7 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
                                 ],
                               ),
                               const SizedBox(height: 14),
-                              const _FieldLabel('Navigation URL'),
+                              _FieldLabel(l10n.navigationUrl),
                               CustomTextField(
                                 controller: _navigationUrlController,
                                 hintText: 'https://maps.app.goo.gl/...',
@@ -739,16 +806,16 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
                               ),
                               const SizedBox(height: 12),
                               _SwitchRow(
-                                title: 'Featured',
-                                subtitle: 'Show first on the home list',
+                                title: l10n.featured,
+                                subtitle: l10n.featuredSubtitle,
                                 value: _isFeatured,
                                 onChanged: (val) =>
                                     setState(() => _isFeatured = val),
                               ),
                               const SizedBox(height: 8),
                               _SwitchRow(
-                                title: 'Active',
-                                subtitle: 'Visible to travelers',
+                                title: l10n.active,
+                                subtitle: l10n.activeSubtitle,
                                 value: _isActive,
                                 onChanged: (val) =>
                                     setState(() => _isActive = val),
@@ -757,25 +824,21 @@ class _HotelFormScreenState extends State<HotelFormScreen> {
                           ),
                         ),
                         const SizedBox(height: 20),
-
-                        // 6. SAVE BUTTON
                         PrimaryButton(
-                          text: _isEditMode ? 'Save changes' : 'Save hotel',
+                          text: _isEditMode ? l10n.saveChanges : l10n.saveHotel,
                           isLoading: isBusy,
                           onPressed: isBusy ? null : _saveHotel,
                           backgroundColor: _darkButton,
                           textColor: Colors.white,
                           borderRadius: 999,
                         ),
-
-                        // 7. DELETE BUTTON (EDIT MODE ONLY)
                         if (_isEditMode) ...[
                           const SizedBox(height: 12),
                           SizedBox(
                             width: double.infinity,
                             height: 52,
                             child: PrimaryButton(
-                              text: 'Delete hotel (edit mode only)',
+                              text: l10n.deleteHotel,
                               icon: Icons.delete_outline_rounded,
                               backgroundColor: _darkButton,
                               textColor: Colors.white,
@@ -924,12 +987,14 @@ class _SwitchRow extends StatelessWidget {
 class _PhotoTile extends StatelessWidget {
   final _PhotoItem item;
   final bool isCover;
+  final String coverLabel;
   final VoidCallback onSetCover;
   final VoidCallback onRemove;
 
   const _PhotoTile({
     required this.item,
     required this.isCover,
+    required this.coverLabel,
     required this.onSetCover,
     required this.onRemove,
   });
@@ -970,9 +1035,9 @@ class _PhotoTile extends StatelessWidget {
                   color: Colors.black.withValues(alpha: 0.65),
                   borderRadius: BorderRadius.circular(6),
                 ),
-                child: const Text(
-                  'Cover',
-                  style: TextStyle(
+                child: Text(
+                  coverLabel,
+                  style: const TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
                     color: Colors.white,
@@ -1020,9 +1085,13 @@ class _PhotoFallbackBox extends StatelessWidget {
 }
 
 class _AddPhotoTile extends StatelessWidget {
+  final String label;
   final VoidCallback onTap;
 
-  const _AddPhotoTile({required this.onTap});
+  const _AddPhotoTile({
+    required this.label,
+    required this.onTap,
+  });
 
   static const Color _borderColor = Color(0xFFD6DDD8);
   static const Color _textDark = Color(0xFF161B18);
@@ -1033,7 +1102,7 @@ class _AddPhotoTile extends StatelessWidget {
       width: 82,
       height: 82,
       child: PrimaryButton(
-        text: 'Add photo',
+        text: label,
         icon: Icons.add,
         onPressed: onTap,
         backgroundColor: const Color(0xFFFAFBF9),

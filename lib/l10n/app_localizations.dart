@@ -687,6 +687,558 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Coba Lagi'**
   String get retry;
+
+  /// No description provided for @featuredDestinations.
+  ///
+  /// In id, this message translates to:
+  /// **'Destinasi Unggulan'**
+  String get featuredDestinations;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat semua'**
+  String get seeAll;
+
+  /// No description provided for @noFeaturedDestinations.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada destinasi unggulan'**
+  String get noFeaturedDestinations;
+
+  /// No description provided for @nearbyFromYou.
+  ///
+  /// In id, this message translates to:
+  /// **'Terdekat dari Kamu'**
+  String get nearbyFromYou;
+
+  /// No description provided for @quickMenuDestination.
+  ///
+  /// In id, this message translates to:
+  /// **'Destinasi'**
+  String get quickMenuDestination;
+
+  /// No description provided for @quickMenuRestaurant.
+  ///
+  /// In id, this message translates to:
+  /// **'Restoran'**
+  String get quickMenuRestaurant;
+
+  /// No description provided for @quickMenuHotels.
+  ///
+  /// In id, this message translates to:
+  /// **'Hotel'**
+  String get quickMenuHotels;
+
+  /// No description provided for @quickMenuMasjid.
+  ///
+  /// In id, this message translates to:
+  /// **'Masjid'**
+  String get quickMenuMasjid;
+
+  /// No description provided for @quickMenuQibla.
+  ///
+  /// In id, this message translates to:
+  /// **'Kiblat'**
+  String get quickMenuQibla;
+
+  /// No description provided for @hotelCoordinatesUnavailable.
+  ///
+  /// In id, this message translates to:
+  /// **'Koordinat lokasi hotel belum tersedia untuk rute.'**
+  String get hotelCoordinatesUnavailable;
+
+  /// No description provided for @hotelShareCopied.
+  ///
+  /// In id, this message translates to:
+  /// **'Info \"{name}\" disalin untuk dibagikan.'**
+  String hotelShareCopied(Object name);
+
+  /// No description provided for @restaurantMenuTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Menu restoran'**
+  String get restaurantMenuTitle;
+
+  /// No description provided for @hotelMenuEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada menu makanan hotel tersedia.'**
+  String get hotelMenuEmpty;
+
+  /// No description provided for @halalBreakfastMenuLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Menu sarapan halal'**
+  String get halalBreakfastMenuLabel;
+
+  /// No description provided for @muslimFriendlySectionTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Ramah Muslim'**
+  String get muslimFriendlySectionTitle;
+
+  /// No description provided for @certifiedHalalBuffetAvailable.
+  ///
+  /// In id, this message translates to:
+  /// **'Tersedia prasmanan bersertifikat halal'**
+  String get certifiedHalalBuffetAvailable;
+
+  /// No description provided for @halalBreakfastInfoUnavailable.
+  ///
+  /// In id, this message translates to:
+  /// **'Info sarapan halal belum tersedia'**
+  String get halalBreakfastInfoUnavailable;
+
+  /// No description provided for @familyRoomsTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kamar keluarga'**
+  String get familyRoomsTitle;
+
+  /// No description provided for @connectingRoomsForFamilies.
+  ///
+  /// In id, this message translates to:
+  /// **'Tersedia kamar terhubung untuk keluarga'**
+  String get connectingRoomsForFamilies;
+
+  /// No description provided for @familyRoomInfoUnavailable.
+  ///
+  /// In id, this message translates to:
+  /// **'Info kamar keluarga belum tersedia'**
+  String get familyRoomInfoUnavailable;
+
+  /// No description provided for @prayerFacilitiesTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Fasilitas salat'**
+  String get prayerFacilitiesTitle;
+
+  /// No description provided for @prayerRoomAvailable.
+  ///
+  /// In id, this message translates to:
+  /// **'Tersedia ruang salat'**
+  String get prayerRoomAvailable;
+
+  /// No description provided for @qiblaWithDegree.
+  ///
+  /// In id, this message translates to:
+  /// **'Kiblat {deg}°'**
+  String qiblaWithDegree(int deg);
+
+  /// No description provided for @qiblaDirectionTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Arah kiblat'**
+  String get qiblaDirectionTitle;
+
+  /// No description provided for @qiblaArrowInEveryRoom.
+  ///
+  /// In id, this message translates to:
+  /// **'Penunjuk arah kiblat di setiap kamar'**
+  String get qiblaArrowInEveryRoom;
+
+  /// No description provided for @aboutSectionTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tentang'**
+  String get aboutSectionTitle;
+
+  /// No description provided for @hotelDefaultDescription.
+  ///
+  /// In id, this message translates to:
+  /// **'Hotel ramah Muslim dengan hidangan halal dan fasilitas keluarga yang nyaman.'**
+  String get hotelDefaultDescription;
+
+  /// No description provided for @showLess.
+  ///
+  /// In id, this message translates to:
+  /// **'Tampilkan lebih sedikit'**
+  String get showLess;
+
+  /// No description provided for @readMore.
+  ///
+  /// In id, this message translates to:
+  /// **'Baca selengkapnya'**
+  String get readMore;
+
+  /// No description provided for @viewRouteOnMap.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat rute di peta'**
+  String get viewRouteOnMap;
+
+  /// No description provided for @getDirections.
+  ///
+  /// In id, this message translates to:
+  /// **'Petunjuk arah'**
+  String get getDirections;
+
+  /// No description provided for @currentLocationError.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal mendapatkan lokasi Anda saat ini.'**
+  String get currentLocationError;
+
+  /// No description provided for @osmRouteLoadError.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat rute OSM: {error}'**
+  String osmRouteLoadError(Object error);
+
+  /// No description provided for @findingBestRoute.
+  ///
+  /// In id, this message translates to:
+  /// **'Mencari rute terbaik...'**
+  String get findingBestRoute;
+
+  /// No description provided for @distanceLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Jarak {distance}'**
+  String distanceLabel(Object distance);
+
+  /// No description provided for @centerRouteTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Pusatkan rute'**
+  String get centerRouteTooltip;
+
+  /// No description provided for @routeOptionLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Rute {index} · {duration} ({distance})'**
+  String routeOptionLabel(int index, Object duration, Object distance);
+
+  /// No description provided for @editHotel.
+  ///
+  /// In id, this message translates to:
+  /// **'Edit hotel'**
+  String get editHotel;
+
+  /// No description provided for @addHotel.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah hotel'**
+  String get addHotel;
+
+  /// No description provided for @save.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan'**
+  String get save;
+
+  /// No description provided for @saveHotel.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan hotel'**
+  String get saveHotel;
+
+  /// No description provided for @deleteHotel.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus hotel'**
+  String get deleteHotel;
+
+  /// No description provided for @confirmDeleteHotel.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus \"{name}\" secara permanen?'**
+  String confirmDeleteHotel(Object name);
+
+  /// No description provided for @photos.
+  ///
+  /// In id, this message translates to:
+  /// **'Foto'**
+  String get photos;
+
+  /// No description provided for @addPhoto.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah foto'**
+  String get addPhoto;
+
+  /// No description provided for @cover.
+  ///
+  /// In id, this message translates to:
+  /// **'Sampul'**
+  String get cover;
+
+  /// No description provided for @photoCoverHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Foto pertama menjadi sampul. Ketuk foto untuk menjadikannya sampul.'**
+  String get photoCoverHint;
+
+  /// No description provided for @details.
+  ///
+  /// In id, this message translates to:
+  /// **'Detail'**
+  String get details;
+
+  /// No description provided for @hotelName.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama hotel'**
+  String get hotelName;
+
+  /// No description provided for @requiredField.
+  ///
+  /// In id, this message translates to:
+  /// **'Kolom ini wajib diisi'**
+  String get requiredField;
+
+  /// No description provided for @category.
+  ///
+  /// In id, this message translates to:
+  /// **'Kategori'**
+  String get category;
+
+  /// No description provided for @description.
+  ///
+  /// In id, this message translates to:
+  /// **'Deskripsi'**
+  String get description;
+
+  /// No description provided for @pickLocationOnMap.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih lokasi di peta'**
+  String get pickLocationOnMap;
+
+  /// No description provided for @changeLocation.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah lokasi ({lat}, {lng})'**
+  String changeLocation(Object lat, Object lng);
+
+  /// No description provided for @address.
+  ///
+  /// In id, this message translates to:
+  /// **'Alamat'**
+  String get address;
+
+  /// No description provided for @city.
+  ///
+  /// In id, this message translates to:
+  /// **'Kota'**
+  String get city;
+
+  /// No description provided for @province.
+  ///
+  /// In id, this message translates to:
+  /// **'Provinsi'**
+  String get province;
+
+  /// No description provided for @muslimFriendly.
+  ///
+  /// In id, this message translates to:
+  /// **'Ramah Muslim'**
+  String get muslimFriendly;
+
+  /// No description provided for @familyRoomSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tersedia kamar terhubung'**
+  String get familyRoomSubtitle;
+
+  /// No description provided for @halalBreakfastSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Prasmanan bersertifikat halal'**
+  String get halalBreakfastSubtitle;
+
+  /// No description provided for @noteOptional.
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan (opsional)'**
+  String get noteOptional;
+
+  /// No description provided for @prayerFacilities.
+  ///
+  /// In id, this message translates to:
+  /// **'Fasilitas salat'**
+  String get prayerFacilities;
+
+  /// No description provided for @qiblaDirection.
+  ///
+  /// In id, this message translates to:
+  /// **'Arah kiblat (0–359°)'**
+  String get qiblaDirection;
+
+  /// No description provided for @qiblaRangeError.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan 0–359'**
+  String get qiblaRangeError;
+
+  /// No description provided for @general.
+  ///
+  /// In id, this message translates to:
+  /// **'Umum'**
+  String get general;
+
+  /// No description provided for @pricePerNightIdr.
+  ///
+  /// In id, this message translates to:
+  /// **'Harga per malam (IDR)'**
+  String get pricePerNightIdr;
+
+  /// No description provided for @navigationUrl.
+  ///
+  /// In id, this message translates to:
+  /// **'URL navigasi'**
+  String get navigationUrl;
+
+  /// No description provided for @featured.
+  ///
+  /// In id, this message translates to:
+  /// **'Unggulan'**
+  String get featured;
+
+  /// No description provided for @featuredSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tampilkan di urutan teratas'**
+  String get featuredSubtitle;
+
+  /// No description provided for @active.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktif'**
+  String get active;
+
+  /// No description provided for @activeSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Terlihat oleh wisatawan'**
+  String get activeSubtitle;
+
+  /// No description provided for @saveFailedWithError.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal menyimpan: {error}'**
+  String saveFailedWithError(Object error);
+
+  /// No description provided for @manageHotels.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelola hotel'**
+  String get manageHotels;
+
+  /// No description provided for @hidden.
+  ///
+  /// In id, this message translates to:
+  /// **'Tersembunyi'**
+  String get hidden;
+
+  /// No description provided for @editHotelSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Foto, detail, lokasi, fasilitas'**
+  String get editHotelSubtitle;
+
+  /// No description provided for @viewDetail.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat detail'**
+  String get viewDetail;
+
+  /// No description provided for @viewDetailSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat tampilan seperti wisatawan'**
+  String get viewDetailSubtitle;
+
+  /// No description provided for @hideFromTravelers.
+  ///
+  /// In id, this message translates to:
+  /// **'Sembunyikan dari wisatawan'**
+  String get hideFromTravelers;
+
+  /// No description provided for @hideFromTravelersSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan data, hapus dari daftar'**
+  String get hideFromTravelersSubtitle;
+
+  /// No description provided for @showToTravelers.
+  ///
+  /// In id, this message translates to:
+  /// **'Tampilkan ke wisatawan'**
+  String get showToTravelers;
+
+  /// No description provided for @showToTravelersSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tampilkan kembali di daftar hotel'**
+  String get showToTravelersSubtitle;
+
+  /// No description provided for @removeFromFeatured.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus dari unggulan'**
+  String get removeFromFeatured;
+
+  /// No description provided for @removeFromFeaturedSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Berhenti menampilkan di urutan teratas'**
+  String get removeFromFeaturedSubtitle;
+
+  /// No description provided for @setAsFeatured.
+  ///
+  /// In id, this message translates to:
+  /// **'Jadikan unggulan'**
+  String get setAsFeatured;
+
+  /// No description provided for @setAsFeaturedSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tampilkan di urutan teratas daftar'**
+  String get setAsFeaturedSubtitle;
+
+  /// No description provided for @deleteHotelSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Permanen. Item menu juga ikut terhapus.'**
+  String get deleteHotelSubtitle;
+
+  /// No description provided for @filters.
+  ///
+  /// In id, this message translates to:
+  /// **'Filter'**
+  String get filters;
+
+  /// No description provided for @distanceFromYou.
+  ///
+  /// In id, this message translates to:
+  /// **'Jarak dari Anda'**
+  String get distanceFromYou;
+
+  /// No description provided for @withinKm.
+  ///
+  /// In id, this message translates to:
+  /// **'Dalam {km} km'**
+  String withinKm(Object km);
+
+  /// No description provided for @priceRange.
+  ///
+  /// In id, this message translates to:
+  /// **'Rentang harga'**
+  String get priceRange;
+
+  /// No description provided for @facilities.
+  ///
+  /// In id, this message translates to:
+  /// **'Fasilitas'**
+  String get facilities;
+
+  /// No description provided for @showHotelsCount.
+  ///
+  /// In id, this message translates to:
+  /// **'Tampilkan {count} hotel'**
+  String showHotelsCount(Object count);
 }
 
 class _AppLocalizationsDelegate

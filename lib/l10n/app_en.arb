@@ -106,6 +106,147 @@
   "featuredBadge": "Featured",
   "noHotelsFound": "No hotels found",
   "tryAdjustingSearchOrFilter": "Try adjusting your search or filter.",
-  "retry": "Retry"
-
+  "retry": "Retry",
+  "featuredDestinations": "Featured Destinations",
+  "seeAll": "See all",
+  "noFeaturedDestinations": "No featured destinations yet",
+  "nearbyFromYou": "Nearby from You",
+  "quickMenuDestination": "Destination",
+  "quickMenuRestaurant": "Restaurant",
+  "quickMenuHotels": "Hotels",
+  "quickMenuMasjid": "Masjid",
+  "quickMenuQibla": "Qibla",
+  "hotelCoordinatesUnavailable": "Hotel location coordinates are not available for routing.",
+  "hotelShareCopied": "\"{name}\" info copied to share.",
+  "@hotelShareCopied": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "restaurantMenuTitle": "Restaurant menu",
+  "hotelMenuEmpty": "No hotel food menu available yet.",
+  "halalBreakfastMenuLabel": "Halal breakfast menu",
+  "muslimFriendlySectionTitle": "Muslim-friendly",
+  "certifiedHalalBuffetAvailable": "Certified halal buffet available",
+  "halalBreakfastInfoUnavailable": "Halal breakfast info unavailable",
+  "familyRoomsTitle": "Family rooms",
+  "connectingRoomsForFamilies": "Connecting rooms for families",
+  "familyRoomInfoUnavailable": "Family room info unavailable",
+  "prayerFacilitiesTitle": "Prayer facilities",
+  "prayerRoomAvailable": "Prayer room available",
+  "qiblaWithDegree": "Qibla {deg}°",
+  "@qiblaWithDegree": {
+    "placeholders": {
+      "deg": { "type": "int" }
+    }
+  },
+  "qiblaDirectionTitle": "Qibla direction",
+  "qiblaArrowInEveryRoom": "Arrow in every room",
+  "aboutSectionTitle": "About",
+  "hotelDefaultDescription": "Muslim-friendly hotel with halal dining and comfortable family facilities.",
+  "showLess": "Show less",
+  "readMore": "Read more",
+  "viewRouteOnMap": "View route on map",
+  "getDirections": "Get directions",
+  "currentLocationError": "Failed to get your current location.",
+  "osmRouteLoadError": "Failed to load OSM route: {error}",
+  "@osmRouteLoadError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "findingBestRoute": "Finding best route...",
+  "distanceLabel": "Distance {distance}",
+  "@distanceLabel": {
+    "placeholders": {
+      "distance": {}
+    }
+  },
+  "centerRouteTooltip": "Center route",
+  "routeOptionLabel": "Route {index} · {duration} ({distance})",
+  "@routeOptionLabel": {
+    "placeholders": {
+      "index": { "type": "int" },
+      "duration": {},
+      "distance": {}
+    }
+  },
+  "editHotel": "Edit hotel",
+  "addHotel": "Add hotel",
+  "save": "Save",
+  "saveHotel": "Save hotel",
+  "deleteHotel": "Delete hotel",
+  "confirmDeleteHotel": "Delete \"{name}\" permanently?",
+  "photos": "Photos",
+  "addPhoto": "Add photo",
+  "cover": "Cover",
+  "photoCoverHint": "First photo is cover. Tap a photo to set cover.",
+  "details": "Details",
+  "hotelName": "Hotel name",
+  "requiredField": "This field is required",
+  "category": "Category",
+  "description": "Description",
+  "location": "Location",
+  "pickLocationOnMap": "Pick location on map",
+  "changeLocation": "Change location ({lat}, {lng})",
+  "@changeLocation": {
+    "placeholders": {
+      "lat": {},
+      "lng": {}
+    }
+  },
+  "address": "Address",
+  "city": "City",
+  "province": "Province",
+  "muslimFriendly": "Muslim-friendly",
+  "familyRoomSubtitle": "Connecting rooms available",
+  "halalBreakfastSubtitle": "Certified halal buffet",
+  "noteOptional": "Note (optional)",
+  "prayerFacilities": "Prayer facilities",
+  "qiblaDirection": "Qibla direction (0–359°)",
+  "qiblaRangeError": "Enter 0–359",
+  "general": "General",
+  "pricePerNightIdr": "Price per night (IDR)",
+  "navigationUrl": "Navigation URL",
+  "featured": "Featured",
+  "featuredSubtitle": "Show first on the home list",
+  "active": "Active",
+  "activeSubtitle": "Visible to travelers",
+  "saveFailedWithError": "Failed to save: {error}",
+  "@saveFailedWithError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "manageHotels": "Manage hotels",
+  "hidden": "Hidden",
+  "editHotelSubtitle": "Photos, details, location, facilities",
+  "viewDetail": "View detail",
+  "viewDetailSubtitle": "See it as a traveler does",
+  "hideFromTravelers": "Hide from travelers",
+  "hideFromTravelersSubtitle": "Keep the data, remove it from the list",
+  "showToTravelers": "Show to travelers",
+  "showToTravelersSubtitle": "Make it visible on the hotel list",
+  "removeFromFeatured": "Remove from featured",
+  "removeFromFeaturedSubtitle": "Stop showing it first on the home list",
+  "setAsFeatured": "Set as featured",
+  "setAsFeaturedSubtitle": "Highlight it first on the home list",
+  "deleteHotelSubtitle": "Permanent. Menu items are deleted too.",
+  "filters": "Filters",
+  "distanceFromYou": "Distance from you",
+  "withinKm": "Within {km} km",
+  "@withinKm": {
+    "placeholders": {
+      "km": {}
+    }
+  },
+  "priceRange": "Price range",
+  "facilities": "Facilities",
+  "category": "Category",
+  "showHotelsCount": "Show {count} hotels",
+  "@showHotelsCount": {
+    "placeholders": {
+      "count": {}
+    }
+  }
 }
