@@ -371,6 +371,48 @@
   "noDestinationDescription": "لا يوجد وصف متاح لهذه الوجهة حتى الآن.",
   "facilityPrayerRoom": "مصلى",
   "facilityRestaurant": "مطعم",
-  "facilityParkingArea": "موقف سيارات"
+  "facilityParkingArea": "موقف سيارات",
+  "searchHalalRestaurant": "ابحث عن مطعم حلال...",
+  "halalChip": "حلال",
+  "openNowChip": "مفتوح الآن",
+  "nearestChip": "الأقرب",
+  "noMatchingRestaurants": "لا توجد مطاعم مطابقة",
+  "editRestaurant": "تعديل المطعم",
+  "addRestaurant": "إضافة مطعم",
+  "restaurantPhotos": "صور المطعم",
+  "chooseRestaurantPhotos": "اختر صور المطعم",
+  "maxPhotosPerRestaurant": "الحد الأقصى {max} صور لكل مطعم",
+  "@maxPhotosPerRestaurant": {
+    "placeholders": {
+      "max": {}
+    }
+  },
+  "minOneRestaurantPhoto": "أضف صورة واحدة على الأقل للمطعم",
+  "confirmUpdateRestaurantContent": "هل أنت متأكد من رغبتك في تعديل بيانات هذا المطعم؟",
+  "restaurantName": "اسم المطعم",
+  "restaurantNameRequired": "لا يمكن أن يكون اسم المطعم فارغاً",
+  "halalStatus": "حالة الحلال",
+  "halalCertified": "معتمد حلال",
+  "halalSelfClaimed": "مطالب بالحلال",
+  "halalUnknown": "غير معروف",
+  "halalCertificateNumberHint": "رقم شهادة الحلال MUI / BPJPH (اختياري)",
+  "describeRestaurantHint": "صف الأطباق المميزة وأجواء المطعم...",
+  "restaurantMenuListTitle": "قائمة طعام المطعم",
+  "menusAddedCount": "تمت إضافة {count} قائمة",
+  "@menusAddedCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "addAndManageRestaurantMenu": "إضافة وإدارة قائمة المطعم",
+  "tapToOpenMenuListHint": "اضغط لفتح صفحة قائمة الطعام والإدخال",
+  "priceRangeAndOpeningHours": "نطاق الأسعار وساعات العمل",
+  "priceCategoryPerPersonOptional": "فئة السعر للشخص الواحد (اختياري)",
+  "priceTierBudget": "اقتصادي (< 25 ألف روبية)",
+  "priceTierMid": "متوسط (25–75 ألف روبية)",
+  "priceTierUpper": "أعلى من المتوسط (75–150 ألف روبية)",
+  "priceTierLuxury": "فاخر (> 150 ألف روبية)",
+  "hideRestaurantTemporarilySubtitle": "أوقف التشغيل لإخفاء المطعم مؤقتاً",
+  "featuredRestaurant": "مطعم مميز"
 
 }

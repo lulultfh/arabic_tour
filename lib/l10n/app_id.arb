@@ -373,7 +373,71 @@
   "noDestinationDescription": "Belum ada deskripsi untuk destinasi ini.",
   "facilityPrayerRoom": "Mushola",
   "facilityRestaurant": "Restoran",
-  "facilityParkingArea": "Area Parkir"
-
+  "facilityParkingArea": "Area Parkir",
+  "searchHalalRestaurant": "Cari restoran halal...",
+  "halalChip": "Halal",
+  "openNowChip": "Buka sekarang",
+  "nearestChip": "Terdekat",
+  "noMatchingRestaurants": "Belum ada restoran yang sesuai",
+  "editRestaurant": "Edit Restoran",
+  "addRestaurant": "Tambah Restoran",
+  "restaurantPhotos": "Foto Restoran",
+  "chooseRestaurantPhotos": "Pilih Foto Restoran",
+  "maxPhotosPerRestaurant": "Maksimal {max} foto per restoran",
+  "@maxPhotosPerRestaurant": {
+    "placeholders": {
+      "max": {}
+    }
+  },
+  "minOneRestaurantPhoto": "Tambahkan minimal 1 foto restoran",
+  "confirmUpdateRestaurantContent": "Apakah Anda yakin ingin mengubah data restoran ini?",
+  "restaurantName": "Nama Restoran",
+  "restaurantNameRequired": "Nama restoran tidak boleh kosong",
+  "halalStatus": "Status Halal",
+  "halalCertified": "Tersertifikasi Halal",
+  "halalSelfClaimed": "Klaim Halal",
+  "halalUnknown": "Belum Diketahui",
+  "halalCertificateNumberHint": "Nomor Sertifikat Halal MUI / BPJPH (Opsional)",
+  "describeRestaurantHint": "Ceritakan menu andalan & suasana restoran...",
+  "restaurantMenuListTitle": "Daftar Menu Restoran",
+  "menusAddedCount": "{count} Menu Ditambahkan",
+  "@menusAddedCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "addAndManageRestaurantMenu": "Tambah & Kelola Menu Restoran",
+  "tapToOpenMenuListHint": "Tap untuk membuka halaman daftar & pengisian menu",
+  "priceRangeAndOpeningHours": "Kisaran Harga & Jam Buka",
+  "priceCategoryPerPersonOptional": "Kategori Harga per Orang (Opsional)",
+  "priceTierBudget": "Terjangkau (< Rp 25rb)",
+  "priceTierMid": "Menengah (Rp 25rb–75rb)",
+  "priceTierUpper": "Atas (Rp 75rb–150rb)",
+  "priceTierLuxury": "Mewah (> Rp 150rb)",
+  "hideRestaurantTemporarilySubtitle": "Matikan untuk menyembunyikan restoran sementara",
+  "featuredRestaurant": "Restoran unggulan",
+  
+  "locationPermissionDenied": "Izin akses lokasi ditolak.",
+  "photoGalleryWithCount": "Galeri Foto ({count})",
+  "@photoGalleryWithCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "manageMenu": "Kelola Menu",
+  "viewAllMenu": "Lihat Semua Menu",
+  "noMenuForRestaurant": "Belum ada daftar menu untuk restoran ini.",
+  "manageAllMenuWithCount": "Kelola Semua Menu ({count})",
+  "@manageAllMenuWithCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "viewAllMenuWithCount": "Lihat Semua Menu ({count})",
+  "@viewAllMenuWithCount": {
+    "placeholders": {
+      "count": {}
+    }
+  }
 
 }

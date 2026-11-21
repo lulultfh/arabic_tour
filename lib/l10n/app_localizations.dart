@@ -1689,6 +1689,240 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Area Parkir'**
   String get facilityParkingArea;
+
+  /// No description provided for @searchHalalRestaurant.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari restoran halal...'**
+  String get searchHalalRestaurant;
+
+  /// No description provided for @halalChip.
+  ///
+  /// In id, this message translates to:
+  /// **'Halal'**
+  String get halalChip;
+
+  /// No description provided for @openNowChip.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka sekarang'**
+  String get openNowChip;
+
+  /// No description provided for @nearestChip.
+  ///
+  /// In id, this message translates to:
+  /// **'Terdekat'**
+  String get nearestChip;
+
+  /// No description provided for @noMatchingRestaurants.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada restoran yang sesuai'**
+  String get noMatchingRestaurants;
+
+  /// No description provided for @editRestaurant.
+  ///
+  /// In id, this message translates to:
+  /// **'Edit Restoran'**
+  String get editRestaurant;
+
+  /// No description provided for @addRestaurant.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah Restoran'**
+  String get addRestaurant;
+
+  /// No description provided for @restaurantPhotos.
+  ///
+  /// In id, this message translates to:
+  /// **'Foto Restoran'**
+  String get restaurantPhotos;
+
+  /// No description provided for @chooseRestaurantPhotos.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih Foto Restoran'**
+  String get chooseRestaurantPhotos;
+
+  /// No description provided for @maxPhotosPerRestaurant.
+  ///
+  /// In id, this message translates to:
+  /// **'Maksimal {max} foto per restoran'**
+  String maxPhotosPerRestaurant(Object max);
+
+  /// No description provided for @minOneRestaurantPhoto.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambahkan minimal 1 foto restoran'**
+  String get minOneRestaurantPhoto;
+
+  /// No description provided for @confirmUpdateRestaurantContent.
+  ///
+  /// In id, this message translates to:
+  /// **'Apakah Anda yakin ingin mengubah data restoran ini?'**
+  String get confirmUpdateRestaurantContent;
+
+  /// No description provided for @restaurantName.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama Restoran'**
+  String get restaurantName;
+
+  /// No description provided for @restaurantNameRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama restoran tidak boleh kosong'**
+  String get restaurantNameRequired;
+
+  /// No description provided for @halalStatus.
+  ///
+  /// In id, this message translates to:
+  /// **'Status Halal'**
+  String get halalStatus;
+
+  /// No description provided for @halalCertified.
+  ///
+  /// In id, this message translates to:
+  /// **'Tersertifikasi Halal'**
+  String get halalCertified;
+
+  /// No description provided for @halalSelfClaimed.
+  ///
+  /// In id, this message translates to:
+  /// **'Klaim Halal'**
+  String get halalSelfClaimed;
+
+  /// No description provided for @halalUnknown.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum Diketahui'**
+  String get halalUnknown;
+
+  /// No description provided for @halalCertificateNumberHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Nomor Sertifikat Halal MUI / BPJPH (Opsional)'**
+  String get halalCertificateNumberHint;
+
+  /// No description provided for @describeRestaurantHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Ceritakan menu andalan & suasana restoran...'**
+  String get describeRestaurantHint;
+
+  /// No description provided for @restaurantMenuListTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Daftar Menu Restoran'**
+  String get restaurantMenuListTitle;
+
+  /// No description provided for @menusAddedCount.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} Menu Ditambahkan'**
+  String menusAddedCount(Object count);
+
+  /// No description provided for @addAndManageRestaurantMenu.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah & Kelola Menu Restoran'**
+  String get addAndManageRestaurantMenu;
+
+  /// No description provided for @tapToOpenMenuListHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Tap untuk membuka halaman daftar & pengisian menu'**
+  String get tapToOpenMenuListHint;
+
+  /// No description provided for @priceRangeAndOpeningHours.
+  ///
+  /// In id, this message translates to:
+  /// **'Kisaran Harga & Jam Buka'**
+  String get priceRangeAndOpeningHours;
+
+  /// No description provided for @priceCategoryPerPersonOptional.
+  ///
+  /// In id, this message translates to:
+  /// **'Kategori Harga per Orang (Opsional)'**
+  String get priceCategoryPerPersonOptional;
+
+  /// No description provided for @priceTierBudget.
+  ///
+  /// In id, this message translates to:
+  /// **'Terjangkau (< Rp 25rb)'**
+  String get priceTierBudget;
+
+  /// No description provided for @priceTierMid.
+  ///
+  /// In id, this message translates to:
+  /// **'Menengah (Rp 25rb–75rb)'**
+  String get priceTierMid;
+
+  /// No description provided for @priceTierUpper.
+  ///
+  /// In id, this message translates to:
+  /// **'Atas (Rp 75rb–150rb)'**
+  String get priceTierUpper;
+
+  /// No description provided for @priceTierLuxury.
+  ///
+  /// In id, this message translates to:
+  /// **'Mewah (> Rp 150rb)'**
+  String get priceTierLuxury;
+
+  /// No description provided for @hideRestaurantTemporarilySubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Matikan untuk menyembunyikan restoran sementara'**
+  String get hideRestaurantTemporarilySubtitle;
+
+  /// No description provided for @featuredRestaurant.
+  ///
+  /// In id, this message translates to:
+  /// **'Restoran unggulan'**
+  String get featuredRestaurant;
+
+  /// No description provided for @locationPermissionDenied.
+  ///
+  /// In id, this message translates to:
+  /// **'Izin akses lokasi ditolak.'**
+  String get locationPermissionDenied;
+
+  /// No description provided for @photoGalleryWithCount.
+  ///
+  /// In id, this message translates to:
+  /// **'Galeri Foto ({count})'**
+  String photoGalleryWithCount(Object count);
+
+  /// No description provided for @manageMenu.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelola Menu'**
+  String get manageMenu;
+
+  /// No description provided for @viewAllMenu.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat Semua Menu'**
+  String get viewAllMenu;
+
+  /// No description provided for @noMenuForRestaurant.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada daftar menu untuk restoran ini.'**
+  String get noMenuForRestaurant;
+
+  /// No description provided for @manageAllMenuWithCount.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelola Semua Menu ({count})'**
+  String manageAllMenuWithCount(Object count);
+
+  /// No description provided for @viewAllMenuWithCount.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat Semua Menu ({count})'**
+  String viewAllMenuWithCount(Object count);
 }
 
 class _AppLocalizationsDelegate

@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:arabic_tour/bloc/restaurant/restaurant_bloc.dart';
 import 'package:arabic_tour/bloc/restaurant/restaurant_event.dart';
 import 'package:arabic_tour/bloc/restaurant/restaurant_state.dart';
@@ -12,6 +13,7 @@ import 'package:arabic_tour/data/models/restaurant_media_model.dart';
 import 'package:arabic_tour/data/models/restaurant_menu_item_model.dart';
 import 'package:arabic_tour/data/models/restaurant_model.dart';
 import 'package:arabic_tour/data/models/restaurant_photo_item.dart';
+import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:arabic_tour/ui/destination/location_picker_page.dart';
 import 'package:arabic_tour/ui/restaurant/menu/restaurant_menu_list_page.dart';
 import 'package:flutter/material.dart';
@@ -20,23 +22,33 @@ import 'package:image_picker/image_picker.dart';
 
 class HalalStatusOption {
   final String value;
-  final String label;
+  final String Function(AppLocalizations l10n) labelBuilder;
   final Color activeColor;
 
   const HalalStatusOption({
     required this.value,
-    required this.label,
+    required this.labelBuilder,
     required this.activeColor,
   });
 }
 
 class PriceRangeOption {
   final String value;
-  final String label;
+  final String Function(AppLocalizations l10n) labelBuilder;
 
   const PriceRangeOption({
     required this.value,
-    required this.label,
+    required this.labelBuilder,
+  });
+}
+
+class OperationalDayOption {
+  final String value;
+  final String Function(AppLocalizations l10n) labelBuilder;
+
+  const OperationalDayOption({
+    required this.value,
+    required this.labelBuilder,
   });
 }
 
@@ -61,36 +73,60 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
   static const int _maxPhotos = 8;
   static const Color _softBorder = Color(0xFFD6CEC8);
 
-  static const List<HalalStatusOption> _halalOptions = [
+  static final List<HalalStatusOption> _halalOptions = [
     HalalStatusOption(
       value: 'certified',
-      label: 'Tersertifikasi Halal',
-      activeColor: Color(0xFF1E8E3E),
+      labelBuilder: (l10n) => l10n.halalCertified,
+      activeColor: const Color(0xFF1E8E3E),
     ),
     HalalStatusOption(
       value: 'self_claimed',
-      label: 'Klaim Halal',
+      labelBuilder: (l10n) => l10n.halalSelfClaimed,
       activeColor: AppColors.mediumBrown,
     ),
     HalalStatusOption(
       value: 'unknown',
-      label: 'Belum Diketahui',
-      activeColor: Color(0xFF6B625E),
+      labelBuilder: (l10n) => l10n.halalUnknown,
+      activeColor: const Color(0xFF6B625E),
     ),
   ];
 
-  static const List<String> _operationalDaysOptions = [
-    'Setiap Hari',
-    'Senin - Minggu',
-    'Senin - Jumat',
-    'Sabtu - Minggu',
+  static final List<OperationalDayOption> _operationalDaysOptions = [
+    OperationalDayOption(
+      value: 'Setiap Hari',
+      labelBuilder: (l10n) => l10n.everyDay,
+    ),
+    OperationalDayOption(
+      value: 'Senin - Minggu',
+      labelBuilder: (l10n) => l10n.mondayToSunday,
+    ),
+    OperationalDayOption(
+      value: 'Senin - Jumat',
+      labelBuilder: (l10n) => l10n.mondayToFriday,
+    ),
+    OperationalDayOption(
+      value: 'Sabtu - Minggu',
+      labelBuilder: (l10n) => l10n.saturdayToSunday,
+    ),
   ];
 
-  static const List<PriceRangeOption> _priceRangeOptions = [
-    PriceRangeOption(value: r'$', label: 'Terjangkau (< Rp 25rb)'),
-    PriceRangeOption(value: r'$$', label: 'Menengah (Rp 25rb–75rb)'),
-    PriceRangeOption(value: r'$$$', label: 'Atas (Rp 75rb–150rb)'),
-    PriceRangeOption(value: r'$$$$', label: 'Mewah (> Rp 150rb)'),
+  static final List<PriceRangeOption> _priceRangeOptions = [
+    PriceRangeOption(
+      value: r'$',
+      labelBuilder: (l10n) => l10n.priceTierBudget,
+    ),
+    PriceRangeOption(
+      value: r'$$',
+      labelBuilder: (l10n) => l10n.priceTierMid,
+    ),
+    PriceRangeOption(
+      value: r'$$$',
+      labelBuilder: (l10n) => l10n.priceTierUpper,
+    ),
+    PriceRangeOption(
+      value: r'$$$$',
+      labelBuilder: (l10n) => l10n.priceTierLuxury,
+    ),
   ];
 
   String? _selectedPriceRange;
@@ -177,7 +213,8 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
     } else {
       _is24Hours = false;
       final days = hours['days']?.toString();
-      if (days != null && _operationalDaysOptions.contains(days)) {
+      if (days != null &&
+          _operationalDaysOptions.any((opt) => opt.value == days)) {
         _selectedDays = days;
       }
       _openTime = _parseTime(hours['open']?.toString()) ?? _openTime;
@@ -231,6 +268,7 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
     final remaining = _maxPhotos - _photos.length;
     if (remaining <= 0) return;
 
+    final l10n = AppLocalizations.of(context)!;
     final picked = await ImagePicker().pickMultiImage(
       imageQuality: 70,
       maxWidth: 1600,
@@ -247,7 +285,7 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
 
     if (picked.length > remaining) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Maksimal $_maxPhotos foto per restoran')),
+        SnackBar(content: Text(l10n.maxPhotosPerRestaurant(_maxPhotos))),
       );
     }
   }
@@ -360,11 +398,12 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
   }
 
   Future<void> _onSubmit() async {
+    final l10n = AppLocalizations.of(context)!;
     if (!_formKey.currentState!.validate()) return;
 
     if (_photos.isEmpty && !isEditMode) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Tambahkan minimal 1 foto restoran')),
+        SnackBar(content: Text(l10n.minOneRestaurantPhoto)),
       );
       return;
     }
@@ -372,9 +411,9 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
     if (isEditMode) {
       final confirmed = await CustomAlertDialog.showConfirmDialog(
         context: context,
-        title: 'Simpan Perubahan',
-        content: 'Apakah Anda yakin ingin mengubah data restoran ini?',
-        confirmText: 'Ya, Ubah',
+        title: l10n.saveChanges,
+        content: l10n.confirmUpdateRestaurantContent,
+        confirmText: l10n.confirmYesUpdate,
       );
       if (confirmed != true || !mounted) return;
     }
@@ -495,7 +534,7 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
     );
   }
 
-  Widget _buildPhotoSection() {
+  Widget _buildPhotoSection(AppLocalizations l10n) {
     if (_photos.isEmpty) {
       return GestureDetector(
         onTap: _pickImages,
@@ -507,26 +546,26 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: _softBorder),
           ),
-          child: const Column(
+          child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
+              const Icon(
                 Icons.add_photo_alternate_outlined,
                 size: 36,
                 color: AppColors.darkRed,
               ),
-              SizedBox(height: 8),
+              const SizedBox(height: 8),
               Text(
-                'Pilih Foto Restoran',
-                style: TextStyle(
+                l10n.chooseRestaurantPhotos,
+                style: const TextStyle(
                   fontWeight: FontWeight.w600,
                   color: Colors.black87,
                 ),
               ),
-              SizedBox(height: 2),
+              const SizedBox(height: 2),
               Text(
-                'Bisa memilih beberapa foto sekaligus (maks. $_maxPhotos)',
-                style: TextStyle(fontSize: 12, color: Colors.black54),
+                l10n.pickMultiplePhotosHint(_maxPhotos),
+                style: const TextStyle(fontSize: 12, color: Colors.black54),
               ),
             ],
           ),
@@ -544,21 +583,22 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: _photos.length + (canAdd ? 1 : 0),
-            separatorBuilder: (_, __) => const SizedBox(width: 10),
-            itemBuilder: (_, i) =>
-                i == _photos.length ? _buildAddTile() : _buildPhotoTile(i),
+            separatorBuilder: (_, _) => const SizedBox(width: 10),
+            itemBuilder: (_, i) => i == _photos.length
+                ? _buildAddTile(l10n)
+                : _buildPhotoTile(i, l10n),
           ),
         ),
         const SizedBox(height: 8),
         Text(
-          '${_photos.length}/$_maxPhotos foto · Foto pertama menjadi sampul. Ketuk foto lain untuk menjadikannya sampul.',
+          '${_photos.length}/$_maxPhotos · ${l10n.photoCoverHint}',
           style: const TextStyle(fontSize: 12, color: Colors.black54),
         ),
       ],
     );
   }
 
-  Widget _buildAddTile() {
+  Widget _buildAddTile(AppLocalizations l10n) {
     return GestureDetector(
       onTap: _pickImages,
       child: Container(
@@ -569,14 +609,17 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: _softBorder),
         ),
-        child: const Column(
+        child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.add_photo_alternate_outlined, color: AppColors.darkRed),
-            SizedBox(height: 4),
+            const Icon(
+              Icons.add_photo_alternate_outlined,
+              color: AppColors.darkRed,
+            ),
+            const SizedBox(height: 4),
             Text(
-              'Tambah',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+              l10n.addRestaurant,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
             ),
           ],
         ),
@@ -584,7 +627,7 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
     );
   }
 
-  Widget _buildPhotoTile(int index) {
+  Widget _buildPhotoTile(int index, AppLocalizations l10n) {
     final item = _photos[index];
     final isCover = index == 0;
 
@@ -610,7 +653,7 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
                   : Image.network(
                       item.url!,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) =>
+                      errorBuilder: (_, _, _) =>
                           Container(color: Colors.black12),
                     ),
               if (isCover)
@@ -626,9 +669,9 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
                       color: AppColors.mediumBrown,
                       borderRadius: BorderRadius.circular(5),
                     ),
-                    child: const Text(
-                      'Sampul',
-                      style: TextStyle(
+                    child: Text(
+                      l10n.cover,
+                      style: const TextStyle(
                         color: Colors.white,
                         fontSize: 10,
                         fontWeight: FontWeight.w600,
@@ -645,7 +688,7 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
                     width: 22,
                     height: 22,
                     decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.6),
+                      color: Colors.black.withValues(alpha: 0.6),
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: const Icon(
@@ -663,17 +706,17 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
     );
   }
 
-  Widget _buildHalalStatusChips() {
+  Widget _buildHalalStatusChips(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _fieldLabel('Status Halal'),
+        _fieldLabel(l10n.halalStatus),
         GlassCategoryChips(
           padding: EdgeInsets.zero,
           items: _halalOptions
               .map(
                 (opt) => GlassChipItem(
-                  label: opt.label,
+                  label: opt.labelBuilder(l10n),
                   isSelected: _selectedHalalStatus == opt.value,
                   activeColor: opt.activeColor,
                   onTap: () => setState(() => _selectedHalalStatus = opt.value),
@@ -685,17 +728,17 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
     );
   }
 
-  Widget _buildPriceRangeChips() {
+  Widget _buildPriceRangeChips(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _fieldLabel('Kategori Harga per Orang (Opsional)'),
+        _fieldLabel(l10n.priceCategoryPerPersonOptional),
         GlassCategoryChips(
           padding: EdgeInsets.zero,
           items: _priceRangeOptions
               .map(
                 (opt) => GlassChipItem(
-                  label: opt.label,
+                  label: opt.labelBuilder(l10n),
                   isSelected: _selectedPriceRange == opt.value,
                   activeColor: AppColors.mediumBrown,
                   onTap: () {
@@ -712,15 +755,17 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
     );
   }
 
-  Widget _buildMenuNavigationSection() {
+  Widget _buildMenuNavigationSection(AppLocalizations l10n) {
     final hasMenus = _menuItems.isNotEmpty;
-    final previewNames =
-        _menuItems.take(3).map((m) => m.localizedName('id')).join(', ');
+    final previewNames = _menuItems
+        .take(3)
+        .map((m) => m.localizedName(l10n.localeName))
+        .join(', ');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionTitle('Daftar Menu Restoran'),
+        _sectionTitle(l10n.restaurantMenuListTitle),
         InkWell(
           onTap: _openMenuListPage,
           borderRadius: BorderRadius.circular(12),
@@ -739,7 +784,7 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: AppColors.darkRed.withOpacity(0.1),
+                    color: AppColors.darkRed.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Icon(
@@ -754,8 +799,8 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
                     children: [
                       Text(
                         hasMenus
-                            ? '${_menuItems.length} Menu Ditambahkan'
-                            : 'Tambah & Kelola Menu Restoran',
+                            ? l10n.menusAddedCount(_menuItems.length)
+                            : l10n.addAndManageRestaurantMenu,
                         style: const TextStyle(
                           fontWeight: FontWeight.w600,
                           fontSize: 14,
@@ -764,9 +809,7 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        hasMenus
-                            ? previewNames
-                            : 'Tap untuk membuka halaman daftar & pengisian menu',
+                        hasMenus ? previewNames : l10n.tapToOpenMenuListHint,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -788,13 +831,13 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
     );
   }
 
-  Widget _buildLocationSection() {
+  Widget _buildLocationSection(AppLocalizations l10n) {
     final hasCoordinates = _latitude != null && _longitude != null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionTitle('Lokasi & Alamat'),
+        _sectionTitle(l10n.locationAndAddress),
         InkWell(
           onTap: _openMapPicker,
           borderRadius: BorderRadius.circular(12),
@@ -813,7 +856,7 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: AppColors.darkRed.withOpacity(0.1),
+                    color: AppColors.darkRed.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Icon(
@@ -828,8 +871,8 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
                     children: [
                       Text(
                         hasCoordinates
-                            ? 'Titik Koordinat Dipilih'
-                            : 'Pilih Titik Lokasi di OpenStreetMap',
+                            ? l10n.coordinatesSelected
+                            : l10n.pickOnOpenStreetMap,
                         style: const TextStyle(
                           fontWeight: FontWeight.w600,
                           fontSize: 14,
@@ -839,8 +882,11 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
                       const SizedBox(height: 2),
                       Text(
                         hasCoordinates
-                            ? 'Lat: ${_latitude!.toStringAsFixed(5)}, Lng: ${_longitude!.toStringAsFixed(5)}'
-                            : 'Tap untuk menandai titik peta & isi alamat otomatis',
+                            ? l10n.coordinatesLatLng(
+                                _latitude!.toStringAsFixed(5),
+                                _longitude!.toStringAsFixed(5),
+                              )
+                            : l10n.tapMapToFillAddressHint,
                         style: TextStyle(
                           fontSize: 12,
                           color: hasCoordinates
@@ -859,35 +905,35 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
         const SizedBox(height: 12),
         CustomTextField(
           controller: _addressController,
-          hintText: 'Alamat Lengkap / Nama Jalan',
+          hintText: l10n.address,
           prefixIcon: Icons.signpost_outlined,
           borderColor: _softBorder,
           minLines: 1,
           maxLines: 2,
           validator: (val) => val == null || val.trim().isEmpty
-              ? 'Alamat jalan tidak boleh kosong'
+              ? l10n.streetAddressRequired
               : null,
         ),
         const SizedBox(height: 12),
         CustomTextField(
           controller: _cityController,
-          hintText: 'Kota / Kabupaten',
+          hintText: l10n.city,
           prefixIcon: Icons.location_city,
           borderColor: _softBorder,
           validator: (val) =>
-              val == null || val.trim().isEmpty ? 'Kota wajib diisi' : null,
+              val == null || val.trim().isEmpty ? l10n.requiredField : null,
         ),
         const SizedBox(height: 12),
         CustomTextField(
           controller: _provinceController,
-          hintText: 'Provinsi',
+          hintText: l10n.province,
           prefixIcon: Icons.map,
           borderColor: _softBorder,
         ),
         const SizedBox(height: 12),
         CustomTextField(
           controller: _countryController,
-          hintText: 'Negara',
+          hintText: l10n.city,
           prefixIcon: Icons.public,
           borderColor: _softBorder,
         ),
@@ -895,7 +941,7 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
     );
   }
 
-  Widget _buildOpeningHoursSection() {
+  Widget _buildOpeningHoursSection(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -910,10 +956,10 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
             children: [
               const Icon(Icons.access_time, color: AppColors.darkRed, size: 20),
               const SizedBox(width: 10),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Jam Operasional',
-                  style: TextStyle(
+                  l10n.openingHours,
+                  style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                     color: Colors.black87,
@@ -922,11 +968,11 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
               ),
               Switch(
                 value: _is24Hours,
-                activeColor: AppColors.mediumBrown,
+                activeTrackColor: AppColors.mediumBrown,
                 onChanged: (val) => setState(() => _is24Hours = val),
               ),
               Text(
-                _is24Hours ? '24 Jam' : 'Atur Jam',
+                _is24Hours ? l10n.hours24 : l10n.setHours,
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -938,14 +984,14 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
           if (!_is24Hours) ...[
             const Divider(height: 20),
             DropdownButtonFormField<String>(
-              value: _selectedDays,
+              initialValue: _selectedDays,
               style: const TextStyle(
                 color: Colors.black87,
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
               ),
               decoration: InputDecoration(
-                labelText: 'Hari Operasional',
+                labelText: l10n.operationalDays,
                 labelStyle: const TextStyle(color: AppColors.darkOlive),
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 14,
@@ -960,7 +1006,12 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
                 ),
               ),
               items: _operationalDaysOptions
-                  .map((day) => DropdownMenuItem(value: day, child: Text(day)))
+                  .map(
+                    (opt) => DropdownMenuItem(
+                      value: opt.value,
+                      child: Text(opt.labelBuilder(l10n)),
+                    ),
+                  )
                   .toList(),
               onChanged: (val) {
                 if (val != null) setState(() => _selectedDays = val);
@@ -985,9 +1036,9 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'Jam Buka',
-                            style: TextStyle(
+                          Text(
+                            l10n.openTime,
+                            style: const TextStyle(
                               fontSize: 12,
                               color: Colors.black54,
                             ),
@@ -1023,9 +1074,9 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'Jam Tutup',
-                            style: TextStyle(
+                          Text(
+                            l10n.closeTime,
+                            style: const TextStyle(
                               fontSize: 12,
                               color: Colors.black54,
                             ),
@@ -1052,7 +1103,7 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
     );
   }
 
-  Widget _buildSettingsCard() {
+  Widget _buildSettingsCard(AppLocalizations l10n) {
     return Material(
       color: Colors.white,
       clipBehavior: Clip.antiAlias,
@@ -1063,30 +1114,30 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
       child: Column(
         children: [
           SwitchListTile(
-            title: const Text(
-              'Tampilkan ke pengguna',
-              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+            title: Text(
+              l10n.showToUsers,
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
             ),
-            subtitle: const Text(
-              'Matikan untuk menyembunyikan restoran sementara',
-              style: TextStyle(fontSize: 12),
+            subtitle: Text(
+              l10n.hideRestaurantTemporarilySubtitle,
+              style: const TextStyle(fontSize: 12),
             ),
             value: _isActive,
-            activeColor: AppColors.mediumBrown,
+            activeTrackColor: AppColors.mediumBrown,
             onChanged: (v) => setState(() => _isActive = v),
           ),
           const Divider(height: 1),
           SwitchListTile(
-            title: const Text(
-              'Restoran unggulan',
-              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+            title: Text(
+              l10n.featuredRestaurant,
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
             ),
-            subtitle: const Text(
-              'Muncul lebih dulu di bagian atas daftar',
-              style: TextStyle(fontSize: 12),
+            subtitle: Text(
+              l10n.featuredSubtitle,
+              style: const TextStyle(fontSize: 12),
             ),
             value: _isFeatured,
-            activeColor: AppColors.mediumBrown,
+            activeTrackColor: AppColors.mediumBrown,
             onChanged: (v) => setState(() => _isFeatured = v),
           ),
         ],
@@ -1096,11 +1147,13 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
       backgroundColor: const Color(0xFFEBE5E3),
       appBar: AppBar(
         title: Text(
-          isEditMode ? 'Edit Restoran' : 'Tambah Restoran',
+          isEditMode ? l10n.editRestaurant : l10n.addRestaurant,
           style: const TextStyle(color: Colors.black87),
         ),
         backgroundColor: Colors.transparent,
@@ -1133,60 +1186,60 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _sectionTitle('Foto Restoran'),
-                  _buildPhotoSection(),
+                  _sectionTitle(l10n.restaurantPhotos),
+                  _buildPhotoSection(l10n),
                   const SizedBox(height: 24),
 
-                  _sectionTitle('Informasi Dasar'),
+                  _sectionTitle(l10n.basicInformation),
                   CustomTextField(
                     controller: _nameIdController,
-                    hintText: 'Nama Restoran',
+                    hintText: l10n.restaurantName,
                     prefixIcon: Icons.restaurant,
                     borderColor: _softBorder,
                     validator: (val) => val == null || val.trim().isEmpty
-                        ? 'Nama restoran tidak boleh kosong'
+                        ? l10n.restaurantNameRequired
                         : null,
                   ),
                   const SizedBox(height: 16),
-                  _buildHalalStatusChips(),
+                  _buildHalalStatusChips(l10n),
                   if (_selectedHalalStatus == 'certified') ...[
                     const SizedBox(height: 12),
                     CustomTextField(
                       controller: _halalCertController,
-                      hintText: 'Nomor Sertifikat Halal MUI / BPJPH (Opsional)',
+                      hintText: l10n.halalCertificateNumberHint,
                       prefixIcon: Icons.verified_outlined,
                       borderColor: _softBorder,
                     ),
                   ],
                   const SizedBox(height: 16),
-                  _fieldLabel('Deskripsi'),
+                  _fieldLabel(l10n.description),
                   CustomTextField(
                     controller: _descIdController,
-                    hintText: 'Ceritakan menu andalan & suasana restoran...',
+                    hintText: l10n.describeRestaurantHint,
                     borderColor: _softBorder,
                     minLines: 3,
                     maxLines: 5,
                   ),
                   const SizedBox(height: 24),
 
-                  _buildMenuNavigationSection(),
+                  _buildMenuNavigationSection(l10n),
                   const SizedBox(height: 24),
 
-                  _buildLocationSection(),
+                  _buildLocationSection(l10n),
                   const SizedBox(height: 24),
 
-                  _sectionTitle('Kisaran Harga & Jam Buka'),
-                  _buildPriceRangeChips(),
+                  _sectionTitle(l10n.priceRangeAndOpeningHours),
+                  _buildPriceRangeChips(l10n),
                   const SizedBox(height: 12),
-                  _buildOpeningHoursSection(),
+                  _buildOpeningHoursSection(l10n),
                   const SizedBox(height: 24),
 
-                  _sectionTitle('Pengaturan'),
-                  _buildSettingsCard(),
+                  _sectionTitle(l10n.settings),
+                  _buildSettingsCard(l10n),
                   const SizedBox(height: 28),
 
                   PrimaryButton(
-                    text: isEditMode ? 'Simpan Perubahan' : 'Tambah Restoran',
+                    text: isEditMode ? l10n.saveChanges : l10n.addRestaurant,
                     isLoading: isLoading,
                     icon: isEditMode ? Icons.save : Icons.add,
                     onPressed: _onSubmit,

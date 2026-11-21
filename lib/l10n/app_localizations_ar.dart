@@ -864,4 +864,135 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get facilityParkingArea => 'موقف سيارات';
+
+  @override
+  String get searchHalalRestaurant => 'ابحث عن مطعم حلال...';
+
+  @override
+  String get halalChip => 'حلال';
+
+  @override
+  String get openNowChip => 'مفتوح الآن';
+
+  @override
+  String get nearestChip => 'الأقرب';
+
+  @override
+  String get noMatchingRestaurants => 'لا توجد مطاعم مطابقة';
+
+  @override
+  String get editRestaurant => 'تعديل المطعم';
+
+  @override
+  String get addRestaurant => 'إضافة مطعم';
+
+  @override
+  String get restaurantPhotos => 'صور المطعم';
+
+  @override
+  String get chooseRestaurantPhotos => 'اختر صور المطعم';
+
+  @override
+  String maxPhotosPerRestaurant(Object max) {
+    return 'الحد الأقصى $max صور لكل مطعم';
+  }
+
+  @override
+  String get minOneRestaurantPhoto => 'أضف صورة واحدة على الأقل للمطعم';
+
+  @override
+  String get confirmUpdateRestaurantContent =>
+      'هل أنت متأكد من رغبتك في تعديل بيانات هذا المطعم؟';
+
+  @override
+  String get restaurantName => 'اسم المطعم';
+
+  @override
+  String get restaurantNameRequired => 'لا يمكن أن يكون اسم المطعم فارغاً';
+
+  @override
+  String get halalStatus => 'حالة الحلال';
+
+  @override
+  String get halalCertified => 'معتمد حلال';
+
+  @override
+  String get halalSelfClaimed => 'مطالب بالحلال';
+
+  @override
+  String get halalUnknown => 'غير معروف';
+
+  @override
+  String get halalCertificateNumberHint =>
+      'رقم شهادة الحلال MUI / BPJPH (اختياري)';
+
+  @override
+  String get describeRestaurantHint => 'صف الأطباق المميزة وأجواء المطعم...';
+
+  @override
+  String get restaurantMenuListTitle => 'قائمة طعام المطعم';
+
+  @override
+  String menusAddedCount(Object count) {
+    return 'تمت إضافة $count قائمة';
+  }
+
+  @override
+  String get addAndManageRestaurantMenu => 'إضافة وإدارة قائمة المطعم';
+
+  @override
+  String get tapToOpenMenuListHint => 'اضغط لفتح صفحة قائمة الطعام والإدخال';
+
+  @override
+  String get priceRangeAndOpeningHours => 'نطاق الأسعار وساعات العمل';
+
+  @override
+  String get priceCategoryPerPersonOptional =>
+      'فئة السعر للشخص الواحد (اختياري)';
+
+  @override
+  String get priceTierBudget => 'اقتصادي (< 25 ألف روبية)';
+
+  @override
+  String get priceTierMid => 'متوسط (25–75 ألف روبية)';
+
+  @override
+  String get priceTierUpper => 'أعلى من المتوسط (75–150 ألف روبية)';
+
+  @override
+  String get priceTierLuxury => 'فاخر (> 150 ألف روبية)';
+
+  @override
+  String get hideRestaurantTemporarilySubtitle =>
+      'أوقف التشغيل لإخفاء المطعم مؤقتاً';
+
+  @override
+  String get featuredRestaurant => 'مطعم مميز';
+
+  @override
+  String get locationPermissionDenied => 'Izin akses lokasi ditolak.';
+
+  @override
+  String photoGalleryWithCount(Object count) {
+    return 'Galeri Foto ($count)';
+  }
+
+  @override
+  String get manageMenu => 'Kelola Menu';
+
+  @override
+  String get viewAllMenu => 'Lihat Semua Menu';
+
+  @override
+  String get noMenuForRestaurant => 'Belum ada daftar menu untuk restoran ini.';
+
+  @override
+  String manageAllMenuWithCount(Object count) {
+    return 'Kelola Semua Menu ($count)';
+  }
+
+  @override
+  String viewAllMenuWithCount(Object count) {
+    return 'Lihat Semua Menu ($count)';
+  }
 }

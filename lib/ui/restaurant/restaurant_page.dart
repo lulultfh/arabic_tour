@@ -6,6 +6,7 @@ import 'package:arabic_tour/core/widget/category_chip.dart';
 import 'package:arabic_tour/core/widget/restaurant_card.dart';
 import 'package:arabic_tour/core/widget/search_bar.dart';
 import 'package:arabic_tour/data/models/restaurant_model.dart';
+import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:arabic_tour/ui/restaurant/restaurant_detail_page.dart';
 import 'package:arabic_tour/ui/restaurant/restaurant_form_page.dart';
 import 'package:flutter/material.dart';
@@ -122,9 +123,10 @@ class _RestaurantPageState extends State<RestaurantPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final mapsState = context.watch<MapsBloc>().state;
     final cityName =
-        mapsState is MapsLoadSuccess ? mapsState.cityName : 'Lokasi';
+        mapsState is MapsLoadSuccess ? mapsState.cityName : l10n.location;
     final userLocation =
         mapsState is MapsLoadSuccess ? mapsState.userLocation : null;
     final canPop = Navigator.canPop(context);
@@ -171,10 +173,10 @@ class _RestaurantPageState extends State<RestaurantPage> {
                     ),
                     const SizedBox(width: 12),
                   ],
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Restaurant',
-                      style: TextStyle(
+                      l10n.facilityRestaurant,
+                      style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
                         color: Color(0xFF1A1A1A),
@@ -189,7 +191,7 @@ class _RestaurantPageState extends State<RestaurantPage> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: CustomSearchBar(
                 locationText: cityName,
-                hintText: 'Cari restoran halal...',
+                hintText: l10n.searchHalalRestaurant,
                 controller: _searchController,
                 onChanged: (_) => setState(() {}),
                 onSubmitted: (_) => _fetchData(isRefresh: true),
@@ -207,7 +209,7 @@ class _RestaurantPageState extends State<RestaurantPage> {
             GlassCategoryChips(
               items: [
                 GlassChipItem(
-                  label: 'Halal',
+                  label: l10n.halalChip,
                   icon: Icons.verified_rounded,
                   isSelected: _onlyHalal,
                   activeColor: const Color(0xFF1E8E3E),
@@ -217,13 +219,13 @@ class _RestaurantPageState extends State<RestaurantPage> {
                   },
                 ),
                 GlassChipItem(
-                  label: 'Buka sekarang',
+                  label: l10n.openNowChip,
                   icon: Icons.access_time_rounded,
                   isSelected: _onlyOpenNow,
                   onTap: () => setState(() => _onlyOpenNow = !_onlyOpenNow),
                 ),
                 GlassChipItem(
-                  label: 'Terdekat',
+                  label: l10n.nearestChip,
                   icon: Icons.near_me_rounded,
                   isSelected: _sortNearest,
                   onTap: () {
@@ -234,7 +236,7 @@ class _RestaurantPageState extends State<RestaurantPage> {
                   },
                 ),
                 GlassChipItem(
-                  label: 'Rating tertinggi',
+                  label: l10n.sortHighestRating,
                   icon: Icons.star_rounded,
                   isSelected: _sortHighestRating,
                   onTap: () {
@@ -281,12 +283,12 @@ class _RestaurantPageState extends State<RestaurantPage> {
                         color: _primaryBrown,
                         onRefresh: () => _fetchData(isRefresh: true),
                         child: ListView(
-                          children: const [
-                            SizedBox(height: 140),
+                          children: [
+                            const SizedBox(height: 140),
                             Center(
                               child: Text(
-                                'Belum ada restoran yang sesuai',
-                                style: TextStyle(
+                                l10n.noMatchingRestaurants,
+                                style: const TextStyle(
                                   color: Color(0xFF777777),
                                   fontSize: 14,
                                 ),

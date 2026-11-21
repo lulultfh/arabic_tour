@@ -867,4 +867,136 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get facilityParkingArea => 'Parking Area';
+
+  @override
+  String get searchHalalRestaurant => 'Search halal restaurant...';
+
+  @override
+  String get halalChip => 'Halal';
+
+  @override
+  String get openNowChip => 'Open now';
+
+  @override
+  String get nearestChip => 'Nearest';
+
+  @override
+  String get noMatchingRestaurants => 'No matching restaurants found';
+
+  @override
+  String get editRestaurant => 'Edit Restaurant';
+
+  @override
+  String get addRestaurant => 'Add Restaurant';
+
+  @override
+  String get restaurantPhotos => 'Restaurant Photos';
+
+  @override
+  String get chooseRestaurantPhotos => 'Choose Restaurant Photos';
+
+  @override
+  String maxPhotosPerRestaurant(Object max) {
+    return 'Maximum $max photos per restaurant';
+  }
+
+  @override
+  String get minOneRestaurantPhoto => 'Add at least 1 restaurant photo';
+
+  @override
+  String get confirmUpdateRestaurantContent =>
+      'Are you sure you want to update this restaurant?';
+
+  @override
+  String get restaurantName => 'Restaurant Name';
+
+  @override
+  String get restaurantNameRequired => 'Restaurant name cannot be empty';
+
+  @override
+  String get halalStatus => 'Halal Status';
+
+  @override
+  String get halalCertified => 'Halal Certified';
+
+  @override
+  String get halalSelfClaimed => 'Self-Claimed Halal';
+
+  @override
+  String get halalUnknown => 'Unknown';
+
+  @override
+  String get halalCertificateNumberHint =>
+      'MUI / BPJPH Halal Certificate Number (Optional)';
+
+  @override
+  String get describeRestaurantHint =>
+      'Describe signature dishes & restaurant ambiance...';
+
+  @override
+  String get restaurantMenuListTitle => 'Restaurant Menu List';
+
+  @override
+  String menusAddedCount(Object count) {
+    return '$count Menus Added';
+  }
+
+  @override
+  String get addAndManageRestaurantMenu => 'Add & Manage Restaurant Menu';
+
+  @override
+  String get tapToOpenMenuListHint => 'Tap to open the menu list & entry page';
+
+  @override
+  String get priceRangeAndOpeningHours => 'Price Range & Opening Hours';
+
+  @override
+  String get priceCategoryPerPersonOptional =>
+      'Price Category per Person (Optional)';
+
+  @override
+  String get priceTierBudget => 'Budget (< IDR 25k)';
+
+  @override
+  String get priceTierMid => 'Mid-range (IDR 25k–75k)';
+
+  @override
+  String get priceTierUpper => 'Upper-mid (IDR 75k–150k)';
+
+  @override
+  String get priceTierLuxury => 'Fine dining (> IDR 150k)';
+
+  @override
+  String get hideRestaurantTemporarilySubtitle =>
+      'Turn off to temporarily hide the restaurant';
+
+  @override
+  String get featuredRestaurant => 'Featured restaurant';
+
+  @override
+  String get locationPermissionDenied => 'تم رفض إذن الوصول إلى الموقع.';
+
+  @override
+  String photoGalleryWithCount(Object count) {
+    return 'معرض الصور ($count)';
+  }
+
+  @override
+  String get manageMenu => 'إدارة القائمة';
+
+  @override
+  String get viewAllMenu => 'عرض جميع القوائم';
+
+  @override
+  String get noMenuForRestaurant => 'لا توجد قائمة طعام لهذا المطعم حتى الآن.';
+
+  @override
+  String manageAllMenuWithCount(Object count) {
+    return 'إدارة جميع القوائم ($count)';
+  }
+
+  @override
+  String viewAllMenuWithCount(Object count) {
+    return 'عرض جميع القوائم ($count)';
+  }
 }

@@ -372,5 +372,91 @@
   "noDestinationDescription": "No description available for this destination yet.",
   "facilityPrayerRoom": "Prayer Room",
   "facilityRestaurant": "Restaurant",
-  "facilityParkingArea": "Parking Area"
+  "facilityParkingArea": "Parking Area",
+  "searchHalalRestaurant": "Search halal restaurant...",
+  "halalChip": "Halal",
+  "openNowChip": "Open now",
+  "nearestChip": "Nearest",
+  "noMatchingRestaurants": "No matching restaurants found",
+  "editRestaurant": "Edit Restaurant",
+  "addRestaurant": "Add Restaurant",
+  "restaurantPhotos": "Restaurant Photos",
+  "chooseRestaurantPhotos": "Choose Restaurant Photos",
+  "maxPhotosPerRestaurant": "Maximum {max} photos per restaurant",
+  "@maxPhotosPerRestaurant": {
+    "placeholders": {
+      "max": {}
+    }
+  },
+  "minOneRestaurantPhoto": "Add at least 1 restaurant photo",
+  "confirmUpdateRestaurantContent": "Are you sure you want to update this restaurant?",
+  "restaurantName": "Restaurant Name",
+  "restaurantNameRequired": "Restaurant name cannot be empty",
+  "halalStatus": "Halal Status",
+  "halalCertified": "Halal Certified",
+  "halalSelfClaimed": "Self-Claimed Halal",
+  "halalUnknown": "Unknown",
+  "halalCertificateNumberHint": "MUI / BPJPH Halal Certificate Number (Optional)",
+  "describeRestaurantHint": "Describe signature dishes & restaurant ambiance...",
+  "restaurantMenuListTitle": "Restaurant Menu List",
+  "menusAddedCount": "{count} Menus Added",
+  "@menusAddedCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "addAndManageRestaurantMenu": "Add & Manage Restaurant Menu",
+  "tapToOpenMenuListHint": "Tap to open the menu list & entry page",
+  "priceRangeAndOpeningHours": "Price Range & Opening Hours",
+  "priceCategoryPerPersonOptional": "Price Category per Person (Optional)",
+  "priceTierBudget": "Budget (< IDR 25k)",
+  "priceTierMid": "Mid-range (IDR 25k–75k)",
+  "priceTierUpper": "Upper-mid (IDR 75k–150k)",
+  "priceTierLuxury": "Fine dining (> IDR 150k)",
+  "hideRestaurantTemporarilySubtitle": "Turn off to temporarily hide the restaurant",
+  "featuredRestaurant": "Featured restaurant",
+  "locationPermissionDenied": "Location permission denied.",
+  "photoGalleryWithCount": "Photo Gallery ({count})",
+  "@photoGalleryWithCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "manageMenu": "Manage Menu",
+  "viewAllMenu": "View All Menu",
+  "noMenuForRestaurant": "No menu list available for this restaurant yet.",
+  "manageAllMenuWithCount": "Manage All Menu ({count})",
+  "@manageAllMenuWithCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "viewAllMenuWithCount": "View All Menu ({count})",
+  "@viewAllMenuWithCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "locationPermissionDenied": "تم رفض إذن الوصول إلى الموقع.",
+  "photoGalleryWithCount": "معرض الصور ({count})",
+  "@photoGalleryWithCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "manageMenu": "إدارة القائمة",
+  "viewAllMenu": "عرض جميع القوائم",
+  "noMenuForRestaurant": "لا توجد قائمة طعام لهذا المطعم حتى الآن.",
+  "manageAllMenuWithCount": "إدارة جميع القوائم ({count})",
+  "@manageAllMenuWithCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "viewAllMenuWithCount": "عرض جميع القوائم ({count})",
+  "@viewAllMenuWithCount": {
+    "placeholders": {
+      "count": {}
+    }
+  }
 }
