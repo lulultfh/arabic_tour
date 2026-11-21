@@ -1,19 +1,113 @@
 import 'package:arabic_tour/data/models/destination_model.dart';
+import 'package:arabic_tour/data/models/hotel_model.dart';
+import 'package:arabic_tour/data/models/restaurant_model.dart';
 import 'package:flutter/material.dart';
 
-class FavoriteDestinationCard extends StatelessWidget {
-  final DestinationModel destination;
+class FavoriteCard extends StatelessWidget {
+  final String title;
+  final String location;
+  final double rating;
+  final String category;
+  final String price;
+  final String? imageUrl;
+  final IconData fallbackIcon;
+  final String? statusText;
+  final bool isOpen;
   final VoidCallback onTap;
   final VoidCallback onRemoveFavorite;
 
-  const FavoriteDestinationCard({
+  const FavoriteCard({
     super.key,
-    required this.destination,
+    required this.title,
+    required this.location,
+    required this.rating,
+    required this.category,
+    required this.price,
     required this.onTap,
     required this.onRemoveFavorite,
+    this.imageUrl,
+    this.fallbackIcon = Icons.image_outlined,
+    this.statusText,
+    this.isOpen = true,
   });
 
-  String get _name {
+  factory FavoriteCard.destination({
+    Key? key,
+    required DestinationModel destination,
+    required VoidCallback onTap,
+    required VoidCallback onRemoveFavorite,
+  }) {
+    final (status, open) = _destinationOpeningInfo(destination);
+    return FavoriteCard(
+      key: key,
+      title: _destinationName(destination),
+      location: _joinLocation(destination.city, destination.province),
+      rating: destination.ratingAvg,
+      category: _destinationCategoryLabel(destination.destinationType),
+      price: _formatDestinationPrice(destination),
+      imageUrl: destination.primaryImageUrl,
+      fallbackIcon: Icons.image_outlined,
+      statusText: status,
+      isOpen: open,
+      onTap: onTap,
+      onRemoveFavorite: onRemoveFavorite,
+    );
+  }
+
+  factory FavoriteCard.restaurant({
+    Key? key,
+    required RestaurantModel restaurant,
+    required String languageCode,
+    double rating = 0.0,
+    required VoidCallback onTap,
+    required VoidCallback onRemoveFavorite,
+  }) {
+    return FavoriteCard(
+      key: key,
+      title: restaurant.localizedName(languageCode),
+      location: _joinLocation(restaurant.city, restaurant.province),
+      rating: rating,
+      category: restaurant.halalLabel.trim(),
+      price: _formatRestaurantPriceRange(restaurant.priceRange),
+      imageUrl: restaurant.primaryImageUrl,
+      fallbackIcon: Icons.restaurant_rounded,
+      onTap: onTap,
+      onRemoveFavorite: onRemoveFavorite,
+    );
+  }
+
+  factory FavoriteCard.hotel({
+    Key? key,
+    required HotelModel hotel,
+    required String languageCode,
+    double rating = 0.0,
+    required VoidCallback onTap,
+    required VoidCallback onRemoveFavorite,
+  }) {
+    final rawCategory = (hotel.getCategory(languageCode) ?? '').trim();
+    final formattedCategory = rawCategory.isEmpty
+        ? ''
+        : rawCategory[0].toUpperCase() + rawCategory.substring(1);
+
+    return FavoriteCard(
+      key: key,
+      title: hotel.getName(languageCode),
+      location: _joinLocation(
+        hotel.city,
+        hotel.province,
+        fallback: hotel.country,
+      ),
+      rating: rating,
+      category: formattedCategory,
+      price: _formatHotelPriceRange(hotel.priceRange),
+      imageUrl: hotel.imageUrls.isNotEmpty ? hotel.imageUrls.first : null,
+      fallbackIcon: Icons.hotel_rounded,
+      onTap: onTap,
+      onRemoveFavorite: onRemoveFavorite,
+    );
+  }
+
+  static String _destinationName(DestinationModel destination) {
     for (final n in [
       destination.nameId,
       destination.nameEn,
@@ -24,16 +118,21 @@ class FavoriteDestinationCard extends StatelessWidget {
     return '-';
   }
 
-  String get _subtitle {
+  static String _joinLocation(
+    String? city,
+    String? province, {
+    String fallback = '',
+  }) {
     final parts = [
-      destination.city,
-      destination.province,
-    ].where((e) => e != null && e.trim().isNotEmpty).cast<String>();
-    return parts.join(', ');
+      city,
+      province,
+    ].where((e) => e != null && e.trim().isNotEmpty).cast<String>().toList();
+    if (parts.isNotEmpty) return parts.join(', ');
+    return fallback.trim();
   }
 
-  String get _categoryLabel {
-    switch (destination.destinationType.trim().toLowerCase()) {
+  static String _destinationCategoryLabel(String destinationType) {
+    switch (destinationType.trim().toLowerCase()) {
       case 'cultural':
         return 'Budaya';
       case 'culinary':
@@ -49,25 +148,25 @@ class FavoriteDestinationCard extends StatelessWidget {
       case 'destination':
         return 'Destinasi';
       default:
-        final raw = destination.destinationType.replaceAll('_', ' ').trim();
+        final raw = destinationType.replaceAll('_', ' ').trim();
         if (raw.isEmpty) return '';
         return raw[0].toUpperCase() + raw.substring(1);
     }
   }
 
-  String get _price {
+  static String _formatDestinationPrice(DestinationModel destination) {
     if (destination.ticketPrice <= 0) return 'Gratis';
     final amount = destination.ticketPrice.round().toString().replaceAllMapped(
-      RegExp(r'\B(?=(\d{3})+(?!\d))'),
-      (_) => '.',
-    );
+          RegExp(r'\B(?=(\d{3})+(?!\d))'),
+          (_) => '.',
+        );
     final symbol = destination.currency == 'IDR'
         ? 'Rp '
         : '${destination.currency} ';
     return '$symbol$amount';
   }
 
-  (String, bool) get _openingInfo {
+  static (String, bool) _destinationOpeningInfo(DestinationModel destination) {
     final hours = destination.openingHours;
     final rawStatus = hours['status']?.toString().trim() ?? '';
 
@@ -79,13 +178,48 @@ class FavoriteDestinationCard extends StatelessWidget {
     return ('Buka', true);
   }
 
+  static String _formatRestaurantPriceRange(String? raw) {
+    final value = (raw ?? '').trim();
+    if (value.isEmpty) return 'Harga bervariasi';
+
+    switch (value) {
+      case r'$':
+        return 'Terjangkau (< Rp 25rb)';
+      case r'$$':
+        return 'Menengah (Rp 25rb - 75rb)';
+      case r'$$$':
+        return 'Premium (Rp 75rb - 150rb)';
+      case r'$$$$':
+        return 'Fine Dining (> Rp 150rb)';
+      default:
+        return _formatRupiahText(value);
+    }
+  }
+
+  static String _formatHotelPriceRange(String? raw) {
+    final value = (raw ?? '').trim();
+    if (value.isEmpty) return 'Harga bervariasi';
+    return _formatRupiahText(value);
+  }
+
+  static String _formatRupiahText(String value) {
+    final digitsOnly = value.replaceAll('.', '').replaceAll(',', '');
+    if (RegExp(r'^\d+$').hasMatch(digitsOnly)) {
+      final number = int.tryParse(digitsOnly);
+      if (number != null) {
+        final formatted = number.toString().replaceAllMapped(
+              RegExp(r'\B(?=(\d{3})+(?!\d))'),
+              (_) => '.',
+            );
+        return 'Rp $formatted';
+      }
+    }
+    return value;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final url = destination.primaryImageUrl;
-    final ratingText = destination.ratingAvg
-        .toStringAsFixed(1)
-        .replaceAll('.', ',');
-    final (statusText, isOpen) = _openingInfo;
+    final ratingText = rating.toStringAsFixed(1).replaceAll('.', ',');
 
     return Material(
       color: Colors.white,
@@ -103,9 +237,9 @@ class FavoriteDestinationCard extends StatelessWidget {
                 child: SizedBox(
                   width: 84,
                   height: 84,
-                  child: (url != null && url.isNotEmpty)
+                  child: (imageUrl != null && imageUrl!.isNotEmpty)
                       ? Image.network(
-                          url,
+                          imageUrl!,
                           fit: BoxFit.cover,
                           errorBuilder: (_, __, ___) => _fallbackThumbnail(),
                         )
@@ -113,7 +247,6 @@ class FavoriteDestinationCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
-
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -124,7 +257,7 @@ class FavoriteDestinationCard extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            _name,
+                            title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -149,11 +282,10 @@ class FavoriteDestinationCard extends StatelessWidget {
                         ),
                       ],
                     ),
-
-                    if (_subtitle.isNotEmpty) ...[
+                    if (location.isNotEmpty) ...[
                       const SizedBox(height: 2),
                       Text(
-                        _subtitle,
+                        location,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -162,7 +294,6 @@ class FavoriteDestinationCard extends StatelessWidget {
                         ),
                       ),
                     ],
-
                     const SizedBox(height: 4),
                     Row(
                       children: [
@@ -180,7 +311,7 @@ class FavoriteDestinationCard extends StatelessWidget {
                             color: Color(0xFF444444),
                           ),
                         ),
-                        if (_categoryLabel.isNotEmpty) ...[
+                        if (category.isNotEmpty) ...[
                           const Text(
                             '  •  ',
                             style: TextStyle(
@@ -190,7 +321,7 @@ class FavoriteDestinationCard extends StatelessWidget {
                           ),
                           Flexible(
                             child: Text(
-                              _categoryLabel,
+                              category,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
@@ -202,13 +333,12 @@ class FavoriteDestinationCard extends StatelessWidget {
                         ],
                       ],
                     ),
-
                     const SizedBox(height: 8),
                     Row(
                       children: [
                         Expanded(
                           child: Text(
-                            _price,
+                            price,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -218,32 +348,34 @@ class FavoriteDestinationCard extends StatelessWidget {
                             ),
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        Container(
-                          width: 7,
-                          height: 7,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: isOpen
-                                ? const Color(0xFF22C55E)
-                                : const Color(0xFF9A9A9A),
-                          ),
-                        ),
-                        const SizedBox(width: 5),
-                        Flexible(
-                          child: Text(
-                            statusText,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
+                        if (statusText != null && statusText!.isNotEmpty) ...[
+                          const SizedBox(width: 8),
+                          Container(
+                            width: 7,
+                            height: 7,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
                               color: isOpen
-                                  ? const Color(0xFF16A34A)
-                                  : const Color(0xFF777777),
+                                  ? const Color(0xFF22C55E)
+                                  : const Color(0xFF9A9A9A),
                             ),
                           ),
-                        ),
+                          const SizedBox(width: 5),
+                          Flexible(
+                            child: Text(
+                              statusText!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: isOpen
+                                    ? const Color(0xFF16A34A)
+                                    : const Color(0xFF777777),
+                              ),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ],
@@ -259,9 +391,9 @@ class FavoriteDestinationCard extends StatelessWidget {
   Widget _fallbackThumbnail() {
     return Container(
       color: const Color(0xFF7A4341).withOpacity(0.15),
-      child: const Icon(
-        Icons.image_outlined,
-        color: Color(0xFF7A4341),
+      child: Icon(
+        fallbackIcon,
+        color: const Color(0xFF7A4341),
         size: 28,
       ),
     );
