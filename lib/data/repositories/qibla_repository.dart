@@ -4,7 +4,6 @@ import 'package:arabic_tour/data/models/qibla.dart';
 import 'package:http/http.dart' as http;
 
 class QiblaRepository {
-  // --- ALADHAN API: GET /v1/qibla/{latitude}/{longitude} ---
   Future<QiblaModel> fetchQibla({
     required double latitude,
     required double longitude,

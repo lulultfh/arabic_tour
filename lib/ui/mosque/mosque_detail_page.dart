@@ -9,6 +9,7 @@ import 'package:arabic_tour/core/helper/prayer_time_resolver.dart';
 import 'package:arabic_tour/core/services/osm_routing_service.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/data/models/mosque.dart';
+import 'package:arabic_tour/data/repositories/mosque_repository.dart';
 import 'package:arabic_tour/ui/mosque/mosque_form_page.dart';
 
 class MosqueDetailPage extends StatefulWidget {
@@ -47,6 +48,16 @@ class _MosqueDetailPageState extends State<MosqueDetailPage> {
   /// Sama seperti destinasi: koordinat dari data masjid (DB), atau dari hasil OSM.
   LatLng? get _point => widget.destination ?? _mosque.point;
   LatLng get _mapCenter => _point ?? PrayerTimeResolver.defaultLocation;
+
+  bool _isAdmin = false;
+
+  @override
+  void initState() {
+    super.initState();
+    MosqueRepository().isCurrentUserAdmin().then((admin) {
+      if (mounted && admin) setState(() => _isAdmin = true);
+    });
+  }
 
   @override
   void dispose() {
@@ -354,11 +365,13 @@ class _MosqueDetailPageState extends State<MosqueDetailPage> {
                     icon: const Icon(Icons.bookmark_add_outlined, size: 18),
                     label: const Text('Simpan'),
                   )
-                : _circleButton(
-                    icon: Icons.edit_outlined,
-                    tooltip: 'Edit',
-                    onPressed: _openForm,
-                  ),
+                : _isAdmin
+                    ? _circleButton(
+                        icon: Icons.edit_outlined,
+                        tooltip: 'Edit',
+                        onPressed: _openForm,
+                      )
+                    : const SizedBox.shrink(),
           ),
 
           if (activeRoute != null)

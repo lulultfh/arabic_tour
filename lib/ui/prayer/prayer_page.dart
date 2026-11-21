@@ -9,6 +9,7 @@ import 'package:arabic_tour/core/helper/prayer_time_resolver.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/core/theme/text.dart';
 import 'package:arabic_tour/core/widget/next_prayer_card.dart';
+import 'package:arabic_tour/data/repositories/mosque_repository.dart';
 import 'package:arabic_tour/ui/prayer/prayer_form_page.dart';
 import 'package:arabic_tour/ui/mosque/mosque_manage_page.dart';
 import 'package:arabic_tour/ui/prayer/prayer_manage_page.dart';
@@ -24,10 +25,15 @@ class PrayerPage extends StatefulWidget {
 class _PrayerPageState extends State<PrayerPage> {
   GpsPlace? _place;
   bool _resolving = false;
+  bool _isAdmin = false;
 
   @override
   void initState() {
     super.initState();
+
+    MosqueRepository().isCurrentUserAdmin().then((admin) {
+      if (mounted) setState(() => _isAdmin = admin);
+    });
 
   final mapsState = context.read<MapsBloc>().state;
   if (mapsState is MapsLoadSuccess) {
@@ -99,6 +105,7 @@ class _PrayerPageState extends State<PrayerPage> {
                   mapsState: mapsState,
                   place: _place,
                   resolving: _resolving,
+                  isAdmin: _isAdmin,
                 ),
               );
             },
@@ -114,12 +121,14 @@ class _ScheduleContent extends StatelessWidget {
   final MapsState mapsState;
   final GpsPlace? place;
   final bool resolving;
+  final bool isAdmin;
 
   const _ScheduleContent({
     required this.todayState,
     required this.mapsState,
     required this.place,
     required this.resolving,
+    required this.isAdmin,
   });
 
   @override
@@ -183,10 +192,12 @@ class _ScheduleContent extends StatelessWidget {
             Expanded(
               child: _DarkButton(
                 icon: Icons.mosque_outlined,
-                label: 'Kelola masjid',
+                label: isAdmin ? 'Kelola masjid' : 'Cari masjid',
                 onPressed: () => Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => const MosqueManagePage()),
+                  MaterialPageRoute(
+                    builder: (_) => MosqueManagePage(isAdmin: isAdmin),
+                  ),
                 ),
               ),
             ),

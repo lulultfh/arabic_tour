@@ -272,12 +272,35 @@ class _ResultView extends StatelessWidget {
         Expanded(
           child: ListView.builder(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            itemCount: results.length,
+            // Dua kartu per baris, sama seperti halaman kelola masjid
+            itemCount: (results.length + 1) ~/ 2,
             itemBuilder: (context, index) {
-              final item = results[index];
-              return MosqueCard(
-                mosque: item.mosque,
-                onTap: () => onPick(item),
+              final left = results[index * 2];
+              final rightIndex = index * 2 + 1;
+              final right =
+                  rightIndex < results.length ? results[rightIndex] : null;
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: MosqueCard(
+                        mosque: left.mosque,
+                        onTap: () => onPick(left),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: right == null
+                          ? const SizedBox()
+                          : MosqueCard(
+                              mosque: right.mosque,
+                              onTap: () => onPick(right),
+                            ),
+                    ),
+                  ],
+                ),
               );
             },
           ),

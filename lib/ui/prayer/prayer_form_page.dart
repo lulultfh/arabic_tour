@@ -4,7 +4,6 @@ import 'package:geocoding/geocoding.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:arabic_tour/bloc/maps/maps_bloc.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
-import 'package:arabic_tour/core/widget/glass_container.dart';
 import 'package:arabic_tour/data/models/prayer_schedule.dart';
 import 'package:arabic_tour/data/repositories/prayer_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -26,6 +25,43 @@ Future<GpsPlace> reverseGeocodeCity(LatLng position) async {
     }
   } catch (_) {}
   return (city: '', country: '');
+}
+
+/// Tombol pill transparan dengan teks dan border putih.
+/// Dibuat lokal agar GlassPill yang dipakai halaman lain tidak berubah.
+class _AddPill extends StatelessWidget {
+  final Widget child;
+  final VoidCallback? onTap;
+
+  const _AddPill({required this.child, this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(20);
+    return Container(
+      height: 40,
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.15),
+        borderRadius: radius,
+        border: Border.all(color: Colors.white.withOpacity(0.6)),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: radius,
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [child],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class PrayerFormPage extends StatefulWidget {
@@ -190,12 +226,13 @@ class _PrayerFormPageState extends State<PrayerFormPage> {
           foregroundColor: AppColors.white,
           elevation: 0,
           scrolledUnderElevation: 0,
+          centerTitle: true,
           title: const Text('Jadwal'),
          actions: [
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: Center(
-              child: GlassPill(
+              child: _AddPill(
                 onTap: _isSaving ? null : _save,
                 child: _isSaving
                     ? const SizedBox(
@@ -203,13 +240,13 @@ class _PrayerFormPageState extends State<PrayerFormPage> {
                         height: 16,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: AppColors.lightSage,
+                          color: Colors.white,
                         ),
                       )
                     : const Text(
                         'Tambah',
                         style: TextStyle(
-                          color: AppColors.lightSage,
+                          color: Colors.white,
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                         ),
