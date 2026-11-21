@@ -318,4 +318,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get retry => 'Retry';
+
+  @override
+  String get featuredDestinations => 'Featured Destinations';
+
+  @override
+  String get seeAll => 'See all';
+
+  @override
+  String get noFeaturedDestinations => 'No featured destinations yet';
+
+  @override
+  String get nearbyFromYou => 'Nearby from You';
+
+  @override
+  String get quickMenuDestination => 'Destination';
+
+  @override
+  String get quickMenuRestaurant => 'Restaurant';
+
+  @override
+  String get quickMenuHotels => 'Hotels';
+
+  @override
+  String get quickMenuMasjid => 'Masjid';
+
+  @override
+  String get quickMenuQibla => 'Qibla';
 }

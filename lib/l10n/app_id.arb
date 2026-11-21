@@ -107,5 +107,15 @@
   "featuredBadge": "Unggulan",
   "noHotelsFound": "Hotel tidak ditemukan",
   "tryAdjustingSearchOrFilter": "Coba ubah kata kunci pencarian atau filter.",
-  "retry": "Coba Lagi"
+  "retry": "Coba Lagi",
+  "featuredDestinations": "Destinasi Unggulan",
+  "seeAll": "Lihat semua",
+  "noFeaturedDestinations": "Belum ada destinasi unggulan",
+  "nearbyFromYou": "Terdekat dari Kamu",
+  "quickMenuDestination": "Destinasi",
+  "quickMenuRestaurant": "Restoran",
+  "quickMenuHotels": "Hotel",
+  "quickMenuMasjid": "Masjid",
+  "quickMenuQibla": "Kiblat"
+
 }

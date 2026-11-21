@@ -106,5 +106,14 @@
   "featuredBadge": "مميز",
   "noHotelsFound": "لم يتم العثور على فنادق",
   "tryAdjustingSearchOrFilter": "جرّب تعديل البحث أو عوامل التصفية.",
-  "retry": "إعادة المحاولة"
+  "retry": "إعادة المحاولة",
+  "featuredDestinations": "الوجهات المميزة",
+  "seeAll": "عرض الكل",
+  "noFeaturedDestinations": "لا توجد وجهات مميزة بعد",
+  "nearbyFromYou": "القريبة منك",
+  "quickMenuDestination": "الوجهات",
+  "quickMenuRestaurant": "مطاعم",
+  "quickMenuHotels": "فنادق",
+  "quickMenuMasjid": "مسجد",
+  "quickMenuQibla": "القبلة"
 }

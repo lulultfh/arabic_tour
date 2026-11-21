@@ -323,4 +323,31 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get retry => 'Coba Lagi';
+
+  @override
+  String get featuredDestinations => 'Destinasi Unggulan';
+
+  @override
+  String get seeAll => 'Lihat semua';
+
+  @override
+  String get noFeaturedDestinations => 'Belum ada destinasi unggulan';
+
+  @override
+  String get nearbyFromYou => 'Terdekat dari Kamu';
+
+  @override
+  String get quickMenuDestination => 'Destinasi';
+
+  @override
+  String get quickMenuRestaurant => 'Restoran';
+
+  @override
+  String get quickMenuHotels => 'Hotel';
+
+  @override
+  String get quickMenuMasjid => 'Masjid';
+
+  @override
+  String get quickMenuQibla => 'Kiblat';
 }

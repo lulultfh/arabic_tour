@@ -317,4 +317,31 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get retry => 'إعادة المحاولة';
+
+  @override
+  String get featuredDestinations => 'الوجهات المميزة';
+
+  @override
+  String get seeAll => 'عرض الكل';
+
+  @override
+  String get noFeaturedDestinations => 'لا توجد وجهات مميزة بعد';
+
+  @override
+  String get nearbyFromYou => 'القريبة منك';
+
+  @override
+  String get quickMenuDestination => 'الوجهات';
+
+  @override
+  String get quickMenuRestaurant => 'مطاعم';
+
+  @override
+  String get quickMenuHotels => 'فنادق';
+
+  @override
+  String get quickMenuMasjid => 'مسجد';
+
+  @override
+  String get quickMenuQibla => 'القبلة';
 }

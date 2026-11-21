@@ -693,6 +693,60 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Coba Lagi'**
   String get retry;
+
+  /// No description provided for @featuredDestinations.
+  ///
+  /// In id, this message translates to:
+  /// **'Destinasi Unggulan'**
+  String get featuredDestinations;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat semua'**
+  String get seeAll;
+
+  /// No description provided for @noFeaturedDestinations.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada destinasi unggulan'**
+  String get noFeaturedDestinations;
+
+  /// No description provided for @nearbyFromYou.
+  ///
+  /// In id, this message translates to:
+  /// **'Terdekat dari Kamu'**
+  String get nearbyFromYou;
+
+  /// No description provided for @quickMenuDestination.
+  ///
+  /// In id, this message translates to:
+  /// **'Destinasi'**
+  String get quickMenuDestination;
+
+  /// No description provided for @quickMenuRestaurant.
+  ///
+  /// In id, this message translates to:
+  /// **'Restoran'**
+  String get quickMenuRestaurant;
+
+  /// No description provided for @quickMenuHotels.
+  ///
+  /// In id, this message translates to:
+  /// **'Hotel'**
+  String get quickMenuHotels;
+
+  /// No description provided for @quickMenuMasjid.
+  ///
+  /// In id, this message translates to:
+  /// **'Masjid'**
+  String get quickMenuMasjid;
+
+  /// No description provided for @quickMenuQibla.
+  ///
+  /// In id, this message translates to:
+  /// **'Kiblat'**
+  String get quickMenuQibla;
 }
 
 class _AppLocalizationsDelegate

@@ -107,6 +107,15 @@
   "featuredBadge": "Featured",
   "noHotelsFound": "No hotels found",
   "tryAdjustingSearchOrFilter": "Try adjusting your search or filter.",
-  "retry": "Retry"
+  "retry": "Retry",
+  "featuredDestinations": "Featured Destinations",
+  "seeAll": "See all",
+  "noFeaturedDestinations": "No featured destinations yet",
+  "nearbyFromYou": "Nearby from You",
+  "quickMenuDestination": "Destination",
+  "quickMenuRestaurant": "Restaurant",
+  "quickMenuHotels": "Hotels",
+  "quickMenuMasjid": "Masjid",
+  "quickMenuQibla": "Qibla"
 
 }
