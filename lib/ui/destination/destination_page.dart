@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:arabic_tour/bloc/auth/auth_bloc.dart';
+import 'package:arabic_tour/bloc/auth/auth_state.dart';
 import 'package:arabic_tour/bloc/destination/destination_bloc.dart';
 import 'package:arabic_tour/bloc/destination/destination_event.dart';
 import 'package:arabic_tour/bloc/destination/destination_state.dart';
@@ -6,15 +8,28 @@ import 'package:arabic_tour/bloc/maps/maps_bloc.dart';
 import 'package:arabic_tour/core/helper/error_helper.dart';
 import 'package:arabic_tour/core/widget/destination_card.dart';
 import 'package:arabic_tour/core/widget/search_bar.dart';
+import 'package:arabic_tour/data/models/destination_model.dart';
 import 'package:arabic_tour/l10n/app_localizations.dart';
+import 'package:arabic_tour/ui/destination/destination_detail_page.dart';
 import 'package:arabic_tour/ui/destination/destination_form_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'destination_detail_page.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class DestinationPage extends StatefulWidget {
   final String currentLocation;
-  const DestinationPage({super.key, this.currentLocation = 'Yogyakarta'});
+  final bool? isAdminMode;
+  final Future<bool?> Function()? onOpenDestinationForm;
+  final Future<void> Function(DestinationModel destination)? onDestinationTap;
+
+  const DestinationPage({
+    super.key,
+    this.currentLocation = 'Yogyakarta',
+    this.isAdminMode,
+    this.onOpenDestinationForm,
+    this.onDestinationTap,
+  });
 
   @override
   State<DestinationPage> createState() => _DestinationPageState();
@@ -24,10 +39,42 @@ class _DestinationPageState extends State<DestinationPage> {
   final TextEditingController _searchController = TextEditingController();
   Timer? _debounce;
   String _currentQuery = '';
+  late bool _isAdmin;
+
+  bool _checkSyncAdmin() {
+    final authState = context.read<AuthBloc>().state;
+    if (authState is Authenticated) {
+      final role = authState.user.role?.toLowerCase().trim();
+      if (role == 'admin') return true;
+      if (role != null && role.isNotEmpty) return false;
+    }
+
+    final metaRole = Supabase.instance.client.auth.currentUser
+        ?.userMetadata?['role']
+        ?.toString()
+        .toLowerCase()
+        .trim();
+    return metaRole == 'admin';
+  }
+
+  Future<void> _resolveAdminFromStorage() async {
+    if (_isAdmin) return;
+    const storage = FlutterSecureStorage();
+    final storedRole =
+        (await storage.read(key: 'user_role'))?.toLowerCase().trim();
+    if (storedRole == 'admin' && mounted) {
+      setState(() => _isAdmin = true);
+    }
+  }
 
   @override
   void initState() {
     super.initState();
+    _isAdmin = widget.isAdminMode ?? _checkSyncAdmin();
+    if (widget.isAdminMode == null) {
+      _resolveAdminFromStorage();
+    }
+
     context.read<DestinationBloc>().add(FetchDestinations());
 
     final mapsBloc = context.read<MapsBloc>();
@@ -44,7 +91,7 @@ class _DestinationPageState extends State<DestinationPage> {
   }
 
   void _onSearchChanged(String value) {
-    setState(() {}); // Perbarui tombol clear (X)
+    setState(() {});
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 400), () {
       _executeSearch(value);
@@ -71,26 +118,41 @@ class _DestinationPageState extends State<DestinationPage> {
     _executeSearch('');
   }
 
+  Future<void> _openAddDestination() async {
+    if (!_isAdmin) return;
+    final created = widget.onOpenDestinationForm != null
+        ? await widget.onOpenDestinationForm!()
+        : await Navigator.push<bool>(
+            context,
+            MaterialPageRoute(builder: (_) => const DestinationFormPage()),
+          );
+    if (created == true && mounted) {
+      context.read<DestinationBloc>().add(
+            FetchDestinations(
+              searchQuery: _currentQuery.isEmpty ? null : _currentQuery,
+              isRefresh: true,
+            ),
+          );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final canPop = Navigator.canPop(context);
+
     return Scaffold(
       backgroundColor: const Color(0xFFEBE5E3),
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 90.0),
-        child: FloatingActionButton(
-          onPressed: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const DestinationFormPage(),
+      floatingActionButton: _isAdmin
+          ? Padding(
+              padding: EdgeInsets.only(bottom: canPop ? 8.0 : 90.0),
+              child: FloatingActionButton(
+                onPressed: _openAddDestination,
+                backgroundColor: const Color(0xFF7A4341),
+                child: const Icon(Icons.add, color: Colors.white),
               ),
-            );
-          },
-          backgroundColor: const Color(0xFF7A4341),
-          child: const Icon(Icons.add, color: Colors.white),
-        ),
-      ),
+            )
+          : null,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -155,9 +217,13 @@ class _DestinationPageState extends State<DestinationPage> {
                       ),
                     );
                   } else if (state is DestinationError) {
-                    return Center(child: Text(AppErrorMessage.from(state.error, l10n)));
+                    return Center(
+                      child: Text(AppErrorMessage.from(state.error, l10n)),
+                    );
                   } else if (state is DestinationsLoaded) {
-                    final destinations = state.destinations;
+                    final destinations = _isAdmin
+                        ? state.destinations
+                        : state.destinations.where((d) => d.isActive).toList();
 
                     if (destinations.isEmpty) {
                       return Center(
@@ -196,15 +262,20 @@ class _DestinationPageState extends State<DestinationPage> {
                           final destination = destinations[index];
                           return DestinationCard(
                             destination: destination,
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => DestinationDetailPage(
-                                    destination: destination,
+                            onTap: () async {
+                              if (widget.onDestinationTap != null) {
+                                await widget.onDestinationTap!(destination);
+                              } else {
+                                await Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => DestinationDetailPage(
+                                      destination: destination,
+                                      isAdminMode: _isAdmin,
+                                    ),
                                   ),
-                                ),
-                              );
+                                );
+                              }
                             },
                           );
                         },

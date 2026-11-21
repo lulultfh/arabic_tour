@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:arabic_tour/bloc/auth/auth_bloc.dart';
+import 'package:arabic_tour/bloc/auth/auth_state.dart';
 import 'package:arabic_tour/bloc/destination/destination_bloc.dart';
 import 'package:arabic_tour/bloc/destination/destination_event.dart';
 import 'package:arabic_tour/bloc/destination/destination_state.dart';
@@ -16,12 +18,20 @@ import 'package:arabic_tour/ui/destination/destination_form_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart' hide Path;
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class DestinationDetailPage extends StatefulWidget {
   final DestinationModel destination;
-  const DestinationDetailPage({super.key, required this.destination});
+  final bool? isAdminMode;
+
+  const DestinationDetailPage({
+    super.key,
+    required this.destination,
+    this.isAdminMode,
+  });
 
   @override
   State<DestinationDetailPage> createState() => _DestinationDetailPageState();
@@ -31,6 +41,7 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
   final MapController _mapController = MapController();
 
   late DestinationModel _destination;
+  late bool _isAdmin;
   LatLng? _userLocation;
   List<OsmRouteOption> _routes = [];
   int _selectedRouteIndex = 0;
@@ -39,10 +50,40 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
   bool _isLiveTracking = false;
   StreamSubscription<Position>? _positionSubscription;
 
+  bool _checkSyncAdmin() {
+    final authState = context.read<AuthBloc>().state;
+    if (authState is Authenticated) {
+      final role = authState.user.role?.trim().toLowerCase();
+      if (role == 'admin') return true;
+      if (role != null && role.isNotEmpty) return false;
+    }
+
+    final metaRole = Supabase.instance.client.auth.currentUser
+        ?.userMetadata?['role']
+        ?.toString()
+        .trim()
+        .toLowerCase();
+    return metaRole == 'admin';
+  }
+
+  Future<void> _resolveAdminFromStorage() async {
+    if (_isAdmin) return;
+    const storage = FlutterSecureStorage();
+    final storedRole =
+        (await storage.read(key: 'user_role'))?.trim().toLowerCase();
+    if (storedRole == 'admin' && mounted) {
+      setState(() => _isAdmin = true);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
     _destination = widget.destination;
+    _isAdmin = widget.isAdminMode ?? _checkSyncAdmin();
+    if (widget.isAdminMode == null) {
+      _resolveAdminFromStorage();
+    }
   }
 
   LatLng get _destinationPoint => LatLng(
@@ -61,6 +102,7 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
   }
 
   Future<void> _onEditDestination() async {
+    if (!_isAdmin) return;
     final isUpdated = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
@@ -77,6 +119,7 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
   }
 
   Future<void> _onDeleteDestination() async {
+    if (!_isAdmin) return;
     final confirmed = await CustomAlertDialog.showDeleteDialog(
       context: context,
       title: 'Hapus Destinasi',
@@ -104,17 +147,16 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
     }
 
     var permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.deniedForever) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Izin lokasi diblokir permanen. Aktifkan di pengaturan perangkat.',
-            ),
-          ),
-        );
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Izin akses lokasi ditolak.')),
+          );
+        }
+        return null;
       }
-      return null;
     }
 
     if (permission == LocationPermission.deniedForever) {
@@ -462,72 +504,76 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
                           },
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      CircleAvatar(
-                        backgroundColor: Colors.white,
-                        child: PopupMenuButton<String>(
-                          icon:
-                              const Icon(Icons.more_vert, color: Colors.black87),
-                          color: Colors.white,
-                          elevation: 6,
-                          offset: const Offset(0, 48),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          onSelected: (value) {
-                            if (value == 'edit') {
-                              _onEditDestination();
-                            } else if (value == 'delete') {
-                              _onDeleteDestination();
-                            }
-                          },
-                          itemBuilder: (context) => [
-                            const PopupMenuItem<String>(
-                              value: 'edit',
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    Icons.edit_outlined,
-                                    size: 20,
-                                    color: AppColors.mediumBrown,
-                                  ),
-                                  SizedBox(width: 10),
-                                  Text(
-                                    'Edit Destinasi',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w500,
-                                      color: Colors.black87,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                      if (_isAdmin) ...[
+                        const SizedBox(width: 8),
+                        CircleAvatar(
+                          backgroundColor: Colors.white,
+                          child: PopupMenuButton<String>(
+                            icon: const Icon(
+                              Icons.more_vert,
+                              color: Colors.black87,
                             ),
-                            const PopupMenuDivider(height: 1),
-                            const PopupMenuItem<String>(
-                              value: 'delete',
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    Icons.delete_outline,
-                                    size: 20,
-                                    color: AppColors.error,
-                                  ),
-                                  SizedBox(width: 10),
-                                  Text(
-                                    'Hapus Destinasi',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w500,
+                            color: Colors.white,
+                            elevation: 6,
+                            offset: const Offset(0, 48),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            onSelected: (value) {
+                              if (value == 'edit') {
+                                _onEditDestination();
+                              } else if (value == 'delete') {
+                                _onDeleteDestination();
+                              }
+                            },
+                            itemBuilder: (context) => [
+                              const PopupMenuItem<String>(
+                                value: 'edit',
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.edit_outlined,
+                                      size: 20,
+                                      color: AppColors.mediumBrown,
+                                    ),
+                                    SizedBox(width: 10),
+                                    Text(
+                                      'Edit Destinasi',
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w500,
+                                        color: Colors.black87,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const PopupMenuDivider(height: 1),
+                              const PopupMenuItem<String>(
+                                value: 'delete',
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.delete_outline,
+                                      size: 20,
                                       color: AppColors.error,
                                     ),
-                                  ),
-                                ],
+                                    SizedBox(width: 10),
+                                    Text(
+                                      'Hapus Destinasi',
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w500,
+                                        color: AppColors.error,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
                 ),
@@ -536,7 +582,7 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
                   Positioned(
                     top: 44,
                     left: 68,
-                    right: 116,
+                    right: _isAdmin ? 116 : 68,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
