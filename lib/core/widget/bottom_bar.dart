@@ -16,6 +16,7 @@ import 'package:arabic_tour/ui/hotel/home_user_hotel.dart';
 import 'package:arabic_tour/ui/prayer/prayer_page.dart';
 import 'package:arabic_tour/ui/profile/profile_page.dart';
 import 'package:arabic_tour/ui/qibla/qibla_page.dart';
+import 'package:arabic_tour/ui/restaurant/restaurant_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -71,11 +72,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   }
 
   void _openRestaurant() {
-    // TODO: Uncomment jika RestaurantPage sudah dibuat
-    // Navigator.push(
-    //   context,
-    //   MaterialPageRoute(builder: (_) => const RestaurantPage()),
-    // );
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const RestaurantPage()),
+    );
   }
 
   Future<bool> _resolveIsAdmin() async {

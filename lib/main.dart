@@ -12,6 +12,7 @@ import 'package:arabic_tour/bloc/prayer_today/prayer_today_bloc.dart';
 import 'package:arabic_tour/bloc/profile/profile_bloc.dart';
 import 'package:arabic_tour/bloc/language/language_bloc.dart';
 import 'package:arabic_tour/bloc/qibla/qibla_bloc.dart';
+import 'package:arabic_tour/bloc/restaurant/restaurant_bloc.dart';
 import 'package:arabic_tour/bloc/mosque/mosque_bloc.dart';
 import 'package:arabic_tour/core/widget/bottom_bar.dart';
 import 'package:arabic_tour/data/repositories/destination_repository.dart';
@@ -22,6 +23,7 @@ import 'package:arabic_tour/data/repositories/mosque_repository.dart';
 import 'package:arabic_tour/data/repositories/prayer_repository.dart';
 import 'package:arabic_tour/data/repositories/profile_repository.dart';
 import 'package:arabic_tour/data/repositories/qibla_repository.dart';
+import 'package:arabic_tour/data/repositories/restaurant_repository.dart';
 import 'package:arabic_tour/data/repositories/user_repository.dart';
 import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:arabic_tour/ui/auth/login_page.dart';
@@ -116,6 +118,7 @@ class MyApp extends StatelessWidget {
               FavoriteBloc(repository: FavoriteRepository())..add(LoadFavorites()),
         ),
         BlocProvider(create: (context) => MosqueBloc(repository: MosqueRepository())),
+        BlocProvider(create: (context) => RestaurantBloc(repository: RestaurantRepository())),
       ],
       child: BlocBuilder<LanguageBloc, LanguageState>(
         builder: (context, languageState) {

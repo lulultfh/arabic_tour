@@ -22,6 +22,7 @@ import 'package:arabic_tour/ui/hotel/home_user_hotel.dart';
 import 'package:arabic_tour/ui/maps/maps_page.dart';
 import 'package:arabic_tour/ui/prayer/prayer_page.dart';
 import 'package:arabic_tour/ui/qibla/qibla_page.dart';
+import 'package:arabic_tour/ui/restaurant/restaurant_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -105,7 +106,12 @@ class _DashboardPageState extends State<DashboardPage> {
   void _handleOpenRestaurant() {
     if (widget.onOpenRestaurant != null) {
       widget.onOpenRestaurant!();
+      return;
     }
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const RestaurantPage()),
+    );
   }
 
   bool _isAdminUser() {
