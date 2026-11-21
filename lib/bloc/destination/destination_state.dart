@@ -1,3 +1,4 @@
+import 'package:arabic_tour/bloc/destination/destination_event.dart';
 import 'package:arabic_tour/data/models/destination_model.dart';
 import 'package:equatable/equatable.dart';
 
@@ -59,4 +60,20 @@ class DestinationError extends DestinationState {
 
   @override
   List<Object?> get props => [error];
+}
+
+class FetchFeaturedDestinations extends DestinationEvent {
+  const FetchFeaturedDestinations();
+}
+
+class FetchDestinationsByCity extends DestinationEvent {
+  final String city;
+
+  const FetchDestinationsByCity(this.city);
+}
+
+class FetchDestinationsByType extends DestinationEvent {
+  final String destinationType;
+
+  const FetchDestinationsByType(this.destinationType);
 }

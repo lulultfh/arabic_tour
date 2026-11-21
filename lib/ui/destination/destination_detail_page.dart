@@ -104,16 +104,17 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
     }
 
     var permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Izin akses lokasi ditolak.')),
-          );
-        }
-        return null;
+    if (permission == LocationPermission.deniedForever) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Izin lokasi diblokir permanen. Aktifkan di pengaturan perangkat.',
+            ),
+          ),
+        );
       }
+      return null;
     }
 
     if (permission == LocationPermission.deniedForever) {
@@ -365,12 +366,14 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
 
     return BlocListener<FavoriteBloc, FavoriteState>(
       listenWhen: (prev, curr) =>
-          curr.errorMessage != null && prev.errorMessage != curr.errorMessage,
+          curr.error != null && prev.error != curr.error,
       listener: (context, state) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
           ..showSnackBar(
-            SnackBar(content: Text(state.errorMessage!)),
+            SnackBar(
+              content: Text(AppErrorMessage.from(state.error!, l10n)),
+            ),
           );
       },
       child: BlocConsumer<DestinationBloc, DestinationState>(

@@ -13,6 +13,9 @@ import 'package:arabic_tour/bloc/profile/profile_bloc.dart';
 import 'package:arabic_tour/bloc/language/language_bloc.dart';
 import 'package:arabic_tour/bloc/qibla/qibla_bloc.dart';
 import 'package:arabic_tour/bloc/mosque/mosque_bloc.dart';
+import 'package:arabic_tour/core/widget/bottom_bar.dart';
+import 'package:arabic_tour/data/repositories/destination_repository.dart';
+import 'package:arabic_tour/data/repositories/favorite_repository.dart';
 import 'package:arabic_tour/data/repositories/hotel_repository.dart';
 import 'package:arabic_tour/data/repositories/maps_repository.dart';
 import 'package:arabic_tour/data/repositories/mosque_repository.dart';
@@ -106,7 +109,7 @@ class MyApp extends StatelessWidget {
         BlocProvider(create: (context) => MapsBloc(mapsRepository: MapsRepository(),)..add(const LoadMapsData())),
         BlocProvider(create: (context)=> HotelBloc(repository: HotelRepository())),
         BlocProvider(create: (context) => PrayerTodayBloc(repository: PrayerRepository())),
-        BlocProvider(create:(context) => QiblaBloc(repository: QiblaRepository()),)
+        BlocProvider(create:(context) => QiblaBloc(repository: QiblaRepository()),),
         BlocProvider(create: (context) => DestinationBloc(repository: DestinationRepository())),
         BlocProvider(
           create: (context) =>

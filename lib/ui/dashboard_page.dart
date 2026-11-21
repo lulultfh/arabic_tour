@@ -12,6 +12,7 @@ import 'package:arabic_tour/core/widget/dashboard/nearby_destination_row.dart';
 import 'package:arabic_tour/data/models/destination_model.dart';
 import 'package:arabic_tour/ui/destination/destination_detail_page.dart';
 import 'package:arabic_tour/ui/destination/destination_page.dart';
+import 'package:arabic_tour/ui/hotel/home_admin_hotel.dart';
 import 'package:arabic_tour/ui/prayer/prayer_page.dart';
 import 'package:arabic_tour/ui/qibla/qibla_page.dart';
 // import 'package:arabic_tour/ui/restaurant/restaurant_page.dart';
@@ -66,8 +67,8 @@ class _DashboardPageState extends State<DashboardPage> {
       return;
     }
     context.read<DestinationBloc>().add(
-          FetchDestinations(destinationType: category, isRefresh: true),
-        );
+      FetchDestinations(destinationType: category, isRefresh: true),
+    );
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => const DestinationPage()),
@@ -113,11 +114,10 @@ class _DashboardPageState extends State<DashboardPage> {
       widget.onOpenHotels!();
       return;
     }
-    // TODO: Uncomment jika HotelsPage sudah dibuat
-    // Navigator.push(
-    //   context,
-    //   MaterialPageRoute(builder: (_) => const HotelsPage()),
-    // );
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const ManageHotelsScreen()),
+    );
   }
 
   void _handleOpenMasjid() {
@@ -144,13 +144,13 @@ class _DashboardPageState extends State<DashboardPage> {
     _syncedPrayerCity = mapsState.cityName;
 
     context.read<PrayerTodayBloc>().add(
-          FetchPrayerByGps(
-            latitude: mapsState.userLocation.latitude,
-            longitude: mapsState.userLocation.longitude,
-            city: mapsState.cityName,
-            country: 'Indonesia',
-          ),
-        );
+      FetchPrayerByGps(
+        latitude: mapsState.userLocation.latitude,
+        longitude: mapsState.userLocation.longitude,
+        city: mapsState.cityName,
+        country: 'Indonesia',
+      ),
+    );
   }
 
   Future<void> _fetchDestinations() async {
@@ -163,8 +163,9 @@ class _DashboardPageState extends State<DashboardPage> {
       ]);
       final featuredList = results[0];
       final allList = results[1];
-      final resolvedFeatured =
-          featuredList.isNotEmpty ? featuredList : allList.take(5).toList();
+      final resolvedFeatured = featuredList.isNotEmpty
+          ? featuredList
+          : allList.take(5).toList();
 
       final geoItems = <_GeoDestinationItem>[];
       for (final item in allList) {
