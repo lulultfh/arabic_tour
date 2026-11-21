@@ -1,12 +1,11 @@
 import 'dart:async';
-import 'dart:math' as math;
 import 'package:arabic_tour/bloc/maps/maps_bloc.dart';
 import 'package:arabic_tour/bloc/prayer_today/prayer_today_bloc.dart';
 import 'package:arabic_tour/bloc/prayer_today/prayer_today_state.dart';
-import 'package:arabic_tour/data/models/prayer_schedule.dart';
+import 'package:arabic_tour/core/helper/prayer_time_resolver.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:latlong2/latlong.dart';
+
 
 class DashboardPrayerCard extends StatefulWidget {
   final VoidCallback? onOpenPrayer;
@@ -40,129 +39,12 @@ class _DashboardPrayerCardState extends State<DashboardPrayerCard> {
     super.dispose();
   }
 
-  String _cleanTime(dynamic value) {
-    final raw = value?.toString().trim() ?? '';
-    final match = RegExp(r'(\d{1,2}:\d{2})').firstMatch(raw);
-    if (match != null) {
-      final parts = match.group(1)!.split(':');
-      return '${parts[0].padLeft(2, '0')}:${parts[1].padLeft(2, '0')}';
-    }
-    return raw.isEmpty ? '--:--' : raw;
-  }
-
-  Map<String, String>? _extractFromSchedule(PrayerScheduleModel? schedule) {
-    if (schedule == null) return null;
-    final json = schedule.toJson();
-
-    final fajr = _cleanTime(json['fajr'] ?? json['subuh']);
-    final dhuhr = _cleanTime(json['dhuhr'] ?? json['zuhur'] ?? json['dzuhur']);
-    final asr = _cleanTime(json['asr'] ?? json['asar'] ?? json['ashar']);
-    final maghrib = _cleanTime(json['maghrib']);
-    final isha = _cleanTime(json['isha'] ?? json['isya']);
-
-    if (fajr == '--:--' || dhuhr == '--:--') return null;
-    return {
-      'Subuh': fajr,
-      'Zuhur': dhuhr,
-      'Asar': asr,
-      'Maghrib': maghrib,
-      'Isya': isha,
-    };
-  }
-
-  Map<String, String> _calculateOfflinePrayerTimes(DateTime date, LatLng loc) {
-    final tzOffset = date.timeZoneOffset.inMinutes / 60.0;
-    final dayOfYear = date.difference(DateTime(date.year, 1, 1)).inDays + 1;
-
-    final gamma = (2 * math.pi / 365.0) * (dayOfYear - 1);
-    final eqTime =
-        229.18 *
-        (0.000075 +
-            0.001868 * math.cos(gamma) -
-            0.032077 * math.sin(gamma) -
-            0.014615 * math.cos(2 * gamma) -
-            0.040849 * math.sin(2 * gamma));
-
-    final decl =
-        0.006918 -
-        0.399912 * math.cos(gamma) +
-        0.070257 * math.sin(gamma) -
-        0.006758 * math.cos(2 * gamma) +
-        0.000907 * math.sin(2 * gamma) -
-        0.002697 * math.cos(3 * gamma) +
-        0.00148 * math.sin(3 * gamma);
-
-    final latRad = loc.latitude * math.pi / 180.0;
-    final dhuhrHours =
-        12.0 + tzOffset - (loc.longitude / 15.0) - (eqTime / 60.0);
-
-    double hourAngle(double angleDeg) {
-      final rad = angleDeg * math.pi / 180.0;
-      final cosH =
-          (-math.sin(rad) - math.sin(latRad) * math.sin(decl)) /
-          (math.cos(latRad) * math.cos(decl));
-      final clamped = cosH.clamp(-1.0, 1.0);
-      return (math.acos(clamped) * 180.0 / math.pi) / 15.0;
-    }
-
-    final asrAngle =
-        -math.atan(1.0 / (1.0 + math.tan((latRad - decl).abs()))) *
-        180.0 /
-        math.pi;
-
-    String fmt(double hours) {
-      final normalized = (hours + 24.0) % 24.0;
-      final totalMinutes = (normalized * 60).round();
-      final h = (totalMinutes ~/ 60) % 24;
-      final m = totalMinutes % 60;
-      return '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}';
-    }
-
-    return {
-      'Subuh': fmt(dhuhrHours - hourAngle(20.0) + (2 / 60.0)),
-      'Zuhur': fmt(dhuhrHours + (3 / 60.0)),
-      'Asar': fmt(dhuhrHours + hourAngle(asrAngle) + (2 / 60.0)),
-      'Maghrib': fmt(dhuhrHours + hourAngle(0.833) + (2 / 60.0)),
-      'Isya': fmt(dhuhrHours + hourAngle(18.0) + (2 / 60.0)),
-    };
-  }
-
-  _NextPrayerInfo _resolveNextPrayer(Map<String, String> times) {
-    for (final entry in times.entries) {
-      final parts = entry.value.split(':');
-      if (parts.length != 2) continue;
-      final h = int.tryParse(parts[0]) ?? 0;
-      final m = int.tryParse(parts[1]) ?? 0;
-      final target = DateTime(_now.year, _now.month, _now.day, h, m);
-
-      if (target.isAfter(_now)) {
-        return _NextPrayerInfo(
-          name: entry.key,
-          timeStr: entry.value,
-          remaining: target.difference(_now),
-        );
-      }
-    }
-
-    final fajrStr = times['Subuh'] ?? '04:15';
-    final parts = fajrStr.split(':');
-    final h = int.tryParse(parts[0]) ?? 4;
-    final m = int.tryParse(parts[1]) ?? 15;
-    final tomorrowFajr = DateTime(_now.year, _now.month, _now.day + 1, h, m);
-
-    return _NextPrayerInfo(
-      name: 'Subuh',
-      timeStr: fajrStr,
-      remaining: tomorrowFajr.difference(_now),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final mapsState = context.watch<MapsBloc>().state;
     final fallbackLoc = mapsState is MapsLoadSuccess
         ? mapsState.userLocation
-        : const LatLng(-7.7956, 110.3695);
+        : PrayerTimeResolver.defaultLocation;
 
     return BlocBuilder<PrayerTodayBloc, PrayerTodayState>(
       builder: (context, prayerState) {
@@ -173,10 +55,12 @@ class _DashboardPrayerCardState extends State<DashboardPrayerCard> {
           _ => null,
         };
 
-        final times =
-            _extractFromSchedule(schedule) ??
-            _calculateOfflinePrayerTimes(_now, fallbackLoc);
-        final nextPrayer = _resolveNextPrayer(times);
+        final times = PrayerTimeResolver.resolveTimes(
+        schedule: schedule,
+        date: _now,
+        location: fallbackLoc,
+      );
+      final nextPrayer = PrayerTimeResolver.nextPrayer(times, _now);
 
         final h = nextPrayer.remaining.inHours.toString().padLeft(2, '0');
         final m = (nextPrayer.remaining.inMinutes % 60).toString().padLeft(
@@ -363,16 +247,4 @@ class _DashboardPrayerCardState extends State<DashboardPrayerCard> {
       },
     );
   }
-}
-
-class _NextPrayerInfo {
-  final String name;
-  final String timeStr;
-  final Duration remaining;
-
-  const _NextPrayerInfo({
-    required this.name,
-    required this.timeStr,
-    required this.remaining,
-  });
 }
