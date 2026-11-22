@@ -6,8 +6,10 @@ import 'package:arabic_tour/bloc/maps/maps_bloc.dart';
 import 'package:arabic_tour/core/helper/error_helper.dart';
 import 'package:arabic_tour/core/helper/format_currency.dart';
 import 'package:arabic_tour/core/services/osm_routing_service.dart';
+import 'package:arabic_tour/core/services/rating_service.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/core/widget/custom_button.dart';
+import 'package:arabic_tour/core/widget/rating_section.dart';
 import 'package:arabic_tour/data/models/hotel_menu_item_models.dart';
 import 'package:arabic_tour/data/models/hotel_model.dart';
 import 'package:arabic_tour/l10n/app_localizations.dart';
@@ -50,6 +52,7 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
   late final PageController _pageController;
   int _currentPhotoIndex = 0;
   bool _isAboutExpanded = false;
+  List<HotelMenuItemModel> _cachedMenuItems = const [];
 
   @override
   void initState() {
@@ -107,7 +110,12 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
     return null;
   }
 
-  void _openDirections(BuildContext context, HotelModel hotel, String lang) {
+  void _openDirections(
+    BuildContext context,
+    HotelModel hotel,
+    String lang,
+    AppLocalizations l10n,
+  ) {
     final hotelName = hotel.getName(lang);
     final destination = _resolveCoordinates(hotel);
 
@@ -115,8 +123,8 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(
-            content: Text('Koordinat lokasi hotel belum tersedia untuk rute.'),
+          SnackBar(
+            content: Text(l10n.hotelCoordinatesUnavailable),
           ),
         );
       return;
@@ -152,14 +160,19 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
     );
   }
 
-  void _shareHotel(BuildContext context, HotelModel hotel, String lang) {
+  void _shareHotel(
+    BuildContext context,
+    HotelModel hotel,
+    String lang,
+    AppLocalizations l10n,
+  ) {
     final name = hotel.getName(lang);
     final location =
         [hotel.city, hotel.country].where((e) => e.isNotEmpty).join(', ');
     final shareText = location.isNotEmpty ? '$name - $location' : name;
     Clipboard.setData(ClipboardData(text: shareText));
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Info "$name" disalin untuk dibagikan.')),
+      SnackBar(content: Text(l10n.hotelShareCopied(name))),
     );
   }
 
@@ -168,6 +181,7 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
     HotelModel hotel,
     List<HotelMenuItemModel> menuItems,
     String lang,
+    AppLocalizations l10n,
   ) {
     showModalBottomSheet(
       context: context,
@@ -200,7 +214,7 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                   ),
                   const SizedBox(height: 14),
                   Text(
-                    'Restaurant menu · ${hotel.getName(lang)}',
+                    '${l10n.restaurantMenuTitle} · ${hotel.getName(lang)}',
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
@@ -210,10 +224,10 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                   const SizedBox(height: 14),
                   Expanded(
                     child: menuItems.isEmpty
-                        ? const Center(
+                        ? Center(
                             child: Text(
-                              'Belum ada menu makanan hotel.',
-                              style: TextStyle(color: _textMuted),
+                              l10n.hotelMenuEmpty,
+                              style: const TextStyle(color: _textMuted),
                             ),
                           )
                         : ListView.separated(
@@ -224,6 +238,7 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                             itemBuilder: (_, index) {
                               final item = menuItems[index];
                               final desc = item.getDescription(lang);
+                              final hasPrice = item.price > 0;
                               return Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -238,9 +253,11 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                                               item.imageUrl!,
                                               fit: BoxFit.cover,
                                               errorBuilder: (_, _, _) =>
-                                                  const _PlaceholderMediaBox(),
+                                                  _PlaceholderMediaBox(
+                                                index: index,
+                                              ),
                                             )
-                                          : const _PlaceholderMediaBox(),
+                                          : _PlaceholderMediaBox(index: index),
                                     ),
                                   ),
                                   const SizedBox(width: 12),
@@ -272,9 +289,11 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                                         ],
                                         const SizedBox(height: 6),
                                         Text(
-                                          CurrencyHelper.formatRupiah(
-                                            item.price,
-                                          ),
+                                          hasPrice
+                                              ? CurrencyHelper.formatRupiah(
+                                                  item.price,
+                                                )
+                                              : l10n.halalBreakfastMenuLabel,
                                           style: const TextStyle(
                                             fontSize: 13,
                                             fontWeight: FontWeight.w700,
@@ -306,7 +325,12 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
 
     return Scaffold(
       backgroundColor: _bgColor,
-      body: BlocBuilder<HotelBloc, HotelState>(
+      body: BlocConsumer<HotelBloc, HotelState>(
+        listener: (context, state) {
+          if (state is HotelDetailLoaded) {
+            _cachedMenuItems = state.menuItems;
+          }
+        },
         builder: (context, state) {
           if (state is HotelLoading && widget.initialHotel == null) {
             return const Center(
@@ -346,7 +370,7 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                               ),
                             );
                       },
-                      child: const Text('Coba Lagi'),
+                      child: Text(l10n.retry),
                     ),
                   ],
                 ),
@@ -366,7 +390,7 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
 
           final List<HotelMenuItemModel> menuItems = state is HotelDetailLoaded
               ? state.menuItems
-              : const [];
+              : _cachedMenuItems;
 
           final images = hotel.imageUrls;
           final totalPhotos = images.isNotEmpty ? images.length : 1;
@@ -375,19 +399,19 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
           final descriptionText = hotel.getDescription(lang);
           final halalDesc = hotel.getHalalBreakfastDesc(lang) ??
               (hotel.halalBreakfast
-                  ? 'Certified halal buffet available'
-                  : 'Halal breakfast info unavailable');
+                  ? l10n.certifiedHalalBuffetAvailable
+                  : l10n.halalBreakfastInfoUnavailable);
           final familyDesc = hotel.getFamilyRoomDesc(lang) ??
               (hotel.familyRoomAvailable
-                  ? 'Connecting rooms for families'
-                  : 'Family room info unavailable');
+                  ? l10n.connectingRoomsForFamilies
+                  : l10n.familyRoomInfoUnavailable);
           final prayerText = hotel.prayerFacilities != null &&
                   hotel.prayerFacilities!.trim().isNotEmpty
               ? hotel.prayerFacilities!.trim()
-              : 'Prayer room available';
+              : l10n.prayerRoomAvailable;
           final qiblaText = hotel.qiblaDirectionDeg != null
-              ? 'Qibla ${hotel.qiblaDirectionDeg!.round()}°'
-              : 'Qibla direction';
+              ? l10n.qiblaWithDegree(hotel.qiblaDirectionDeg!.round())
+              : l10n.qiblaDirectionTitle;
           final addressText = [
             if (hotel.address != null && hotel.address!.trim().isNotEmpty)
               hotel.address!.trim(),
@@ -403,7 +427,6 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // --- TOP IMAGE CAROUSEL + FLOATING ACTION BUTTONS ---
                       SizedBox(
                         height: 310,
                         child: Stack(
@@ -429,7 +452,6 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                               },
                             ),
 
-                            // Back, Share, Favorite buttons
                             Positioned(
                               top: MediaQuery.of(context).padding.top + 10,
                               left: 16,
@@ -446,8 +468,12 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                                     children: [
                                       _CircleOverlayButton(
                                         icon: Icons.share_outlined,
-                                        onTap: () =>
-                                            _shareHotel(context, hotel, lang),
+                                        onTap: () => _shareHotel(
+                                          context,
+                                          hotel,
+                                          lang,
+                                          l10n,
+                                        ),
                                       ),
                                       const SizedBox(width: 10),
                                       _CircleOverlayButton(
@@ -474,7 +500,6 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                               ),
                             ),
 
-                            // Page Dots Indicator (Bottom Left)
                             Positioned(
                               left: 20,
                               bottom: 26,
@@ -497,7 +522,6 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                               ),
                             ),
 
-                            // Photo Counter Badge (Bottom Right, e.g. 1/5)
                             Positioned(
                               right: 16,
                               bottom: 24,
@@ -524,7 +548,6 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                         ),
                       ),
 
-                      // --- ROUNDED CONTENT SHEET ---
                       Transform.translate(
                         offset: const Offset(0, -16),
                         child: Container(
@@ -539,7 +562,6 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              // Hotel Title + Price Pill
                               Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -581,7 +603,6 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                               ),
                               const SizedBox(height: 8),
 
-                              // City, Country + Rating + Category
                               Wrap(
                                 crossAxisAlignment: WrapCrossAlignment.center,
                                 spacing: 6,
@@ -632,10 +653,9 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                               ),
                               const SizedBox(height: 22),
 
-                              // --- MUSLIM-FRIENDLY SECTION ---
-                              const Text(
-                                'Muslim-friendly',
-                                style: TextStyle(
+                              Text(
+                                l10n.muslimFriendlySectionTitle,
+                                style: const TextStyle(
                                   fontSize: 17,
                                   fontWeight: FontWeight.w800,
                                   color: _textDark,
@@ -649,7 +669,7 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                                   Expanded(
                                     child: _FacilityCard(
                                       icon: Icons.coffee_outlined,
-                                      title: 'Halal breakfast',
+                                      title: l10n.halalBreakfast,
                                       subtitle: halalDesc,
                                     ),
                                   ),
@@ -657,7 +677,7 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                                   Expanded(
                                     child: _FacilityCard(
                                       icon: Icons.family_restroom_outlined,
-                                      title: 'Family rooms',
+                                      title: l10n.familyRoomsTitle,
                                       subtitle: familyDesc,
                                     ),
                                   ),
@@ -669,7 +689,7 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                                   Expanded(
                                     child: _FacilityCard(
                                       icon: Icons.mosque_outlined,
-                                      title: 'Prayer facilities',
+                                      title: l10n.prayerFacilitiesTitle,
                                       subtitle: prayerText,
                                     ),
                                   ),
@@ -678,17 +698,16 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                                     child: _FacilityCard(
                                       icon: Icons.explore_outlined,
                                       title: qiblaText,
-                                      subtitle: 'Arrow in every room',
+                                      subtitle: l10n.qiblaArrowInEveryRoom,
                                     ),
                                   ),
                                 ],
                               ),
                               const SizedBox(height: 22),
 
-                              // --- ABOUT SECTION ---
-                              const Text(
-                                'About',
-                                style: TextStyle(
+                              Text(
+                                l10n.aboutSectionTitle,
+                                style: const TextStyle(
                                   fontSize: 17,
                                   fontWeight: FontWeight.w800,
                                   color: _textDark,
@@ -700,7 +719,7 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                                 descriptionText != null &&
                                         descriptionText.trim().isNotEmpty
                                     ? descriptionText.trim()
-                                    : 'Muslim-friendly hotel with halal dining and comfortable family facilities.',
+                                    : l10n.hotelDefaultDescription,
                                 maxLines: _isAboutExpanded ? null : 3,
                                 overflow: _isAboutExpanded
                                     ? TextOverflow.visible
@@ -722,8 +741,8 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                                   },
                                   child: Text(
                                     _isAboutExpanded
-                                        ? 'Show less'
-                                        : 'Read more',
+                                        ? l10n.showLess
+                                        : l10n.readMore,
                                     style: const TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w700,
@@ -733,15 +752,29 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                                 ),
                               ],
                               const SizedBox(height: 22),
+                              RatingSectionCard(
+                                target: RatingTarget.hotel,
+                                targetId: hotel.id,
+                                itemName: hotelName,
+                                initialRatingAvg: hotel.ratingAvg,
+                                initialReviewCount: hotel.reviewCount,
+                                onRatingUpdated: (_) {
+                                  context.read<HotelBloc>().add(
+                                        FetchHotelDetail(
+                                          widget.hotelId,
+                                          profileId: widget.profileId,
+                                        ),
+                                      );
+                                },
+                              ),
 
-                              // --- RESTAURANT MENU SECTION ---
                               Row(
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                 children: [
-                                  const Text(
-                                    'Restaurant menu',
-                                    style: TextStyle(
+                                  Text(
+                                    l10n.restaurantMenuTitle,
+                                    style: const TextStyle(
                                       fontSize: 17,
                                       fontWeight: FontWeight.w800,
                                       color: _textDark,
@@ -755,10 +788,11 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                                         hotel,
                                         menuItems,
                                         lang,
+                                        l10n,
                                       ),
-                                      child: const Text(
-                                        'See all',
-                                        style: TextStyle(
+                                      child: Text(
+                                        l10n.seeAll,
+                                        style: const TextStyle(
                                           fontSize: 13,
                                           fontWeight: FontWeight.w600,
                                           color: _textMuted,
@@ -769,7 +803,16 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                               ),
                               const SizedBox(height: 12),
 
-                              if (menuItems.isEmpty)
+                              if (state is HotelLoading && menuItems.isEmpty)
+                                const SizedBox(
+                                  height: 120,
+                                  child: Center(
+                                    child: CircularProgressIndicator(
+                                      color: _primaryGreen,
+                                    ),
+                                  ),
+                                )
+                              else if (menuItems.isEmpty)
                                 Container(
                                   width: double.infinity,
                                   padding: const EdgeInsets.all(16),
@@ -777,9 +820,9 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                                     color: Colors.white,
                                     borderRadius: BorderRadius.circular(16),
                                   ),
-                                  child: const Text(
-                                    'Belum ada menu makanan hotel tersedia.',
-                                    style: TextStyle(
+                                  child: Text(
+                                    l10n.hotelMenuEmpty,
+                                    style: const TextStyle(
                                       fontSize: 13,
                                       color: _textMuted,
                                     ),
@@ -798,20 +841,32 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                                       return _MenuPreviewCard(
                                         item: item,
                                         lang: lang,
+                                        index: index,
+                                        l10n: l10n,
+                                        onTap: () => _showAllMenuSheet(
+                                          context,
+                                          hotel,
+                                          menuItems,
+                                          lang,
+                                          l10n,
+                                        ),
                                       );
                                     },
                                   ),
                                 ),
                               const SizedBox(height: 18),
 
-                              // --- ADDRESS LOCATION TILE ---
                               Material(
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(18),
                                 child: InkWell(
                                   borderRadius: BorderRadius.circular(18),
-                                  onTap: () =>
-                                      _openDirections(context, hotel, lang),
+                                  onTap: () => _openDirections(
+                                    context,
+                                    hotel,
+                                    lang,
+                                    l10n,
+                                  ),
                                   child: Padding(
                                     padding: const EdgeInsets.all(12),
                                     child: Row(
@@ -848,9 +903,9 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                                                 ),
                                               ),
                                               const SizedBox(height: 2),
-                                              const Text(
-                                                'Lihat rute di peta',
-                                                style: TextStyle(
+                                              Text(
+                                                l10n.viewRouteOnMap,
+                                                style: const TextStyle(
                                                   fontSize: 13,
                                                   fontWeight: FontWeight.w700,
                                                   color: _textDark,
@@ -877,7 +932,6 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                 ),
               ),
 
-              // --- BOTTOM GET DIRECTIONS CTA BAR ---
               Container(
                 padding: EdgeInsets.fromLTRB(
                   18,
@@ -887,12 +941,12 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                 ),
                 color: _bgColor,
                 child: PrimaryButton(
-                  text: 'Get directions',
+                  text: l10n.getDirections,
                   icon: Icons.directions_outlined,
                   backgroundColor: _darkButton,
                   textColor: Colors.white,
                   borderRadius: 999,
-                  onPressed: () => _openDirections(context, hotel, lang),
+                  onPressed: () => _openDirections(context, hotel, lang, l10n),
                 ),
               ),
             ],
@@ -970,9 +1024,10 @@ class _HotelOsmDirectionsPageState extends State<_HotelOsmDirectionsPage> {
       }
     } catch (_) {
       if (!mounted) return;
+      final l10n = AppLocalizations.of(context)!;
       setState(() {
         _isLoadingRoute = false;
-        _routeError = 'Gagal mendapatkan lokasi Anda saat ini.';
+        _routeError = l10n.currentLocationError;
       });
     }
   }
@@ -998,10 +1053,11 @@ class _HotelOsmDirectionsPageState extends State<_HotelOsmDirectionsPage> {
       });
     } catch (e) {
       if (!mounted) return;
+      final l10n = AppLocalizations.of(context)!;
       setState(() {
         _origin = origin;
         _isLoadingRoute = false;
-        _routeError = 'Gagal memuat rute OSM: $e';
+        _routeError = l10n.osmRouteLoadError(e.toString());
       });
     }
   }
@@ -1025,6 +1081,7 @@ class _HotelOsmDirectionsPageState extends State<_HotelOsmDirectionsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final activeRoute =
         _routes.isNotEmpty ? _routes[_selectedRouteIndex] : null;
 
@@ -1202,10 +1259,10 @@ class _HotelOsmDirectionsPageState extends State<_HotelOsmDirectionsPage> {
                 ],
               ),
               child: _isLoadingRoute
-                  ? const Row(
+                  ? Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        SizedBox(
+                        const SizedBox(
                           width: 20,
                           height: 20,
                           child: CircularProgressIndicator(
@@ -1213,10 +1270,10 @@ class _HotelOsmDirectionsPageState extends State<_HotelOsmDirectionsPage> {
                             color: _primaryGreen,
                           ),
                         ),
-                        SizedBox(width: 12),
+                        const SizedBox(width: 12),
                         Text(
-                          'Mencari rute terbaik...',
-                          style: TextStyle(
+                          l10n.findingBestRoute,
+                          style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                             color: _textDark,
@@ -1243,7 +1300,7 @@ class _HotelOsmDirectionsPageState extends State<_HotelOsmDirectionsPage> {
                                 foregroundColor: Colors.white,
                               ),
                               onPressed: _initOriginAndFetchRoutes,
-                              child: const Text('Coba Lagi'),
+                              child: Text(l10n.retry),
                             ),
                           ],
                         )
@@ -1281,7 +1338,9 @@ class _HotelOsmDirectionsPageState extends State<_HotelOsmDirectionsPage> {
                                           ),
                                         ),
                                         Text(
-                                          'Jarak ${activeRoute.formattedDistance}',
+                                          l10n.distanceLabel(
+                                            activeRoute.formattedDistance,
+                                          ),
                                           style: const TextStyle(
                                             fontSize: 13,
                                             color: _textMuted,
@@ -1291,7 +1350,7 @@ class _HotelOsmDirectionsPageState extends State<_HotelOsmDirectionsPage> {
                                     ),
                                   ),
                                   IconButton(
-                                    tooltip: 'Pusatkan rute',
+                                    tooltip: l10n.centerRouteTooltip,
                                     onPressed: _fitCameraToRoute,
                                     icon: const Icon(
                                       Icons.center_focus_strong_rounded,
@@ -1317,7 +1376,11 @@ class _HotelOsmDirectionsPageState extends State<_HotelOsmDirectionsPage> {
                                         backgroundColor:
                                             const Color(0xFFF2F4F2),
                                         label: Text(
-                                          'Rute ${i + 1} · ${route.formattedDuration} (${route.formattedDistance})',
+                                          l10n.routeOptionLabel(
+                                            i + 1,
+                                            route.formattedDuration,
+                                            route.formattedDistance,
+                                          ),
                                           style: TextStyle(
                                             fontSize: 12,
                                             fontWeight: FontWeight.w600,
@@ -1399,17 +1462,32 @@ class _HeroFallbackBanner extends StatelessWidget {
 }
 
 class _PlaceholderMediaBox extends StatelessWidget {
-  const _PlaceholderMediaBox();
+  final int index;
+
+  const _PlaceholderMediaBox({this.index = 0});
 
   @override
   Widget build(BuildContext context) {
+    final palette = [
+      [const Color(0xFFCCA57D), const Color(0xFFE7D0B5)],
+      [const Color(0xFF3E5243), const Color(0xFF8EA192)],
+      [const Color(0xFF3A5A6B), const Color(0xFF8AA5B2)],
+    ];
+    final colors = palette[index % palette.length];
+
     return Container(
-      color: const Color(0xFF3E5243),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: colors,
+        ),
+      ),
       alignment: Alignment.center,
       child: const Icon(
         Icons.restaurant_menu_rounded,
         color: Colors.white70,
-        size: 24,
+        size: 26,
       ),
     );
   }
@@ -1480,10 +1558,16 @@ class _FacilityCard extends StatelessWidget {
 class _MenuPreviewCard extends StatelessWidget {
   final HotelMenuItemModel item;
   final String lang;
+  final int index;
+  final AppLocalizations l10n;
+  final VoidCallback? onTap;
 
   const _MenuPreviewCard({
     required this.item,
     required this.lang,
+    required this.index,
+    required this.l10n,
+    this.onTap,
   });
 
   static const Color _textDark = Color(0xFF161B18);
@@ -1491,59 +1575,73 @@ class _MenuPreviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 142,
-      decoration: BoxDecoration(
-        color: Colors.white,
+    final desc = item.getDescription(lang);
+    final subtitleText = item.price > 0
+        ? CurrencyHelper.formatRupiah(item.price)
+        : (desc != null && desc.trim().isNotEmpty
+            ? desc.trim()
+            : l10n.halalBreakfast);
+
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
         borderRadius: BorderRadius.circular(18),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ClipRRect(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
-            child: SizedBox(
-              width: double.infinity,
-              height: 92,
-              child: item.imageUrl != null && item.imageUrl!.trim().isNotEmpty
-                  ? Image.network(
-                      item.imageUrl!,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => const _PlaceholderMediaBox(),
-                    )
-                  : const _PlaceholderMediaBox(),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item.getName(lang),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: _textDark,
-                  ),
+        onTap: onTap,
+        child: SizedBox(
+          width: 142,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ClipRRect(
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(18)),
+                child: SizedBox(
+                  width: double.infinity,
+                  height: 92,
+                  child: item.imageUrl != null &&
+                          item.imageUrl!.trim().isNotEmpty
+                      ? Image.network(
+                          item.imageUrl!,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) =>
+                              _PlaceholderMediaBox(index: index),
+                        )
+                      : _PlaceholderMediaBox(index: index),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  CurrencyHelper.formatRupiah(item.price),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: _textMuted,
-                  ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.getName(lang),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: _textDark,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitleText,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: _textMuted,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

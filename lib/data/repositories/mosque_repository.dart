@@ -44,6 +44,21 @@ class MosqueRepository {
     return (response as List).map((v) => MosqueModel.fromJson(v)).toList();
   }
 
+  Future<bool> isCurrentUserAdmin() async {
+    try {
+      final uid = _client.auth.currentUser?.id;
+      if (uid == null) return false;
+      final data = await _client
+          .from('profiles')
+          .select('role')
+          .eq('id', uid)
+          .maybeSingle();
+      return data?['role'] == 'admin';
+    } catch (_) {
+      return false;
+    }
+  }
+
   // --- CRUD FUNCTIONS (Admin Role) ---
 
   Future<void> addMosque(MosqueModel mosque) async {

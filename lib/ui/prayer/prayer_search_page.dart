@@ -59,8 +59,11 @@ class _PrayerSearchPageState extends State<PrayerSearchPage> {
     return Scaffold(
       backgroundColor: AppColors.lightSage,
       appBar: AppBar(
-        backgroundColor: AppColors.darkRed,
+        backgroundColor: AppColors.darkOlive,
         foregroundColor: AppColors.white,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: true,
         title: const Text('Cari Kota'),
       ),
       body: Column(

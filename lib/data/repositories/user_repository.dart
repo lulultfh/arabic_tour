@@ -1,12 +1,20 @@
 import 'package:arabic_tour/data/models/user_model.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class AuthRepository {
   final SupabaseClient _supabase;
 
   AuthRepository({SupabaseClient? supabaseClient})
       : _supabase = supabaseClient ?? Supabase.instance.client;
-
+   String get _googleWebClientId {
+    final id = dotenv.maybeGet('WEB_CLIENT_ID')?.trim();
+    if (id == null || id.isEmpty) {
+      throw Exception('GOOGLE_WEB_CLIENT_ID belum diatur di file .env');
+    }
+    return id;
+  }
   Future<UserModel> register({
     required String email,
     required String password,
@@ -78,8 +86,34 @@ class AuthRepository {
     return UserModel.fromJson({...data, 'email': email});
   }
 
-  Future<void> signInWithGoogle() =>
-      _signInWithOAuth(OAuthProvider.google, 'Google');
+  Future<UserModel> signInWithGoogle() async {
+    try {
+      final googleSignIn = GoogleSignIn.instance;
+      await googleSignIn.initialize(serverClientId: _googleWebClientId);
+
+      final GoogleSignInAccount account = await googleSignIn.authenticate();
+      final String? idToken = account.authentication.idToken;
+      if (idToken == null) {
+        throw const AuthException('Gagal mendapatkan ID Token dari akun Google.');
+      }
+
+      final AuthResponse response = await _supabase.auth.signInWithIdToken(
+        provider: OAuthProvider.google,
+        idToken: idToken,
+      );
+
+      final authUser = response.user ?? _supabase.auth.currentUser;
+      if (authUser == null) {
+        throw const AuthException('Login Google gagal, user tidak ditemukan.');
+      }
+
+      return await _fetchUserFromTable(authUser.id, authUser.email ?? '');
+    } on AuthException catch (e) {
+      throw Exception(e.message);
+    } catch (e) {
+      throw Exception('Terjadi kesalahan saat Google Sign-In: $e');
+    }
+  }
 
   Future<void> signInWithApple() =>
       _signInWithOAuth(OAuthProvider.apple, 'Apple');

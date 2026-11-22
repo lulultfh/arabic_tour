@@ -326,7 +326,7 @@ class _DashboardPageState extends State<DashboardPage> {
         }
       },
       child: Scaffold(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.pageBackground,
         body: SafeArea(
           child: RefreshIndicator(
             color: AppColors.landingForest,

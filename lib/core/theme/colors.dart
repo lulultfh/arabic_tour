@@ -34,4 +34,9 @@ class AppColors {
     end: Alignment.bottomCenter,
     colors: [landingInk, landingForest],
   );
+  static const Color pageBackground = Color(0xFFF4F8F3);
+static const Color mistChip = Color(0xFFE8F0E6);
+static const Color mutedText = Color(0xFF5B6B61);
+static const Color softBorder = Color(0xFFD5DDD3);
+static const Color landingText = Color(0xFFF4F1EA);
 }

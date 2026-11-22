@@ -350,4 +350,856 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get quickMenuQibla => 'Kiblat';
+
+  @override
+  String get hotelCoordinatesUnavailable =>
+      'Koordinat lokasi hotel belum tersedia untuk rute.';
+
+  @override
+  String hotelShareCopied(Object name) {
+    return 'Info \"$name\" disalin untuk dibagikan.';
+  }
+
+  @override
+  String get restaurantMenuTitle => 'Menu restoran';
+
+  @override
+  String get hotelMenuEmpty => 'Belum ada menu makanan hotel tersedia.';
+
+  @override
+  String get halalBreakfastMenuLabel => 'Menu sarapan halal';
+
+  @override
+  String get muslimFriendlySectionTitle => 'Ramah Muslim';
+
+  @override
+  String get certifiedHalalBuffetAvailable =>
+      'Tersedia prasmanan bersertifikat halal';
+
+  @override
+  String get halalBreakfastInfoUnavailable =>
+      'Info sarapan halal belum tersedia';
+
+  @override
+  String get familyRoomsTitle => 'Kamar keluarga';
+
+  @override
+  String get connectingRoomsForFamilies =>
+      'Tersedia kamar terhubung untuk keluarga';
+
+  @override
+  String get familyRoomInfoUnavailable => 'Info kamar keluarga belum tersedia';
+
+  @override
+  String get prayerFacilitiesTitle => 'Fasilitas salat';
+
+  @override
+  String get prayerRoomAvailable => 'Tersedia ruang salat';
+
+  @override
+  String qiblaWithDegree(int deg) {
+    return 'Kiblat $deg°';
+  }
+
+  @override
+  String get qiblaDirectionTitle => 'Arah kiblat';
+
+  @override
+  String get qiblaArrowInEveryRoom => 'Penunjuk arah kiblat di setiap kamar';
+
+  @override
+  String get aboutSectionTitle => 'Tentang';
+
+  @override
+  String get hotelDefaultDescription =>
+      'Hotel ramah Muslim dengan hidangan halal dan fasilitas keluarga yang nyaman.';
+
+  @override
+  String get showLess => 'Tampilkan lebih sedikit';
+
+  @override
+  String get readMore => 'Baca selengkapnya';
+
+  @override
+  String get viewRouteOnMap => 'Lihat rute di peta';
+
+  @override
+  String get getDirections => 'Petunjuk arah';
+
+  @override
+  String get currentLocationError => 'Gagal mendapatkan lokasi Anda saat ini.';
+
+  @override
+  String osmRouteLoadError(Object error) {
+    return 'Gagal memuat rute OSM: $error';
+  }
+
+  @override
+  String get findingBestRoute => 'Mencari rute terbaik...';
+
+  @override
+  String distanceLabel(Object distance) {
+    return 'Jarak $distance';
+  }
+
+  @override
+  String get centerRouteTooltip => 'Pusatkan rute';
+
+  @override
+  String routeOptionLabel(int index, Object duration, Object distance) {
+    return 'Rute $index · $duration ($distance)';
+  }
+
+  @override
+  String get editHotel => 'Edit hotel';
+
+  @override
+  String get addHotel => 'Tambah hotel';
+
+  @override
+  String get save => 'Simpan';
+
+  @override
+  String get saveHotel => 'Simpan hotel';
+
+  @override
+  String get deleteHotel => 'Hapus hotel';
+
+  @override
+  String confirmDeleteHotel(Object name) {
+    return 'Hapus \"$name\" secara permanen?';
+  }
+
+  @override
+  String get photos => 'Foto';
+
+  @override
+  String get addPhoto => 'Tambah foto';
+
+  @override
+  String get cover => 'Sampul';
+
+  @override
+  String get photoCoverHint =>
+      'Foto pertama menjadi sampul. Ketuk foto untuk menjadikannya sampul.';
+
+  @override
+  String get details => 'Detail';
+
+  @override
+  String get hotelName => 'Nama hotel';
+
+  @override
+  String get requiredField => 'Kolom ini wajib diisi';
+
+  @override
+  String get category => 'Kategori';
+
+  @override
+  String get description => 'Deskripsi';
+
+  @override
+  String get pickLocationOnMap => 'Pilih lokasi di peta';
+
+  @override
+  String changeLocation(Object lat, Object lng) {
+    return 'Ubah lokasi ($lat, $lng)';
+  }
+
+  @override
+  String get address => 'Alamat';
+
+  @override
+  String get city => 'Kota';
+
+  @override
+  String get province => 'Provinsi';
+
+  @override
+  String get muslimFriendly => 'Ramah Muslim';
+
+  @override
+  String get familyRoomSubtitle => 'Tersedia kamar terhubung';
+
+  @override
+  String get halalBreakfastSubtitle => 'Prasmanan bersertifikat halal';
+
+  @override
+  String get noteOptional => 'Catatan (opsional)';
+
+  @override
+  String get prayerFacilities => 'Fasilitas salat';
+
+  @override
+  String get qiblaDirection => 'Arah kiblat (0–359°)';
+
+  @override
+  String get qiblaRangeError => 'Masukkan 0–359';
+
+  @override
+  String get general => 'Umum';
+
+  @override
+  String get pricePerNightIdr => 'Harga per malam (IDR)';
+
+  @override
+  String get navigationUrl => 'URL navigasi';
+
+  @override
+  String get featured => 'Unggulan';
+
+  @override
+  String get featuredSubtitle => 'Tampilkan di urutan teratas';
+
+  @override
+  String get active => 'Aktif';
+
+  @override
+  String get activeSubtitle => 'Terlihat oleh wisatawan';
+
+  @override
+  String saveFailedWithError(Object error) {
+    return 'Gagal menyimpan: $error';
+  }
+
+  @override
+  String get manageHotels => 'Kelola hotel';
+
+  @override
+  String get hidden => 'Tersembunyi';
+
+  @override
+  String get editHotelSubtitle => 'Foto, detail, lokasi, fasilitas';
+
+  @override
+  String get viewDetail => 'Lihat detail';
+
+  @override
+  String get viewDetailSubtitle => 'Lihat tampilan seperti wisatawan';
+
+  @override
+  String get hideFromTravelers => 'Sembunyikan dari wisatawan';
+
+  @override
+  String get hideFromTravelersSubtitle => 'Simpan data, hapus dari daftar';
+
+  @override
+  String get showToTravelers => 'Tampilkan ke wisatawan';
+
+  @override
+  String get showToTravelersSubtitle => 'Tampilkan kembali di daftar hotel';
+
+  @override
+  String get removeFromFeatured => 'Hapus dari unggulan';
+
+  @override
+  String get removeFromFeaturedSubtitle =>
+      'Berhenti menampilkan di urutan teratas';
+
+  @override
+  String get setAsFeatured => 'Jadikan unggulan';
+
+  @override
+  String get setAsFeaturedSubtitle => 'Tampilkan di urutan teratas daftar';
+
+  @override
+  String get deleteHotelSubtitle => 'Permanen. Item menu juga ikut terhapus.';
+
+  @override
+  String get filters => 'Filter';
+
+  @override
+  String get distanceFromYou => 'Jarak dari Anda';
+
+  @override
+  String withinKm(Object km) {
+    return 'Dalam $km km';
+  }
+
+  @override
+  String get priceRange => 'Rentang harga';
+
+  @override
+  String get facilities => 'Fasilitas';
+
+  @override
+  String showHotelsCount(Object count) {
+    return 'Tampilkan $count hotel';
+  }
+
+  @override
+  String get searchStreetOrDestination => 'Cari nama jalan / destinasi...';
+
+  @override
+  String get gpsServiceDisabled => 'Aktifkan layanan GPS terlebih dahulu.';
+
+  @override
+  String get failedGetGpsLocation => 'Gagal mendapatkan lokasi GPS';
+
+  @override
+  String get locationNotFound => 'Lokasi tidak ditemukan';
+
+  @override
+  String get failedSearchLocation => 'Gagal mencari lokasi';
+
+  @override
+  String get fetchingAddressDetails => 'Mengambil detail alamat...';
+
+  @override
+  String get tapMapToPinLocation => 'Tap pada peta untuk menandai titik lokasi';
+
+  @override
+  String get useThisLocation => 'Gunakan lokasi ini';
+
+  @override
+  String get whereDoYouWantToGo => 'Mau pergi ke mana?';
+
+  @override
+  String get searchingLocation => 'Mencari lokasi...';
+
+  @override
+  String get searchDestination => 'Cari destinasi';
+
+  @override
+  String destinationQueryNotFound(Object query) {
+    return 'Destinasi \"$query\" tidak ditemukan.';
+  }
+
+  @override
+  String get dataNotFound => 'Data tidak ditemukan.';
+
+  @override
+  String get editDestination => 'Edit Destinasi';
+
+  @override
+  String get addDestination => 'Tambah Destinasi';
+
+  @override
+  String get destinationPhotos => 'Foto Destinasi';
+
+  @override
+  String get chooseDestinationPhotos => 'Pilih Foto Destinasi';
+
+  @override
+  String pickMultiplePhotosHint(Object max) {
+    return 'Bisa memilih beberapa foto sekaligus (maks. $max)';
+  }
+
+  @override
+  String maxPhotosReached(Object max) {
+    return 'Maksimal $max foto per destinasi';
+  }
+
+  @override
+  String photoCoverCounterHint(Object current, Object max) {
+    return '$current/$max foto · Foto pertama menjadi sampul. Ketuk foto lain untuk menjadikannya sampul.';
+  }
+
+  @override
+  String get minOneDestinationPhoto => 'Tambahkan minimal 1 foto destinasi';
+
+  @override
+  String get confirmSaveChangesTitle => 'Simpan Perubahan';
+
+  @override
+  String get confirmUpdateDestinationContent =>
+      'Apakah Anda yakin ingin mengubah data destinasi ini?';
+
+  @override
+  String get confirmYesUpdate => 'Ya, Ubah';
+
+  @override
+  String get basicInformation => 'Informasi Dasar';
+
+  @override
+  String get destinationName => 'Nama Destinasi';
+
+  @override
+  String get describeDestinationHint => 'Ceritakan daya tarik destinasi ini...';
+
+  @override
+  String get typeGeneralDestination => 'Destinasi Umum';
+
+  @override
+  String get typeAttraction => 'Wisata';
+
+  @override
+  String get typeCultural => 'Budaya & Sejarah';
+
+  @override
+  String get typeNature => 'Alam';
+
+  @override
+  String get typeReligious => 'Religi';
+
+  @override
+  String get typeShopping => 'Belanja';
+
+  @override
+  String get typeCulinary => 'Kuliner';
+
+  @override
+  String get locationAndAddress => 'Lokasi & Alamat';
+
+  @override
+  String get coordinatesSelected => 'Titik Koordinat Dipilih';
+
+  @override
+  String get pickOnOpenStreetMap => 'Pilih Titik Lokasi di OpenStreetMap';
+
+  @override
+  String coordinatesLatLng(Object lat, Object lng) {
+    return 'Lat: $lat, Lng: $lng';
+  }
+
+  @override
+  String get tapMapToFillAddressHint =>
+      'Tap untuk menandai titik peta & isi alamat otomatis';
+
+  @override
+  String get streetAddressRequired => 'Alamat jalan tidak boleh kosong';
+
+  @override
+  String get ticketsAndOpeningHours => 'Tiket & Jam Buka';
+
+  @override
+  String get entranceTicketPriceIdr => 'Harga Tiket Masuk (Rp)';
+
+  @override
+  String get ticketFreeHint => '0 (Kosongkan jika gratis)';
+
+  @override
+  String get openingHours => 'Jam Operasional';
+
+  @override
+  String get hours24 => '24 Jam';
+
+  @override
+  String get setHours => 'Atur Jam';
+
+  @override
+  String get operationalDays => 'Hari Operasional';
+
+  @override
+  String get everyDay => 'Setiap Hari';
+
+  @override
+  String get mondayToSunday => 'Senin - Minggu';
+
+  @override
+  String get mondayToFriday => 'Senin - Jumat';
+
+  @override
+  String get saturdayToSunday => 'Sabtu - Minggu';
+
+  @override
+  String get openTime => 'Jam Buka';
+
+  @override
+  String get closeTime => 'Jam Tutup';
+
+  @override
+  String get settings => 'Pengaturan';
+
+  @override
+  String get showToUsers => 'Tampilkan ke pengguna';
+
+  @override
+  String get hideTemporarilySubtitle =>
+      'Matikan untuk menyembunyikan destinasi sementara';
+
+  @override
+  String get featuredDestination => 'Destinasi unggulan';
+
+  @override
+  String get deleteDestination => 'Hapus Destinasi';
+
+  @override
+  String confirmDeleteDestination(Object name) {
+    return 'Apakah Anda yakin ingin menghapus \"$name\" secara permanen? Tindakan ini tidak dapat dibatalkan.';
+  }
+
+  @override
+  String get locationPermissionPermanentlyDenied =>
+      'Izin lokasi diblokir permanen. Aktifkan di pengaturan perangkat.';
+
+  @override
+  String get stopTracking => 'Hentikan Tracking';
+
+  @override
+  String get startTracking => 'Mulai Tracking';
+
+  @override
+  String get roadRoute => 'Rute Jalan';
+
+  @override
+  String get removeFromFavorites => 'Hapus dari favorit';
+
+  @override
+  String get saveToFavorites => 'Simpan ke favorit';
+
+  @override
+  String navigationActiveWithDuration(Object duration) {
+    return 'Navigasi Aktif • $duration';
+  }
+
+  @override
+  String estimatedDurationWithDistance(Object duration, Object distance) {
+    return 'Estimasi $duration ($distance)';
+  }
+
+  @override
+  String remainingDistance(Object distance) {
+    return 'Sisa jarak $distance';
+  }
+
+  @override
+  String get tapBadgeToSwitchRoute => 'Tap badge di peta untuk ganti rute';
+
+  @override
+  String get openNowStatus => 'Buka Saat Ini';
+
+  @override
+  String get noDestinationDescription =>
+      'Belum ada deskripsi untuk destinasi ini.';
+
+  @override
+  String get facilityPrayerRoom => 'Mushola';
+
+  @override
+  String get facilityRestaurant => 'Restoran';
+
+  @override
+  String get facilityParkingArea => 'Area Parkir';
+
+  @override
+  String get searchHalalRestaurant => 'Cari restoran halal...';
+
+  @override
+  String get halalChip => 'Halal';
+
+  @override
+  String get openNowChip => 'Buka sekarang';
+
+  @override
+  String get nearestChip => 'Terdekat';
+
+  @override
+  String get noMatchingRestaurants => 'Belum ada restoran yang sesuai';
+
+  @override
+  String get editRestaurant => 'Edit Restoran';
+
+  @override
+  String get addRestaurant => 'Tambah Restoran';
+
+  @override
+  String get restaurantPhotos => 'Foto Restoran';
+
+  @override
+  String get chooseRestaurantPhotos => 'Pilih Foto Restoran';
+
+  @override
+  String maxPhotosPerRestaurant(Object max) {
+    return 'Maksimal $max foto per restoran';
+  }
+
+  @override
+  String get minOneRestaurantPhoto => 'Tambahkan minimal 1 foto restoran';
+
+  @override
+  String get confirmUpdateRestaurantContent =>
+      'Apakah Anda yakin ingin mengubah data restoran ini?';
+
+  @override
+  String get restaurantName => 'Nama Restoran';
+
+  @override
+  String get restaurantNameRequired => 'Nama restoran tidak boleh kosong';
+
+  @override
+  String get halalStatus => 'Status Halal';
+
+  @override
+  String get halalCertified => 'Tersertifikasi Halal';
+
+  @override
+  String get halalSelfClaimed => 'Klaim Halal';
+
+  @override
+  String get halalUnknown => 'Belum Diketahui';
+
+  @override
+  String get halalCertificateNumberHint =>
+      'Nomor Sertifikat Halal MUI / BPJPH (Opsional)';
+
+  @override
+  String get describeRestaurantHint =>
+      'Ceritakan menu andalan & suasana restoran...';
+
+  @override
+  String get restaurantMenuListTitle => 'Daftar Menu Restoran';
+
+  @override
+  String menusAddedCount(Object count) {
+    return '$count Menu Ditambahkan';
+  }
+
+  @override
+  String get addAndManageRestaurantMenu => 'Tambah & Kelola Menu Restoran';
+
+  @override
+  String get tapToOpenMenuListHint =>
+      'Tap untuk membuka halaman daftar & pengisian menu';
+
+  @override
+  String get priceRangeAndOpeningHours => 'Kisaran Harga & Jam Buka';
+
+  @override
+  String get priceCategoryPerPersonOptional =>
+      'Kategori Harga per Orang (Opsional)';
+
+  @override
+  String get priceTierBudget => 'Terjangkau (< Rp 25rb)';
+
+  @override
+  String get priceTierMid => 'Menengah (Rp 25rb–75rb)';
+
+  @override
+  String get priceTierUpper => 'Atas (Rp 75rb–150rb)';
+
+  @override
+  String get priceTierLuxury => 'Mewah (> Rp 150rb)';
+
+  @override
+  String get hideRestaurantTemporarilySubtitle =>
+      'Matikan untuk menyembunyikan restoran sementara';
+
+  @override
+  String get featuredRestaurant => 'Restoran unggulan';
+
+  @override
+  String get locationPermissionDenied => 'Izin akses lokasi ditolak.';
+
+  @override
+  String photoGalleryWithCount(Object count) {
+    return 'Galeri Foto ($count)';
+  }
+
+  @override
+  String get manageMenu => 'Kelola Menu';
+
+  @override
+  String get viewAllMenu => 'Lihat Semua Menu';
+
+  @override
+  String get noMenuForRestaurant => 'Belum ada daftar menu untuk restoran ini.';
+
+  @override
+  String manageAllMenuWithCount(Object count) {
+    return 'Kelola Semua Menu ($count)';
+  }
+
+  @override
+  String viewAllMenuWithCount(Object count) {
+    return 'Lihat Semua Menu ($count)';
+  }
+
+  @override
+  String get freePrice => 'Gratis';
+
+  @override
+  String get menuAvailable => 'Tersedia';
+
+  @override
+  String get menuSoldOut => 'Habis';
+
+  @override
+  String get restaurantOpenShort => 'Buka';
+
+  @override
+  String get restaurantClosedShort => 'Tutup';
+
+  @override
+  String defaultMenuDescription(Object restaurantName) {
+    return 'Menu pilihan dari $restaurantName.';
+  }
+
+  @override
+  String servedAtRestaurant(Object restaurantName) {
+    return 'Disajikan di $restaurantName';
+  }
+
+  @override
+  String portionTimesPrice(Object count, Object price) {
+    return '$count porsi × $price';
+  }
+
+  @override
+  String get viewRestaurant => 'Lihat Restoran';
+
+  @override
+  String get editMenu => 'Edit Menu';
+
+  @override
+  String get addMenu => 'Tambah Menu';
+
+  @override
+  String get addMenuPhotoOptional => 'Tambah Foto Menu (Opsional)';
+
+  @override
+  String get menuCategory => 'Kategori Menu';
+
+  @override
+  String get menuCategoryFood => 'Makanan';
+
+  @override
+  String get menuCategoryDrink => 'Minuman';
+
+  @override
+  String get menuCategorySnack => 'Snack';
+
+  @override
+  String get menuNameHint => 'Nama Menu (contoh: Nasi Kebuli Kambing)';
+
+  @override
+  String get menuNameRequired => 'Nama menu wajib diisi';
+
+  @override
+  String get menuPriceHint => 'Harga Menu (contoh: 35.000)';
+
+  @override
+  String get menuPriceRequired => 'Harga menu wajib diisi';
+
+  @override
+  String get menuShortDescOptionalHint => 'Deskripsi singkat menu (Opsional)';
+
+  @override
+  String get saveMenu => 'Simpan Menu';
+
+  @override
+  String get menuListTitle => 'Daftar Menu';
+
+  @override
+  String get menuListUpdated => 'Daftar menu berhasil diperbarui';
+
+  @override
+  String get searchMenuHint => 'Cari nama menu...';
+
+  @override
+  String get filterCategoryTooltip => 'Filter Kategori';
+
+  @override
+  String get menuNotFound => 'Menu tidak ditemukan';
+
+  @override
+  String get emptyMenuAdminHint =>
+      'Tekan tombol + untuk menambah menu atau ubah filter pencarian.';
+
+  @override
+  String get deleteMenuTitle => 'Hapus Menu';
+
+  @override
+  String confirmDeleteMenuContent(Object name) {
+    return 'Yakin ingin menghapus \"$name\" dari daftar menu?';
+  }
+
+  @override
+  String get cancelAction => 'Batal';
+
+  @override
+  String get deleteAction => 'Hapus';
+
+  @override
+  String get logoutConfirmMessage => 'Kamu yakin ingin keluar dari akun ini?';
+
+  @override
+  String get emergency => 'Darurat';
+
+  @override
+  String get roleTraveler => 'Traveler';
+
+  @override
+  String get roleAdmin => 'Admin';
+
+  @override
+  String get guestName => 'Tamu';
+
+  @override
+  String get guestProfileDesc =>
+      'Masuk untuk menyimpan favorit dan mengelola profilmu.';
+
+  @override
+  String get personalInfo => 'Informasi Pribadi';
+
+  @override
+  String get contactInfo => ' Kontak';
+
+  @override
+  String get emailCannotChange => 'Email tidak dapat diubah';
+
+  @override
+  String get deleteContactTitle => 'Hapus kontak?';
+
+  @override
+  String confirmDeleteContactContent(Object name, Object phone) {
+    return '$name ($phone) akan dihapus.';
+  }
+
+  @override
+  String get addContactTooltip => 'Tambah kontak';
+
+  @override
+  String get noEmergencyContacts => 'Belum ada kontak darurat.';
+
+  @override
+  String get inactiveStatus => 'Nonaktif';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get editContact => 'Edit Kontak';
+
+  @override
+  String get addContact => 'Tambah Kontak';
+
+  @override
+  String get contactNameIdHint => 'Nama';
+
+  @override
+  String get fieldRequired => 'Bagian ini wajib diisi';
+
+  @override
+  String get rateThisPlace => 'Beri Rating';
+
+  @override
+  String get updateYourRating => 'Ubah Rating Kamu';
+
+  @override
+  String yourRatingLabel(Object rating) {
+    return 'Rating kamu: $rating';
+  }
+
+  @override
+  String get tapStarToRate => 'Ketuk bintang untuk memberi penilaian';
+
+  @override
+  String get ratingCommentHint => 'Tulis ulasan singkat (opsional)...';
+
+  @override
+  String get submitRating => 'Kirim Rating';
+
+  @override
+  String get ratingSubmittedSuccess =>
+      'Terima kasih! Rating berhasil disimpan.';
+
+  @override
+  String get loginRequiredToRate =>
+      'Silakan masuk terlebih dahulu untuk memberi rating.';
+
+  @override
+  String reviewsCountLabel(int count) {
+    return '($count ulasan)';
+  }
 }

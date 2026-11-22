@@ -1,9 +1,11 @@
 import 'dart:io';
+
 import 'package:arabic_tour/bloc/profile/profile_bloc.dart';
 import 'package:arabic_tour/bloc/profile/profile_event.dart';
 import 'package:arabic_tour/bloc/profile/profile_state.dart';
 import 'package:arabic_tour/core/services/country_service.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
+import 'package:arabic_tour/core/widget/custom_button.dart';
 import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -38,6 +40,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
   Country? _phoneCountry;
   String? _nationality;
 
+  // ------------------------------------------------------------- state ---
+
   @override
   void initState() {
     super.initState();
@@ -71,8 +75,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
     _nameController.text = state.user.full_name;
     _parsePhone(state.user.phone);
-    _emailController.text =
-        Supabase.instance.client.auth.currentUser?.email ?? '';
+    _emailController.text = Supabase.instance.client.auth.currentUser?.email ?? '';
     _nationality = state.user.nationality.trim().isEmpty
         ? null
         : state.user.nationality.trim();
@@ -144,7 +147,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
   }
 
   Future<void> _openCountryPicker({
+    required String title,
     required bool showDialCode,
+    required String? selectedName,
     required ValueChanged<Country> onSelected,
   }) async {
     final l10n = AppLocalizations.of(context)!;
@@ -153,11 +158,13 @@ class _EditProfilePageState extends State<EditProfilePage> {
       isScrollControlled: true,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       builder: (_) => _CountryPickerSheet(
         countries: _countries,
+        title: title,
         showDialCode: showDialCode,
+        selectedName: selectedName,
         searchHint: l10n.searchCountry,
       ),
     );
@@ -165,7 +172,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
     if (result != null) onSelected(result);
   }
 
-  void _onSave(AppLocalizations l10n) {
+  void _onSave() {
     if (_formKey.currentState!.validate()) {
       context.read<ProfileBloc>().add(
             UpdateProfileRequested(
@@ -185,12 +192,21 @@ class _EditProfilePageState extends State<EditProfilePage> {
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      backgroundColor: AppColors.lightSage,
+      backgroundColor: AppColors.pageBackground,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
-        iconTheme: const IconThemeData(color: Colors.black87),
+        centerTitle: true,
+        iconTheme: const IconThemeData(color: AppColors.landingInk),
+        title: Text(
+          l10n.editProfile,
+          style: const TextStyle(
+            color: AppColors.landingInk,
+            fontWeight: FontWeight.w700,
+            fontSize: 20,
+          ),
+        ),
       ),
       body: BlocConsumer<ProfileBloc, ProfileState>(
         listener: (context, state) {
@@ -201,7 +217,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(l10n.profileUpdated),
-                backgroundColor: Colors.green,
+                backgroundColor: AppColors.success,
               ),
             );
             Navigator.pop(context, true);
@@ -217,7 +233,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
         builder: (context, state) {
           if (state is ProfileLoading || !_countriesLoaded) {
             return const Center(
-              child: CircularProgressIndicator(color: AppColors.darkRed),
+              child: CircularProgressIndicator(color: AppColors.landingForest),
             );
           }
 
@@ -229,120 +245,102 @@ class _EditProfilePageState extends State<EditProfilePage> {
               children: [
                 Expanded(
                   child: SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                     child: Form(
                       key: _formKey,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // ---------------- TITLE ----------------
-                          Text(
-                            l10n.editProfile,
-                            style: const TextStyle(
-                              fontSize: 26,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF2D3748),
-                            ),
-                          ),
+                          _buildAvatarSection(isUpdating, l10n),
                           const SizedBox(height: 24),
 
-                          // ---------------- AVATAR ----------------
-                          _buildAvatarSection(isUpdating, l10n),
-                          const SizedBox(height: 32),
-
-                          // ---------------- FULL NAME ----------------
-                          _buildLabel(l10n.fullName),
-                          TextFormField(
-                            controller: _nameController,
-                            textCapitalization: TextCapitalization.words,
-                            decoration:
-                                _inputDecoration(hint: l10n.enterYourName),
-                            validator: (v) => v == null || v.trim().isEmpty
-                                ? l10n.nameRequired
-                                : null,
-                          ),
-                          const SizedBox(height: 20),
-
-                          // ---------------- PHONE ----------------
-                          _buildLabel(l10n.phoneNumber),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                          _SectionCard(
+                            title: l10n.personalInfo,
                             children: [
-                              _buildDialCodeCard(),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: TextFormField(
-                                  controller: _phoneController,
-                                  keyboardType: TextInputType.phone,
-                                  inputFormatters: [
-                                    FilteringTextInputFormatter.digitsOnly,
-                                  ],
-                                  decoration:
-                                      _inputDecoration(hint: '812 3456 7890'),
+                              _FieldLabel(l10n.fullName),
+                              TextFormField(
+                                controller: _nameController,
+                                textCapitalization: TextCapitalization.words,
+                                textInputAction: TextInputAction.next,
+                                style: _inputTextStyle,
+                                decoration: _inputDecoration(hint: l10n.enterYourName),
+                                validator: (v) => v == null || v.trim().isEmpty
+                                    ? l10n.nameRequired
+                                    : null,
+                              ),
+                              const SizedBox(height: 16),
+                              _FieldLabel(l10n.nationality),
+                              _buildNationalityField(l10n),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+
+                          _SectionCard(
+                            title: l10n.contactInfo,
+                            children: [
+                              _FieldLabel(l10n.phoneNumber),
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  _buildDialCodeField(l10n),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: TextFormField(
+                                      controller: _phoneController,
+                                      keyboardType: TextInputType.phone,
+                                      style: _inputTextStyle,
+                                      inputFormatters: [
+                                        FilteringTextInputFormatter.digitsOnly,
+                                      ],
+                                      decoration: _inputDecoration(hint: '812 3456 7890'),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 16),
+                              _FieldLabel(l10n.emailAddress),
+                              TextFormField(
+                                controller: _emailController,
+                                readOnly: true,
+                                style: const TextStyle(
+                                  fontSize: 15,
+                                  color: AppColors.mutedText,
+                                ),
+                                decoration: _inputDecoration(
+                                  hint: l10n.emailAddress,
+                                  readOnly: true,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                l10n.emailCannotChange,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.mutedText,
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 20),
-
-                          // ---------------- EMAIL ----------------
-                          _buildLabel(l10n.emailAddress),
-                          TextFormField(
-                            controller: _emailController,
-                            readOnly: true,
-                            style: TextStyle(color: Colors.grey.shade600),
-                            decoration:
-                                _inputDecoration(hint: 'Email').copyWith(
-                              fillColor: Colors.grey.shade200,
-                            ),
-                          ),
-                          const SizedBox(height: 20),
-
-                          // ---------------- NATIONALITY ----------------
-                          _buildLabel(l10n.nationality),
-                          _buildNationalityCard(l10n),
-                          const SizedBox(height: 24),
                         ],
                       ),
                     ),
                   ),
                 ),
 
-                // ---------------- SAVE BUTTON ----------------
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-                  child: SizedBox(
-                    width: double.infinity,
-                    height: 52,
-                    child: ElevatedButton(
-                      onPressed: isUpdating ? null : () => _onSave(l10n),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.darkRed,
-                        disabledBackgroundColor:
-                            AppColors.darkRed.withOpacity(0.6),
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                      child: isUpdating
-                          ? const SizedBox(
-                              height: 22,
-                              width: 22,
-                              child: CircularProgressIndicator(
-                                color: Colors.white,
-                                strokeWidth: 2.5,
-                              ),
-                            )
-                          : Text(
-                              l10n.saveChanges,
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white,
-                              ),
-                            ),
-                    ),
+                Container(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                  decoration: const BoxDecoration(
+                    color: AppColors.pageBackground,
+                    border: Border(top: BorderSide(color: AppColors.softBorder)),
+                  ),
+                  child: PrimaryButton(
+                    text: l10n.saveChanges,
+                    isLoading: isUpdating,
+                    backgroundColor: AppColors.landingInk,
+                    textColor: AppColors.landingText,
+                    borderRadius: 26,
+                    onPressed: isUpdating ? null : _onSave,
                   ),
                 ),
               ],
@@ -353,9 +351,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
     );
   }
 
+
   Widget _buildAvatarSection(bool isUpdating, AppLocalizations l10n) {
-    final hasNetwork =
-        _currentAvatarUrl != null && _currentAvatarUrl!.isNotEmpty;
+    final hasNetwork = _currentAvatarUrl != null && _currentAvatarUrl!.isNotEmpty;
     final hasLocal = _selectedImageBytes != null || _selectedImageFile != null;
 
     ImageProvider? provider;
@@ -372,32 +370,51 @@ class _EditProfilePageState extends State<EditProfilePage> {
         children: [
           GestureDetector(
             onTap: isUpdating ? null : _pickImage,
-            child: Container(
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.darkRed, width: 1.5),
-              ),
-              child: CircleAvatar(
-                radius: 46,
-                backgroundColor: Colors.grey.shade300,
-                backgroundImage: provider,
-                child: (!hasLocal && !hasNetwork)
-                    ? const Icon(Icons.person, size: 46, color: Colors.white)
-                    : null,
-              ),
+            child: Stack(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.landingForest, width: 3),
+                  ),
+                  child: CircleAvatar(
+                    radius: 52,
+                    backgroundColor: AppColors.mistChip,
+                    backgroundImage: provider,
+                    child: (!hasLocal && !hasNetwork)
+                        ? const Icon(Icons.person, size: 52, color: Color(0xFF8FA394))
+                        : null,
+                  ),
+                ),
+                PositionedDirectional(
+                  end: 2,
+                  bottom: 2,
+                  child: Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: AppColors.landingForest,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: AppColors.pageBackground, width: 3),
+                    ),
+                    child: const Icon(
+                      Icons.photo_camera_outlined,
+                      size: 16,
+                      color: AppColors.landingText,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 10),
-          GestureDetector(
-            onTap: isUpdating ? null : _pickImage,
+          TextButton(
+            onPressed: isUpdating ? null : _pickImage,
+            style: TextButton.styleFrom(foregroundColor: AppColors.landingForest),
             child: Text(
               l10n.changeProfilePicture,
-              style: const TextStyle(
-                color: AppColors.darkRed,
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-              ),
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
             ),
           ),
         ],
@@ -405,120 +422,179 @@ class _EditProfilePageState extends State<EditProfilePage> {
     );
   }
 
-  Widget _buildLabel(String text) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8, left: 2),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-          color: Colors.grey.shade700,
-        ),
-      ),
-    );
-  }
 
-  Widget _buildDialCodeCard() {
-    return InkWell(
-      borderRadius: BorderRadius.circular(14),
+  Widget _buildDialCodeField(AppLocalizations l10n) {
+    return _SelectorBox(
       onTap: () => _openCountryPicker(
+        title: l10n.phoneNumber,
         showDialCode: true,
+        selectedName: _phoneCountry?.name,
         onSelected: (c) => setState(() => _phoneCountry = c),
       ),
-      child: Container(
-        height: 56,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(_phoneCountry?.flag ?? '🇮🇩',
-                style: const TextStyle(fontSize: 20)),
-            const SizedBox(width: 6),
-            Text(
-              _phoneCountry?.dialCode ?? '+62',
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFF2D3748),
-              ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(_phoneCountry?.flag ?? '🇮🇩', style: const TextStyle(fontSize: 20)),
+          const SizedBox(width: 6),
+          Text(
+            _phoneCountry?.dialCode ?? '+62',
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: AppColors.landingInk,
             ),
-            const SizedBox(width: 2),
-            Icon(Icons.keyboard_arrow_down, color: Colors.grey.shade600),
-          ],
-        ),
+          ),
+          const Icon(Icons.keyboard_arrow_down, color: AppColors.mutedText),
+        ],
       ),
     );
   }
 
-  Widget _buildNationalityCard(AppLocalizations l10n) {
+  Widget _buildNationalityField(AppLocalizations l10n) {
     final country = _findCountryByName(_nationality);
     final isEmpty = _nationality == null || _nationality!.isEmpty;
 
-    return InkWell(
-      borderRadius: BorderRadius.circular(14),
+    return _SelectorBox(
       onTap: () => _openCountryPicker(
+        title: l10n.nationality,
         showDialCode: false,
+        selectedName: _nationality,
         onSelected: (c) => setState(() => _nationality = c.name),
       ),
-      child: Container(
-        height: 56,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Row(
-          children: [
-            if (country != null) ...[
-              Text(country.flag, style: const TextStyle(fontSize: 20)),
-              const SizedBox(width: 10),
-            ],
-            Expanded(
-              child: Text(
-                isEmpty ? l10n.selectNationality : _nationality!,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 15,
-                  color:
-                      isEmpty ? Colors.grey.shade500 : const Color(0xFF2D3748),
-                ),
+      child: Row(
+        children: [
+          if (country != null) ...[
+            Text(country.flag, style: const TextStyle(fontSize: 20)),
+            const SizedBox(width: 10),
+          ],
+          Expanded(
+            child: Text(
+              isEmpty ? l10n.selectNationality : _nationality!,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 15,
+                color: isEmpty ? const Color(0xFF6B7A70) : AppColors.landingInk,
               ),
             ),
-            Icon(Icons.keyboard_arrow_down, color: Colors.grey.shade600),
-          ],
-        ),
+          ),
+          const Icon(Icons.keyboard_arrow_down, color: AppColors.mutedText),
+        ],
       ),
     );
   }
 
-  InputDecoration _inputDecoration({String? hint}) {
+  static const TextStyle _inputTextStyle = TextStyle(
+    fontSize: 15,
+    color: AppColors.landingInk,
+  );
+
+  OutlineInputBorder _border(Color color, [double width = 1]) => OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: color, width: width),
+      );
+
+  InputDecoration _inputDecoration({String? hint, bool readOnly = false}) {
+    const errorColor = Color(0xFFC2343A);
     return InputDecoration(
       hintText: hint,
-      hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 15),
+      hintStyle: const TextStyle(color: Color(0xFF6B7A70), fontSize: 15),
       filled: true,
-      fillColor: Colors.white,
-      contentPadding:
-          const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide.none,
+      fillColor: readOnly ? const Color(0xFFE9EEE7) : AppColors.pageBackground,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+      suffixIcon: readOnly
+          ? const Icon(Icons.lock_outline, size: 18, color: AppColors.mutedText)
+          : null,
+      enabledBorder: _border(AppColors.softBorder),
+      border: _border(AppColors.softBorder),
+      focusedBorder: _border(AppColors.landingForest, 1.5),
+      errorBorder: _border(errorColor),
+      focusedErrorBorder: _border(errorColor, 1.5),
+      errorStyle: const TextStyle(color: errorColor, fontSize: 12),
+    );
+  }
+}
+
+class _SectionCard extends StatelessWidget {
+  final String title;
+  final List<Widget> children;
+
+  const _SectionCard({required this.title, required this.children});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: const [
+          BoxShadow(color: Color(0x140F1F17), blurRadius: 24, offset: Offset(0, 8)),
+        ],
       ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: AppColors.darkRed, width: 1.2),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              color: AppColors.landingInk,
+            ),
+          ),
+          const SizedBox(height: 16),
+          ...children,
+        ],
       ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: AppColors.error, width: 1),
+    );
+  }
+}
+
+class _FieldLabel extends StatelessWidget {
+  final String text;
+  const _FieldLabel(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(start: 2, bottom: 8),
+      child: Text(
+        text,
+        style: const TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          color: AppColors.landingForest,
+        ),
       ),
-      focusedErrorBorder: OutlineInputBorder(
+    );
+  }
+}
+
+/// Kotak yang tampak seperti kolom isian tetapi membuka pemilih negara.
+class _SelectorBox extends StatelessWidget {
+  final Widget child;
+  final VoidCallback onTap;
+
+  const _SelectorBox({required this.child, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.pageBackground,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: AppColors.error, width: 1.2),
+        side: const BorderSide(color: AppColors.softBorder),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Container(
+          height: 56,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          alignment: AlignmentDirectional.centerStart,
+          child: child,
+        ),
       ),
     );
   }
@@ -526,12 +602,16 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
 class _CountryPickerSheet extends StatefulWidget {
   final List<Country> countries;
+  final String title;
   final bool showDialCode;
+  final String? selectedName;
   final String searchHint;
 
   const _CountryPickerSheet({
     required this.countries,
+    required this.title,
     required this.showDialCode,
+    required this.selectedName,
     required this.searchHint,
   });
 
@@ -556,35 +636,54 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
       maxChildSize: 0.95,
       builder: (context, scrollController) {
         return Padding(
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.of(context).viewInsets.bottom,
-          ),
+          padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
           child: Column(
             children: [
               const SizedBox(height: 10),
               Container(
-                width: 40,
-                height: 40,
+                width: 44,
+                height: 5,
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
-                  borderRadius: BorderRadius.circular(2),
+                  color: AppColors.softBorder,
+                  borderRadius: BorderRadius.circular(3),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
+              Text(
+                widget.title,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.landingInk,
+                ),
+              ),
+              const SizedBox(height: 12),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: TextField(
-                  autofocus: false,
                   onChanged: (v) => setState(() => _query = v),
+                  style: const TextStyle(fontSize: 15, color: AppColors.landingInk),
                   decoration: InputDecoration(
                     hintText: widget.searchHint,
-                    prefixIcon: const Icon(Icons.search),
+                    hintStyle: const TextStyle(color: Color(0xFF6B7A70)),
+                    prefixIcon: const Icon(Icons.search, color: AppColors.mutedText),
                     filled: true,
-                    fillColor: AppColors.lightSage,
+                    fillColor: AppColors.pageBackground,
                     contentPadding: const EdgeInsets.symmetric(vertical: 0),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(color: AppColors.softBorder),
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide.none,
+                      borderSide: const BorderSide(color: AppColors.softBorder),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(
+                        color: AppColors.landingForest,
+                        width: 1.5,
+                      ),
                     ),
                   ),
                 ),
@@ -596,19 +695,29 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
                   itemCount: filtered.length,
                   itemBuilder: (context, i) {
                     final c = filtered[i];
+                    final selected = c.name == widget.selectedName;
                     return ListTile(
-                      leading:
-                          Text(c.flag, style: const TextStyle(fontSize: 26)),
-                      title: Text(c.name),
-                      trailing: widget.showDialCode
-                          ? Text(
-                              c.dialCode,
-                              style: TextStyle(
-                                color: Colors.grey.shade600,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            )
-                          : null,
+                      selected: selected,
+                      selectedTileColor: AppColors.mistChip,
+                      leading: Text(c.flag, style: const TextStyle(fontSize: 26)),
+                      title: Text(
+                        c.name,
+                        style: TextStyle(
+                          color: AppColors.landingInk,
+                          fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                        ),
+                      ),
+                      trailing: selected
+                          ? const Icon(Icons.check_circle, color: AppColors.landingForest)
+                          : widget.showDialCode
+                              ? Text(
+                                  c.dialCode,
+                                  style: const TextStyle(
+                                    color: AppColors.mutedText,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                )
+                              : null,
                       onTap: () => Navigator.pop(context, c),
                     );
                   },

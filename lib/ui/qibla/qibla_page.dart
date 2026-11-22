@@ -1,11 +1,11 @@
 import 'dart:math' as math;
-
 import 'package:arabic_tour/bloc/maps/maps_bloc.dart';
 import 'package:arabic_tour/bloc/qibla/qibla_bloc.dart';
 import 'package:arabic_tour/bloc/qibla/qibla_event.dart';
 import 'package:arabic_tour/bloc/qibla/qibla_state.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/core/theme/text.dart';
+import 'package:arabic_tour/core/widget/glass_container.dart';
 import 'package:arabic_tour/ui/prayer/prayer_form_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -33,7 +33,6 @@ class _QiblaPageState extends State<QiblaPage> {
     }
   }
 
-  // Nama tempat dari reverse geocoding; arah kiblat diambil dari Aladhan
   Future<void> _fetch(MapsLoadSuccess state) async {
     setState(() => _resolving = true);
     final place = await reverseGeocodeCity(state.userLocation);
@@ -56,27 +55,26 @@ class _QiblaPageState extends State<QiblaPage> {
   @override
   Widget build(BuildContext context) {
     return BlocListener<MapsBloc, MapsState>(
-      listenWhen: (previous, current) => current is MapsLoadSuccess,
+      listenWhen: (_, current) => current is MapsLoadSuccess,
       listener: (context, state) => _fetch(state as MapsLoadSuccess),
       child: Scaffold(
         backgroundColor: AppColors.lightSage,
         appBar: AppBar(
-          backgroundColor: AppColors.darkRed,
-          foregroundColor: AppColors.white,
-          title: const Text('Arah Kiblat'),
-          actions: [
-            IconButton(
-              tooltip: 'Perbarui lokasi',
-              onPressed: () =>
-                  context.read<MapsBloc>().add(const LoadMapsData()),
-              icon: const Icon(Icons.my_location),
-            ),
-          ],
+          backgroundColor: AppColors.lightSage,
+          foregroundColor: AppColors.darkOlive,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          centerTitle: true,
+          title: Text(
+            'Arah Kiblat',
+            style: AppTextStyles.titleMedium.copyWith(color: AppColors.darkOlive),
+          ),
         ),
         body: BlocBuilder<MapsBloc, MapsState>(
           builder: (context, mapsState) {
             return BlocBuilder<QiblaBloc, QiblaState>(
-              builder: (context, qiblaState) => _buildBody(mapsState, qiblaState),
+              builder: (context, qiblaState) =>
+                  _buildBody(mapsState, qiblaState),
             );
           },
         ),
@@ -89,7 +87,6 @@ class _QiblaPageState extends State<QiblaPage> {
       return _Message(
         icon: Icons.location_off_outlined,
         text: mapsState.errorMessage,
-        actionLabel: 'Coba lagi',
         onAction: () => context.read<MapsBloc>().add(const LoadMapsData()),
       );
     }
@@ -98,66 +95,74 @@ class _QiblaPageState extends State<QiblaPage> {
       return _Message(
         icon: Icons.cloud_off_outlined,
         text: qiblaState.message,
-        actionLabel: 'Coba lagi',
         onAction: () => context.read<MapsBloc>().add(const LoadMapsData()),
       );
     }
 
     if (qiblaState is! QiblaLoaded || _resolving) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(
+        child: CircularProgressIndicator(color: AppColors.darkOlive),
+      );
     }
 
     final qibla = qiblaState.qibla;
     final city = qibla.city.isNotEmpty ? qibla.city : _place?.city ?? '';
-    final country = qibla.country.isNotEmpty
-        ? qibla.country
-        : _place?.country ?? '';
 
     return ListView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
       children: [
-        Card(
-          elevation: 0,
-          color: AppColors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: ListTile(
-            leading: const Icon(
-              Icons.location_on_outlined,
-              color: AppColors.darkOlive,
+        Center(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+            decoration: BoxDecoration(
+              color: AppColors.landingForest,
+              borderRadius: BorderRadius.circular(999),
             ),
-            title: Text(
-              city.isEmpty ? 'Lokasi saat ini' : city,
-              style: const TextStyle(
-                color: AppColors.darkOlive,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            subtitle: Text(
-              country.isEmpty
-                  ? '${qibla.latitude.toStringAsFixed(4)}, '
-                        '${qibla.longitude.toStringAsFixed(4)}'
-                  : country,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.location_on_outlined,
+                    size: 16, color: AppColors.lightSage),
+                const SizedBox(width: 8),
+                Text(
+                  city.isEmpty ? 'Lokasi saat ini' : city,
+                  style: AppTextStyles.bodyLarge.copyWith(color: AppColors.white),
+                ),
+              ],
             ),
           ),
         ),
-        const SizedBox(height: 24),
-        _QiblaCompass(direction: qibla.direction),
+        const SizedBox(height: 28),
+        Center(child: _QiblaCompass(direction: qibla.direction)),
+        const SizedBox(height: 28),
+        GlassContainer(
+          width: double.infinity,
+          borderRadius: 24,
+          opacity: 0.2,
+          padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 20),
+          child: Column(
+            children: [
+              Text(
+                '${qibla.direction.toStringAsFixed(1)}°',
+                style: AppTextStyles.displayLarge.copyWith(
+                  fontSize: 44,
+                  height: 1,
+                  color: AppColors.white,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Arah kiblat dari utara',
+                style: AppTextStyles.bodyLarge.copyWith(color: AppColors.softKhaki),
+              ),
+            ],
+          ),
+        ),
         const SizedBox(height: 24),
         Center(
           child: Text(
-            '${qibla.direction.toStringAsFixed(1)}° dari utara',
-            style: AppTextStyles.headlineLarge.copyWith(
-              color: AppColors.darkOlive,
-            ),
-          ),
-        ),
-        const SizedBox(height: 4),
-        const Center(
-          child: Text(
             'Sumber: Aladhan',
-            style: TextStyle(fontSize: 11, color: AppColors.mediumBrown),
+            style: AppTextStyles.bodySmall.copyWith(color: AppColors.darkOlive),
           ),
         ),
       ],
@@ -165,12 +170,12 @@ class _QiblaPageState extends State<QiblaPage> {
   }
 }
 
-// Kompas: piringan berputar mengikuti sensor perangkat, jarum menunjuk ke Ka'bah.
-// Bila sensor tidak ada (mis. desktop/emulator), utara dianggap di atas layar.
 class _QiblaCompass extends StatelessWidget {
   final double direction;
 
   const _QiblaCompass({required this.direction});
+
+  static const double _size = 260;
 
   @override
   Widget build(BuildContext context) {
@@ -184,7 +189,6 @@ class _QiblaCompass extends StatelessWidget {
         final dialAngle = -deviceHeading * math.pi / 180;
         final needleAngle = (direction - deviceHeading) * math.pi / 180;
 
-        // Dianggap menghadap kiblat bila selisih sudut < 5°
         var diff = (direction - deviceHeading) % 360;
         if (diff > 180) diff -= 360;
         final aligned = hasSensor && diff.abs() < 5;
@@ -192,77 +196,99 @@ class _QiblaCompass extends StatelessWidget {
         return Column(
           children: [
             SizedBox(
-              width: 280,
-              height: 280,
+              width: _size,
+              height: _size,
               child: Stack(
                 alignment: Alignment.center,
                 children: [
+                  // Piringan mata angin
                   Transform.rotate(
                     angle: dialAngle,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: AppColors.white,
-                        border: Border.all(
-                          color: aligned
-                              ? AppColors.darkOlive
-                              : AppColors.earthTan,
-                          width: aligned ? 6 : 3,
-                        ),
-                      ),
-                      child: const Align(
-                        alignment: Alignment.topCenter,
-                        child: Padding(
-                          padding: EdgeInsets.only(top: 8),
-                          child: Text(
-                            'U',
-                            style: TextStyle(
-                              color: AppColors.darkRed,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 20,
-                            ),
+                    child: GlassContainer(
+                      width: _size,
+                      height: _size,
+                      borderRadius: _size / 2,
+                      opacity: 0.2,
+                      borderColor: aligned
+                          ? Colors.white
+                          : Colors.white.withValues(alpha: 0.85),
+                      borderWidth: aligned ? 3 : 2,
+                      child: const Stack(
+                        children: [
+                          _CardinalLabel(
+                            alignment: Alignment.topCenter,
+                            text: 'U',
+                            strong: true,
                           ),
-                        ),
+                          _CardinalLabel(
+                            alignment: Alignment.bottomCenter,
+                            text: 'S',
+                          ),
+                          _CardinalLabel(
+                            alignment: Alignment.centerLeft,
+                            text: 'B',
+                          ),
+                          _CardinalLabel(
+                            alignment: Alignment.centerRight,
+                            text: 'T',
+                          ),
+                        ],
                       ),
                     ),
                   ),
+
+                  // Jarum menuju kiblat
                   Transform.rotate(
                     angle: needleAngle,
-                    child: const Column(
-                      children: [
-                        Icon(
-                          Icons.mosque,
-                          size: 36,
-                          color: AppColors.darkOlive,
+                    child: SizedBox(
+                      width: _size,
+                      height: _size,
+                      child: const Padding(
+                        padding: EdgeInsets.only(top: 34),
+                        child: Column(
+                          children: [
+                            Icon(
+                              Icons.mosque,
+                              size: 34,
+                              color: AppColors.white,
+                            ),
+                            SizedBox(height: 6),
+                            SizedBox(
+                              width: 3,
+                              height: 80,
+                              child: ColoredBox(color: AppColors.white),
+                            ),
+                          ],
                         ),
-                        Expanded(
-                          child: VerticalDivider(
-                            width: 4,
-                            thickness: 4,
-                            color: AppColors.darkOlive,
-                          ),
-                        ),
-                        SizedBox(height: 140),
-                      ],
+                      ),
                     ),
                   ),
-                  const CircleAvatar(
-                    radius: 7,
-                    backgroundColor: AppColors.darkOlive,
+
+                  // Titik pusat
+                  Container(
+                    width: 14,
+                    height: 14,
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppColors.white,
+                    ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             Text(
               hasSensor
                   ? (aligned
                         ? 'Anda sudah menghadap kiblat'
-                        : 'Putar perangkat hingga ikon masjid ada di atas')
-                  : 'Sensor kompas tidak tersedia. Arahkan bagian atas peta ke '
-                        'utara, lalu ikuti arah ikon masjid.',
+                        : 'Putar perangkat sampai ikon masjid berada di atas')
+                  : 'Sensor kompas tidak tersedia. Ikuti arah ikon masjid '
+                        'dari arah utara peta.',
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.mediumBrown),
+              style: AppTextStyles.bodyLarge.copyWith(
+                color: AppColors.darkOlive,
+                fontWeight: aligned ? FontWeight.w600 : FontWeight.w400,
+              ),
             ),
           ],
         );
@@ -271,16 +297,44 @@ class _QiblaCompass extends StatelessWidget {
   }
 }
 
+class _CardinalLabel extends StatelessWidget {
+  final Alignment alignment;
+  final String text;
+  final bool strong;
+
+  const _CardinalLabel({
+    required this.alignment,
+    required this.text,
+    this.strong = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: alignment,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Text(
+          text,
+          style: TextStyle(
+            color: AppColors.white,
+            fontSize: strong ? 17 : 14,
+            fontWeight: strong ? FontWeight.w700 : FontWeight.w500,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _Message extends StatelessWidget {
   final IconData icon;
   final String text;
-  final String actionLabel;
   final VoidCallback onAction;
 
   const _Message({
     required this.icon,
     required this.text,
-    required this.actionLabel,
     required this.onAction,
   });
 
@@ -292,11 +346,23 @@ class _Message extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 44, color: AppColors.earthTan),
+            Icon(icon, size: 44, color: AppColors.darkOlive),
             const SizedBox(height: 12),
-            Text(text, textAlign: TextAlign.center),
+            Text(
+              text,
+              textAlign: TextAlign.center,
+              style: AppTextStyles.bodyLarge.copyWith(color: AppColors.darkOlive),
+            ),
             const SizedBox(height: 12),
-            TextButton(onPressed: onAction, child: Text(actionLabel)),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.landingInk,
+                foregroundColor: AppColors.white,
+                shape: const StadiumBorder(),
+              ),
+              onPressed: onAction,
+              child: const Text('Coba lagi'),
+            ),
           ],
         ),
       ),

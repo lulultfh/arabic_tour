@@ -39,9 +39,22 @@ class AuthBloc extends Bloc<AuthEvent, AuthState>{
       }
     });
 
-    on<GoogleLoginRequested>(
-      (event, emit) => _oauthLogin(emit, repository.signInWithGoogle, 'Google'),
-    );
+    on<GoogleLoginRequested>((event, emit) async {
+      emit(AuthLoading());
+      developer.log('Attempting native Google Sign-In', name: 'AuthBloc');
+      try {
+        final user = await repository.signInWithGoogle();
+        emit(Authenticated(user));
+        developer.log(
+          'Google Sign-In sukses. User: ${user.email}',
+          name: 'AuthBloc',
+        );
+      } catch (e) {
+        final errorMessage = e.toString().replaceAll('Exception: ', '');
+        emit(AuthError(errorMessage));
+        developer.log('Google Sign-In Error: $errorMessage', name: 'AuthBloc');
+      }
+    });
 
     on<AppleLoginRequested>(
       (event, emit) => _oauthLogin(emit, repository.signInWithApple, 'Apple'),

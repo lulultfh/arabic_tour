@@ -345,4 +345,855 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quickMenuQibla => 'Qibla';
+
+  @override
+  String get hotelCoordinatesUnavailable =>
+      'Hotel location coordinates are not available for routing.';
+
+  @override
+  String hotelShareCopied(Object name) {
+    return '\"$name\" info copied to share.';
+  }
+
+  @override
+  String get restaurantMenuTitle => 'Restaurant menu';
+
+  @override
+  String get hotelMenuEmpty => 'No hotel food menu available yet.';
+
+  @override
+  String get halalBreakfastMenuLabel => 'Halal breakfast menu';
+
+  @override
+  String get muslimFriendlySectionTitle => 'Muslim-friendly';
+
+  @override
+  String get certifiedHalalBuffetAvailable =>
+      'Certified halal buffet available';
+
+  @override
+  String get halalBreakfastInfoUnavailable =>
+      'Halal breakfast info unavailable';
+
+  @override
+  String get familyRoomsTitle => 'Family rooms';
+
+  @override
+  String get connectingRoomsForFamilies => 'Connecting rooms for families';
+
+  @override
+  String get familyRoomInfoUnavailable => 'Family room info unavailable';
+
+  @override
+  String get prayerFacilitiesTitle => 'Prayer facilities';
+
+  @override
+  String get prayerRoomAvailable => 'Prayer room available';
+
+  @override
+  String qiblaWithDegree(int deg) {
+    return 'Qibla $deg°';
+  }
+
+  @override
+  String get qiblaDirectionTitle => 'Qibla direction';
+
+  @override
+  String get qiblaArrowInEveryRoom => 'Arrow in every room';
+
+  @override
+  String get aboutSectionTitle => 'About';
+
+  @override
+  String get hotelDefaultDescription =>
+      'Muslim-friendly hotel with halal dining and comfortable family facilities.';
+
+  @override
+  String get showLess => 'Show less';
+
+  @override
+  String get readMore => 'Read more';
+
+  @override
+  String get viewRouteOnMap => 'View route on map';
+
+  @override
+  String get getDirections => 'Get directions';
+
+  @override
+  String get currentLocationError => 'Failed to get your current location.';
+
+  @override
+  String osmRouteLoadError(Object error) {
+    return 'Failed to load OSM route: $error';
+  }
+
+  @override
+  String get findingBestRoute => 'Finding best route...';
+
+  @override
+  String distanceLabel(Object distance) {
+    return 'Distance $distance';
+  }
+
+  @override
+  String get centerRouteTooltip => 'Center route';
+
+  @override
+  String routeOptionLabel(int index, Object duration, Object distance) {
+    return 'Route $index · $duration ($distance)';
+  }
+
+  @override
+  String get editHotel => 'Edit hotel';
+
+  @override
+  String get addHotel => 'Add hotel';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get saveHotel => 'Save hotel';
+
+  @override
+  String get deleteHotel => 'Delete hotel';
+
+  @override
+  String confirmDeleteHotel(Object name) {
+    return 'Delete \"$name\" permanently?';
+  }
+
+  @override
+  String get photos => 'Photos';
+
+  @override
+  String get addPhoto => 'Add photo';
+
+  @override
+  String get cover => 'Cover';
+
+  @override
+  String get photoCoverHint =>
+      'First photo is cover. Tap a photo to set cover.';
+
+  @override
+  String get details => 'Details';
+
+  @override
+  String get hotelName => 'Hotel name';
+
+  @override
+  String get requiredField => 'This field is required';
+
+  @override
+  String get category => 'Category';
+
+  @override
+  String get description => 'Description';
+
+  @override
+  String get pickLocationOnMap => 'Pick location on map';
+
+  @override
+  String changeLocation(Object lat, Object lng) {
+    return 'Change location ($lat, $lng)';
+  }
+
+  @override
+  String get address => 'Address';
+
+  @override
+  String get city => 'City';
+
+  @override
+  String get province => 'Province';
+
+  @override
+  String get muslimFriendly => 'Muslim-friendly';
+
+  @override
+  String get familyRoomSubtitle => 'Connecting rooms available';
+
+  @override
+  String get halalBreakfastSubtitle => 'Certified halal buffet';
+
+  @override
+  String get noteOptional => 'Note (optional)';
+
+  @override
+  String get prayerFacilities => 'Prayer facilities';
+
+  @override
+  String get qiblaDirection => 'Qibla direction (0–359°)';
+
+  @override
+  String get qiblaRangeError => 'Enter 0–359';
+
+  @override
+  String get general => 'General';
+
+  @override
+  String get pricePerNightIdr => 'Price per night (IDR)';
+
+  @override
+  String get navigationUrl => 'Navigation URL';
+
+  @override
+  String get featured => 'Featured';
+
+  @override
+  String get featuredSubtitle => 'Show first on the home list';
+
+  @override
+  String get active => 'Active';
+
+  @override
+  String get activeSubtitle => 'Visible to travelers';
+
+  @override
+  String saveFailedWithError(Object error) {
+    return 'Failed to save: $error';
+  }
+
+  @override
+  String get manageHotels => 'Manage hotels';
+
+  @override
+  String get hidden => 'Hidden';
+
+  @override
+  String get editHotelSubtitle => 'Photos, details, location, facilities';
+
+  @override
+  String get viewDetail => 'View detail';
+
+  @override
+  String get viewDetailSubtitle => 'See it as a traveler does';
+
+  @override
+  String get hideFromTravelers => 'Hide from travelers';
+
+  @override
+  String get hideFromTravelersSubtitle =>
+      'Keep the data, remove it from the list';
+
+  @override
+  String get showToTravelers => 'Show to travelers';
+
+  @override
+  String get showToTravelersSubtitle => 'Make it visible on the hotel list';
+
+  @override
+  String get removeFromFeatured => 'Remove from featured';
+
+  @override
+  String get removeFromFeaturedSubtitle =>
+      'Stop showing it first on the home list';
+
+  @override
+  String get setAsFeatured => 'Set as featured';
+
+  @override
+  String get setAsFeaturedSubtitle => 'Highlight it first on the home list';
+
+  @override
+  String get deleteHotelSubtitle => 'Permanent. Menu items are deleted too.';
+
+  @override
+  String get filters => 'Filters';
+
+  @override
+  String get distanceFromYou => 'Distance from you';
+
+  @override
+  String withinKm(Object km) {
+    return 'Within $km km';
+  }
+
+  @override
+  String get priceRange => 'Price range';
+
+  @override
+  String get facilities => 'Facilities';
+
+  @override
+  String showHotelsCount(Object count) {
+    return 'Show $count hotels';
+  }
+
+  @override
+  String get searchStreetOrDestination => 'Search street or destination...';
+
+  @override
+  String get gpsServiceDisabled => 'Please enable GPS service first.';
+
+  @override
+  String get failedGetGpsLocation => 'Failed to get GPS location';
+
+  @override
+  String get locationNotFound => 'Location not found';
+
+  @override
+  String get failedSearchLocation => 'Failed to search location';
+
+  @override
+  String get fetchingAddressDetails => 'Fetching address details...';
+
+  @override
+  String get tapMapToPinLocation => 'Tap on the map to pin a location';
+
+  @override
+  String get useThisLocation => 'Use this location';
+
+  @override
+  String get whereDoYouWantToGo => 'Where do you want to go?';
+
+  @override
+  String get searchingLocation => 'Searching location...';
+
+  @override
+  String get searchDestination => 'Search destination';
+
+  @override
+  String destinationQueryNotFound(Object query) {
+    return 'Destination \"$query\" not found.';
+  }
+
+  @override
+  String get dataNotFound => 'Data not found.';
+
+  @override
+  String get editDestination => 'Edit Destination';
+
+  @override
+  String get addDestination => 'Add Destination';
+
+  @override
+  String get destinationPhotos => 'Destination Photos';
+
+  @override
+  String get chooseDestinationPhotos => 'Choose Destination Photos';
+
+  @override
+  String pickMultiplePhotosHint(Object max) {
+    return 'You can select multiple photos at once (max. $max)';
+  }
+
+  @override
+  String maxPhotosReached(Object max) {
+    return 'Maximum $max photos per destination';
+  }
+
+  @override
+  String photoCoverCounterHint(Object current, Object max) {
+    return '$current/$max photos · First photo is cover. Tap another photo to set as cover.';
+  }
+
+  @override
+  String get minOneDestinationPhoto => 'Add at least 1 destination photo';
+
+  @override
+  String get confirmSaveChangesTitle => 'Save Changes';
+
+  @override
+  String get confirmUpdateDestinationContent =>
+      'Are you sure you want to update this destination?';
+
+  @override
+  String get confirmYesUpdate => 'Yes, Update';
+
+  @override
+  String get basicInformation => 'Basic Information';
+
+  @override
+  String get destinationName => 'Destination Name';
+
+  @override
+  String get describeDestinationHint =>
+      'Describe what makes this destination special...';
+
+  @override
+  String get typeGeneralDestination => 'General Destination';
+
+  @override
+  String get typeAttraction => 'Attraction';
+
+  @override
+  String get typeCultural => 'Culture & History';
+
+  @override
+  String get typeNature => 'Nature';
+
+  @override
+  String get typeReligious => 'Religious';
+
+  @override
+  String get typeShopping => 'Shopping';
+
+  @override
+  String get typeCulinary => 'Culinary';
+
+  @override
+  String get locationAndAddress => 'Location & Address';
+
+  @override
+  String get coordinatesSelected => 'Coordinates Selected';
+
+  @override
+  String get pickOnOpenStreetMap => 'Pick Location on OpenStreetMap';
+
+  @override
+  String coordinatesLatLng(Object lat, Object lng) {
+    return 'Lat: $lat, Lng: $lng';
+  }
+
+  @override
+  String get tapMapToFillAddressHint =>
+      'Tap to pin map location & fill address automatically';
+
+  @override
+  String get streetAddressRequired => 'Street address cannot be empty';
+
+  @override
+  String get ticketsAndOpeningHours => 'Tickets & Opening Hours';
+
+  @override
+  String get entranceTicketPriceIdr => 'Entrance Ticket Price (IDR)';
+
+  @override
+  String get ticketFreeHint => '0 (Leave blank if free)';
+
+  @override
+  String get openingHours => 'Opening Hours';
+
+  @override
+  String get hours24 => '24 Hours';
+
+  @override
+  String get setHours => 'Set Hours';
+
+  @override
+  String get operationalDays => 'Operational Days';
+
+  @override
+  String get everyDay => 'Every Day';
+
+  @override
+  String get mondayToSunday => 'Monday - Sunday';
+
+  @override
+  String get mondayToFriday => 'Monday - Friday';
+
+  @override
+  String get saturdayToSunday => 'Saturday - Sunday';
+
+  @override
+  String get openTime => 'Opening Time';
+
+  @override
+  String get closeTime => 'Closing Time';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get showToUsers => 'Show to users';
+
+  @override
+  String get hideTemporarilySubtitle =>
+      'Turn off to temporarily hide the destination';
+
+  @override
+  String get featuredDestination => 'Featured destination';
+
+  @override
+  String get deleteDestination => 'Delete Destination';
+
+  @override
+  String confirmDeleteDestination(Object name) {
+    return 'Are you sure you want to permanently delete \"$name\"? This action cannot be undone.';
+  }
+
+  @override
+  String get locationPermissionPermanentlyDenied =>
+      'Location permission is permanently denied. Enable it in device settings.';
+
+  @override
+  String get stopTracking => 'Stop Tracking';
+
+  @override
+  String get startTracking => 'Start Tracking';
+
+  @override
+  String get roadRoute => 'Road Route';
+
+  @override
+  String get removeFromFavorites => 'Remove from favorites';
+
+  @override
+  String get saveToFavorites => 'Save to favorites';
+
+  @override
+  String navigationActiveWithDuration(Object duration) {
+    return 'Navigation Active • $duration';
+  }
+
+  @override
+  String estimatedDurationWithDistance(Object duration, Object distance) {
+    return 'Estimated $duration ($distance)';
+  }
+
+  @override
+  String remainingDistance(Object distance) {
+    return 'Remaining distance $distance';
+  }
+
+  @override
+  String get tapBadgeToSwitchRoute => 'Tap badge on map to switch route';
+
+  @override
+  String get openNowStatus => 'Open Now';
+
+  @override
+  String get noDestinationDescription =>
+      'No description available for this destination yet.';
+
+  @override
+  String get facilityPrayerRoom => 'Prayer Room';
+
+  @override
+  String get facilityRestaurant => 'Restaurant';
+
+  @override
+  String get facilityParkingArea => 'Parking Area';
+
+  @override
+  String get searchHalalRestaurant => 'Search halal restaurant...';
+
+  @override
+  String get halalChip => 'Halal';
+
+  @override
+  String get openNowChip => 'Open now';
+
+  @override
+  String get nearestChip => 'Nearest';
+
+  @override
+  String get noMatchingRestaurants => 'No matching restaurants found';
+
+  @override
+  String get editRestaurant => 'Edit Restaurant';
+
+  @override
+  String get addRestaurant => 'Add Restaurant';
+
+  @override
+  String get restaurantPhotos => 'Restaurant Photos';
+
+  @override
+  String get chooseRestaurantPhotos => 'Choose Restaurant Photos';
+
+  @override
+  String maxPhotosPerRestaurant(Object max) {
+    return 'Maximum $max photos per restaurant';
+  }
+
+  @override
+  String get minOneRestaurantPhoto => 'Add at least 1 restaurant photo';
+
+  @override
+  String get confirmUpdateRestaurantContent =>
+      'Are you sure you want to update this restaurant?';
+
+  @override
+  String get restaurantName => 'Restaurant Name';
+
+  @override
+  String get restaurantNameRequired => 'Restaurant name cannot be empty';
+
+  @override
+  String get halalStatus => 'Halal Status';
+
+  @override
+  String get halalCertified => 'Halal Certified';
+
+  @override
+  String get halalSelfClaimed => 'Self-Claimed Halal';
+
+  @override
+  String get halalUnknown => 'Unknown';
+
+  @override
+  String get halalCertificateNumberHint =>
+      'MUI / BPJPH Halal Certificate Number (Optional)';
+
+  @override
+  String get describeRestaurantHint =>
+      'Describe signature dishes & restaurant ambiance...';
+
+  @override
+  String get restaurantMenuListTitle => 'Restaurant Menu List';
+
+  @override
+  String menusAddedCount(Object count) {
+    return '$count Menus Added';
+  }
+
+  @override
+  String get addAndManageRestaurantMenu => 'Add & Manage Restaurant Menu';
+
+  @override
+  String get tapToOpenMenuListHint => 'Tap to open the menu list & entry page';
+
+  @override
+  String get priceRangeAndOpeningHours => 'Price Range & Opening Hours';
+
+  @override
+  String get priceCategoryPerPersonOptional =>
+      'Price Category per Person (Optional)';
+
+  @override
+  String get priceTierBudget => 'Budget (< IDR 25k)';
+
+  @override
+  String get priceTierMid => 'Mid-range (IDR 25k–75k)';
+
+  @override
+  String get priceTierUpper => 'Upper-mid (IDR 75k–150k)';
+
+  @override
+  String get priceTierLuxury => 'Fine dining (> IDR 150k)';
+
+  @override
+  String get hideRestaurantTemporarilySubtitle =>
+      'Turn off to temporarily hide the restaurant';
+
+  @override
+  String get featuredRestaurant => 'Featured restaurant';
+
+  @override
+  String get locationPermissionDenied => 'Location permission denied.';
+
+  @override
+  String photoGalleryWithCount(Object count) {
+    return 'Photo Gallery ($count)';
+  }
+
+  @override
+  String get manageMenu => 'Manage Menu';
+
+  @override
+  String get viewAllMenu => 'View All Menu';
+
+  @override
+  String get noMenuForRestaurant =>
+      'No menu list available for this restaurant yet.';
+
+  @override
+  String manageAllMenuWithCount(Object count) {
+    return 'Manage All Menu ($count)';
+  }
+
+  @override
+  String viewAllMenuWithCount(Object count) {
+    return 'View All Menu ($count)';
+  }
+
+  @override
+  String get freePrice => 'Free';
+
+  @override
+  String get menuAvailable => 'Available';
+
+  @override
+  String get menuSoldOut => 'Sold Out';
+
+  @override
+  String get restaurantOpenShort => 'Open';
+
+  @override
+  String get restaurantClosedShort => 'Closed';
+
+  @override
+  String defaultMenuDescription(Object restaurantName) {
+    return 'Featured menu from $restaurantName.';
+  }
+
+  @override
+  String servedAtRestaurant(Object restaurantName) {
+    return 'Served at $restaurantName';
+  }
+
+  @override
+  String portionTimesPrice(Object count, Object price) {
+    return '$count portions × $price';
+  }
+
+  @override
+  String get viewRestaurant => 'View Restaurant';
+
+  @override
+  String get editMenu => 'Edit Menu';
+
+  @override
+  String get addMenu => 'Add Menu';
+
+  @override
+  String get addMenuPhotoOptional => 'Add Menu Photo (Optional)';
+
+  @override
+  String get menuCategory => 'Menu Category';
+
+  @override
+  String get menuCategoryFood => 'Food';
+
+  @override
+  String get menuCategoryDrink => 'Drink';
+
+  @override
+  String get menuCategorySnack => 'Snack';
+
+  @override
+  String get menuNameHint => 'Menu Name (e.g., Lamb Kebuli Rice)';
+
+  @override
+  String get menuNameRequired => 'Menu name is required';
+
+  @override
+  String get menuPriceHint => 'Menu Price (e.g., 35.000)';
+
+  @override
+  String get menuPriceRequired => 'Menu price is required';
+
+  @override
+  String get menuShortDescOptionalHint => 'Short menu description (Optional)';
+
+  @override
+  String get saveMenu => 'Save Menu';
+
+  @override
+  String get menuListTitle => 'Menu List';
+
+  @override
+  String get menuListUpdated => 'Menu list updated successfully';
+
+  @override
+  String get searchMenuHint => 'Search menu name...';
+
+  @override
+  String get filterCategoryTooltip => 'Filter Category';
+
+  @override
+  String get menuNotFound => 'Menu not found';
+
+  @override
+  String get emptyMenuAdminHint =>
+      'Tap the + button to add a menu or adjust search filters.';
+
+  @override
+  String get deleteMenuTitle => 'Delete Menu';
+
+  @override
+  String confirmDeleteMenuContent(Object name) {
+    return 'Are you sure you want to delete \"$name\" from the menu list?';
+  }
+
+  @override
+  String get cancelAction => 'Cancel';
+
+  @override
+  String get deleteAction => 'Delete';
+
+  @override
+  String get logoutConfirmMessage => 'Are you sure you want to log out?';
+
+  @override
+  String get emergency => 'Emergency';
+
+  @override
+  String get roleTraveler => 'Traveler';
+
+  @override
+  String get roleAdmin => 'Admin';
+
+  @override
+  String get guestName => 'Tamu';
+
+  @override
+  String get guestProfileDesc =>
+      'Sign in to save favorites and manage your profile.';
+
+  @override
+  String get personalInfo => 'Personal Information';
+
+  @override
+  String get contactInfo => ' Contact';
+
+  @override
+  String get emailCannotChange => 'Email cannot be changed';
+
+  @override
+  String get deleteContactTitle => 'Delete contact?';
+
+  @override
+  String confirmDeleteContactContent(Object name, Object phone) {
+    return '$name ($phone) will be deleted.';
+  }
+
+  @override
+  String get addContactTooltip => 'Add contact';
+
+  @override
+  String get noEmergencyContacts => 'No emergency contacts yet.';
+
+  @override
+  String get inactiveStatus => 'Inactive';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get editContact => 'Edit Contact';
+
+  @override
+  String get addContact => 'Add Contact';
+
+  @override
+  String get contactNameIdHint => 'Name';
+
+  @override
+  String get fieldRequired => 'This field is required';
+
+  @override
+  String get rateThisPlace => 'Rate This Place';
+
+  @override
+  String get updateYourRating => 'Update Your Rating';
+
+  @override
+  String yourRatingLabel(Object rating) {
+    return 'Your rating: $rating';
+  }
+
+  @override
+  String get tapStarToRate => 'Tap a star to give your rating';
+
+  @override
+  String get ratingCommentHint => 'Write a short review (optional)...';
+
+  @override
+  String get submitRating => 'Submit Rating';
+
+  @override
+  String get ratingSubmittedSuccess => 'Thank you! Your rating has been saved.';
+
+  @override
+  String get loginRequiredToRate => 'Please sign in first to leave a rating.';
+
+  @override
+  String reviewsCountLabel(int count) {
+    return '($count reviews)';
+  }
 }

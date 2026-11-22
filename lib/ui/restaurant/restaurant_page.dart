@@ -8,6 +8,7 @@ import 'package:arabic_tour/bloc/restaurant/restaurant_bloc.dart';
 import 'package:arabic_tour/bloc/restaurant/restaurant_event.dart';
 import 'package:arabic_tour/bloc/restaurant/restaurant_state.dart';
 import 'package:arabic_tour/core/helper/error_helper.dart';
+import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/core/widget/category_chip.dart';
 import 'package:arabic_tour/core/widget/restaurant_card.dart';
 import 'package:arabic_tour/core/widget/search_bar.dart';
@@ -19,7 +20,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 
 class RestaurantPage extends StatefulWidget {
   final bool openSearch;
@@ -41,7 +42,6 @@ class RestaurantPage extends StatefulWidget {
 
 class _RestaurantPageState extends State<RestaurantPage> {
   static const Color _primaryBrown = Color(0xFF7A4341);
-  static const Color _bgPage = Color(0xFFF5F1EF);
 
   final TextEditingController _searchController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
@@ -186,7 +186,7 @@ class _RestaurantPageState extends State<RestaurantPage> {
     final l10n = AppLocalizations.of(context)!;
     final mapsState = context.watch<MapsBloc>().state;
     final cityName =
-        mapsState is MapsLoadSuccess ? mapsState.cityName : 'Lokasi';
+        mapsState is MapsLoadSuccess ? mapsState.cityName : l10n.location;
     final userLocation =
         mapsState is MapsLoadSuccess ? mapsState.userLocation : null;
     final favoriteIds = context.select<FavoriteBloc, Set<String>>(
@@ -194,26 +194,43 @@ class _RestaurantPageState extends State<RestaurantPage> {
     );
     final canPop = Navigator.canPop(context);
 
-    return BlocListener<FavoriteBloc, FavoriteState>(
-      listenWhen: (prev, curr) =>
-          curr.error != null && prev.error != curr.error,
-      listener: (context, state) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              content: Text(AppErrorMessage.from(state.error!, l10n)),
-            ),
-          );
-      },
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<AuthBloc, AuthState>(
+          listener: (context, authState) {
+            if (widget.isAdminMode != null) return;
+            if (authState is Authenticated) {
+              final isAdmin =
+                  authState.user.role?.trim().toLowerCase() == 'admin';
+              if (isAdmin != _isAdmin) {
+                setState(() => _isAdmin = isAdmin);
+                _fetchData(isRefresh: true);
+              }
+            }
+          },
+        ),
+        BlocListener<FavoriteBloc, FavoriteState>(
+          listenWhen: (prev, curr) =>
+              curr.error != null && prev.error != curr.error,
+          listener: (context, state) {
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(
+                SnackBar(
+                  content: Text(AppErrorMessage.from(state.error!, l10n)),
+                ),
+              );
+          },
+        ),
+      ],
       child: Scaffold(
-        backgroundColor: _bgPage,
+        backgroundColor: AppColors.pageBackground,
         floatingActionButton: _isAdmin
             ? Padding(
                 padding: EdgeInsets.only(bottom: canPop ? 8 : 88),
                 child: FloatingActionButton(
                   onPressed: _openAddRestaurant,
-                  backgroundColor: _primaryBrown,
+                  backgroundColor: AppColors.landingInk,
                   foregroundColor: Colors.white,
                   elevation: 3,
                   shape: RoundedRectangleBorder(
@@ -250,10 +267,10 @@ class _RestaurantPageState extends State<RestaurantPage> {
                       ),
                       const SizedBox(width: 12),
                     ],
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Restaurant',
-                        style: TextStyle(
+                        l10n.facilityRestaurant,
+                        style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w700,
                           color: Color(0xFF1A1A1A),
@@ -268,7 +285,7 @@ class _RestaurantPageState extends State<RestaurantPage> {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: CustomSearchBar(
                   locationText: cityName,
-                  hintText: 'Cari restoran halal...',
+                  hintText: l10n.searchHalalRestaurant,
                   controller: _searchController,
                   onChanged: (_) => setState(() {}),
                   onSubmitted: (_) => _fetchData(isRefresh: true),
@@ -286,7 +303,7 @@ class _RestaurantPageState extends State<RestaurantPage> {
               GlassCategoryChips(
                 items: [
                   GlassChipItem(
-                    label: 'Halal',
+                    label: l10n.halalChip,
                     icon: Icons.verified_rounded,
                     isSelected: _onlyHalal,
                     activeColor: const Color(0xFF1E8E3E),
@@ -296,13 +313,13 @@ class _RestaurantPageState extends State<RestaurantPage> {
                     },
                   ),
                   GlassChipItem(
-                    label: 'Buka sekarang',
+                    label: l10n.openNowChip,
                     icon: Icons.access_time_rounded,
                     isSelected: _onlyOpenNow,
                     onTap: () => setState(() => _onlyOpenNow = !_onlyOpenNow),
                   ),
                   GlassChipItem(
-                    label: 'Terdekat',
+                    label: l10n.nearestChip,
                     icon: Icons.near_me_rounded,
                     isSelected: _sortNearest,
                     onTap: () {
@@ -313,7 +330,7 @@ class _RestaurantPageState extends State<RestaurantPage> {
                     },
                   ),
                   GlassChipItem(
-                    label: 'Rating tertinggi',
+                    label: l10n.sortHighestRating,
                     icon: Icons.star_rounded,
                     isSelected: _sortHighestRating,
                     onTap: () {
@@ -360,12 +377,12 @@ class _RestaurantPageState extends State<RestaurantPage> {
                           color: _primaryBrown,
                           onRefresh: () => _fetchData(isRefresh: true),
                           child: ListView(
-                            children: const [
-                              SizedBox(height: 140),
+                            children: [
+                              const SizedBox(height: 140),
                               Center(
                                 child: Text(
-                                  'Belum ada restoran yang sesuai',
-                                  style: TextStyle(
+                                  l10n.noMatchingRestaurants,
+                                  style: const TextStyle(
                                     color: Color(0xFF777777),
                                     fontSize: 14,
                                   ),

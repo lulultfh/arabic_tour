@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:arabic_tour/bloc/destination/destination_bloc.dart';
 import 'package:arabic_tour/bloc/destination/destination_event.dart';
 import 'package:arabic_tour/bloc/destination/destination_state.dart';
@@ -6,6 +7,7 @@ import 'package:arabic_tour/core/helper/error_helper.dart';
 import 'package:arabic_tour/core/helper/format_currency.dart';
 import 'package:arabic_tour/core/services/localization_helper_service.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
+import 'package:arabic_tour/core/theme/text.dart';
 import 'package:arabic_tour/core/widget/custom_alert_dialog.dart';
 import 'package:arabic_tour/core/widget/custom_button.dart';
 import 'package:arabic_tour/core/widget/custom_textfield.dart';
@@ -21,9 +23,22 @@ import 'package:image_picker/image_picker.dart';
 
 class DestinationTypeOption {
   final String value;
-  final String label;
+  final String Function(AppLocalizations l10n) labelBuilder;
 
-  const DestinationTypeOption({required this.value, required this.label});
+  const DestinationTypeOption({
+    required this.value,
+    required this.labelBuilder,
+  });
+}
+
+class OperationalDayOption {
+  final String value;
+  final String Function(AppLocalizations l10n) labelBuilder;
+
+  const OperationalDayOption({
+    required this.value,
+    required this.labelBuilder,
+  });
 }
 
 class DestinationFormPage extends StatefulWidget {
@@ -47,21 +62,54 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
   static const int _maxPhotos = 8;
   static const Color _softBorder = Color(0xFFD6CEC8);
 
-  static const List<DestinationTypeOption> _destinationTypes = [
-    DestinationTypeOption(value: 'destination', label: 'Destinasi Umum'),
-    DestinationTypeOption(value: 'attraction', label: 'Wisata'),
-    DestinationTypeOption(value: 'cultural', label: 'Budaya & Sejarah'),
-    DestinationTypeOption(value: 'nature', label: 'Alam'),
-    DestinationTypeOption(value: 'religious', label: 'Religi'),
-    DestinationTypeOption(value: 'shopping', label: 'Belanja'),
-    DestinationTypeOption(value: 'culinary', label: 'Kuliner'),
+  static final List<DestinationTypeOption> _destinationTypes = [
+    DestinationTypeOption(
+      value: 'destination',
+      labelBuilder: (l10n) => l10n.typeGeneralDestination,
+    ),
+    DestinationTypeOption(
+      value: 'attraction',
+      labelBuilder: (l10n) => l10n.typeAttraction,
+    ),
+    DestinationTypeOption(
+      value: 'cultural',
+      labelBuilder: (l10n) => l10n.typeCultural,
+    ),
+    DestinationTypeOption(
+      value: 'nature',
+      labelBuilder: (l10n) => l10n.typeNature,
+    ),
+    DestinationTypeOption(
+      value: 'religious',
+      labelBuilder: (l10n) => l10n.typeReligious,
+    ),
+    DestinationTypeOption(
+      value: 'shopping',
+      labelBuilder: (l10n) => l10n.typeShopping,
+    ),
+    DestinationTypeOption(
+      value: 'culinary',
+      labelBuilder: (l10n) => l10n.typeCulinary,
+    ),
   ];
 
-  static const List<String> _operationalDaysOptions = [
-    'Setiap Hari',
-    'Senin - Minggu',
-    'Senin - Jumat',
-    'Sabtu - Minggu',
+  static final List<OperationalDayOption> _operationalDaysOptions = [
+    OperationalDayOption(
+      value: 'Setiap Hari',
+      labelBuilder: (l10n) => l10n.everyDay,
+    ),
+    OperationalDayOption(
+      value: 'Senin - Minggu',
+      labelBuilder: (l10n) => l10n.mondayToSunday,
+    ),
+    OperationalDayOption(
+      value: 'Senin - Jumat',
+      labelBuilder: (l10n) => l10n.mondayToFriday,
+    ),
+    OperationalDayOption(
+      value: 'Sabtu - Minggu',
+      labelBuilder: (l10n) => l10n.saturdayToSunday,
+    ),
   ];
 
   String _selectedType = 'attraction';
@@ -143,7 +191,8 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
     } else {
       _is24Hours = false;
       final days = hours['days']?.toString();
-      if (days != null && _operationalDaysOptions.contains(days)) {
+      if (days != null &&
+          _operationalDaysOptions.any((opt) => opt.value == days)) {
         _selectedDays = days;
       }
       _openTime = _parseTime(hours['open']?.toString()) ?? _openTime;
@@ -197,6 +246,7 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
     final remaining = _maxPhotos - _photos.length;
     if (remaining <= 0) return;
 
+    final l10n = AppLocalizations.of(context)!;
     final picked = await ImagePicker().pickMultiImage(
       imageQuality: 70,
       maxWidth: 1600,
@@ -213,7 +263,7 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
 
     if (picked.length > remaining) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Maksimal $_maxPhotos foto per destinasi')),
+        SnackBar(content: Text(l10n.maxPhotosReached(_maxPhotos))),
       );
     }
   }
@@ -285,9 +335,11 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
   Future<void> _onSubmit() async {
     if (!_formKey.currentState!.validate()) return;
 
+    final l10n = AppLocalizations.of(context)!;
+
     if (_photos.isEmpty && !isEditMode) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Tambahkan minimal 1 foto destinasi')),
+        SnackBar(content: Text(l10n.minOneDestinationPhoto)),
       );
       return;
     }
@@ -295,9 +347,9 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
     if (isEditMode) {
       final confirmed = await CustomAlertDialog.showConfirmDialog(
         context: context,
-        title: 'Simpan Perubahan',
-        content: 'Apakah Anda yakin ingin mengubah data destinasi ini?',
-        confirmText: 'Ya, Ubah',
+        title: l10n.confirmSaveChangesTitle,
+        content: l10n.confirmUpdateDestinationContent,
+        confirmText: l10n.confirmYesUpdate,
       );
       if (confirmed != true || !mounted) return;
     }
@@ -384,7 +436,7 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
         children: [
           Text(
             title,
-            style: const TextStyle(
+            style: AppTextStyles.titleMedium.copyWith(
               fontSize: 15,
               fontWeight: FontWeight.bold,
               color: Colors.black87,
@@ -394,7 +446,7 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
             const SizedBox(height: 2),
             Text(
               subtitle,
-              style: const TextStyle(fontSize: 12, color: Colors.black54),
+              style: AppTextStyles.bodySmall.copyWith(color: Colors.black54),
             ),
           ],
         ],
@@ -407,8 +459,7 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
       padding: const EdgeInsets.only(bottom: 6),
       child: Text(
         text,
-        style: const TextStyle(
-          fontSize: 12,
+        style: AppTextStyles.bodySmall.copyWith(
           fontWeight: FontWeight.w600,
           color: Colors.black54,
         ),
@@ -416,7 +467,7 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
     );
   }
 
-  Widget _buildPhotoSection() {
+  Widget _buildPhotoSection(AppLocalizations l10n) {
     if (_photos.isEmpty) {
       return GestureDetector(
         onTap: _pickImages,
@@ -428,26 +479,26 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: _softBorder),
           ),
-          child: const Column(
+          child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
+              const Icon(
                 Icons.add_photo_alternate_outlined,
                 size: 36,
                 color: AppColors.darkRed,
               ),
-              SizedBox(height: 8),
+              const SizedBox(height: 8),
               Text(
-                'Pilih Foto Destinasi',
-                style: TextStyle(
+                l10n.chooseDestinationPhotos,
+                style: AppTextStyles.bodyLarge.copyWith(
                   fontWeight: FontWeight.w600,
                   color: Colors.black87,
                 ),
               ),
-              SizedBox(height: 2),
+              const SizedBox(height: 2),
               Text(
-                'Bisa memilih beberapa foto sekaligus (maks. $_maxPhotos)',
-                style: TextStyle(fontSize: 12, color: Colors.black54),
+                l10n.pickMultiplePhotosHint(_maxPhotos),
+                style: AppTextStyles.bodySmall.copyWith(color: Colors.black54),
               ),
             ],
           ),
@@ -465,21 +516,22 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: _photos.length + (canAdd ? 1 : 0),
-            separatorBuilder: (_, __) => const SizedBox(width: 10),
-            itemBuilder: (_, i) =>
-                i == _photos.length ? _buildAddTile() : _buildPhotoTile(i),
+            separatorBuilder: (_, _) => const SizedBox(width: 10),
+            itemBuilder: (_, i) => i == _photos.length
+                ? _buildAddTile(l10n)
+                : _buildPhotoTile(i, l10n),
           ),
         ),
         const SizedBox(height: 8),
         Text(
-          '${_photos.length}/$_maxPhotos foto · Foto pertama menjadi sampul. Ketuk foto lain untuk menjadikannya sampul.',
-          style: const TextStyle(fontSize: 12, color: Colors.black54),
+          l10n.photoCoverCounterHint(_photos.length, _maxPhotos),
+          style: AppTextStyles.bodySmall.copyWith(color: Colors.black54),
         ),
       ],
     );
   }
 
-  Widget _buildAddTile() {
+  Widget _buildAddTile(AppLocalizations l10n) {
     return GestureDetector(
       onTap: _pickImages,
       child: Container(
@@ -490,14 +542,20 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: _softBorder),
         ),
-        child: const Column(
+        child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.add_photo_alternate_outlined, color: AppColors.darkRed),
-            SizedBox(height: 4),
+            const Icon(
+              Icons.add_photo_alternate_outlined,
+              color: AppColors.darkRed,
+            ),
+            const SizedBox(height: 4),
             Text(
-              'Tambah',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+              l10n.addPhoto,
+              style: AppTextStyles.bodySmall.copyWith(
+                fontWeight: FontWeight.w500,
+                color: Colors.black87,
+              ),
             ),
           ],
         ),
@@ -505,7 +563,7 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
     );
   }
 
-  Widget _buildPhotoTile(int index) {
+  Widget _buildPhotoTile(int index, AppLocalizations l10n) {
     final item = _photos[index];
     final isCover = index == 0;
 
@@ -531,7 +589,7 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
                   : Image.network(
                       item.url!,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) =>
+                      errorBuilder: (_, _, _) =>
                           Container(color: Colors.black12),
                     ),
               if (isCover)
@@ -547,9 +605,9 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
                       color: AppColors.mediumBrown,
                       borderRadius: BorderRadius.circular(5),
                     ),
-                    child: const Text(
-                      'Sampul',
-                      style: TextStyle(
+                    child: Text(
+                      l10n.cover,
+                      style: AppTextStyles.bodySmall.copyWith(
                         color: Colors.white,
                         fontSize: 10,
                         fontWeight: FontWeight.w600,
@@ -566,7 +624,7 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
                     width: 22,
                     height: 22,
                     decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.6),
+                      color: Colors.black.withValues(alpha: 0.6),
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: const Icon(
@@ -584,27 +642,28 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
     );
   }
 
-  Widget _buildTypeChips() {
+  Widget _buildTypeChips(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _fieldLabel('Kategori'),
+        _fieldLabel(l10n.category),
         Wrap(
           spacing: 8,
           runSpacing: 8,
           children: _destinationTypes.map((t) {
             final selected = _selectedType == t.value;
             return ChoiceChip(
-              label: Text(t.label),
+              label: Text(t.labelBuilder(l10n)),
               selected: selected,
               showCheckmark: false,
               onSelected: (_) => setState(() => _selectedType = t.value),
               selectedColor: AppColors.mediumBrown,
               backgroundColor: Colors.white,
-              labelStyle: TextStyle(
+              labelStyle: AppTextStyles.bodyLarge.copyWith(
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
                 color: selected ? Colors.white : Colors.black87,
+                height: 1.2,
               ),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(9),
@@ -619,13 +678,13 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
     );
   }
 
-  Widget _buildLocationSection() {
+  Widget _buildLocationSection(AppLocalizations l10n) {
     final hasCoordinates = _latitude != null && _longitude != null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionTitle('Lokasi & Alamat'),
+        _sectionTitle(l10n.locationAndAddress),
         InkWell(
           onTap: _openMapPicker,
           borderRadius: BorderRadius.circular(12),
@@ -644,7 +703,7 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: AppColors.darkRed.withOpacity(0.1),
+                    color: AppColors.darkRed.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Icon(
@@ -659,21 +718,22 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
                     children: [
                       Text(
                         hasCoordinates
-                            ? 'Titik Koordinat Dipilih'
-                            : 'Pilih Titik Lokasi di OpenStreetMap',
-                        style: const TextStyle(
+                            ? l10n.coordinatesSelected
+                            : l10n.pickOnOpenStreetMap,
+                        style: AppTextStyles.bodyLarge.copyWith(
                           fontWeight: FontWeight.w600,
-                          fontSize: 14,
                           color: Colors.black87,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         hasCoordinates
-                            ? 'Lat: ${_latitude!.toStringAsFixed(5)}, Lng: ${_longitude!.toStringAsFixed(5)}'
-                            : 'Tap untuk menandai titik peta & isi alamat otomatis',
-                        style: TextStyle(
-                          fontSize: 12,
+                            ? l10n.coordinatesLatLng(
+                                _latitude!.toStringAsFixed(5),
+                                _longitude!.toStringAsFixed(5),
+                              )
+                            : l10n.tapMapToFillAddressHint,
+                        style: AppTextStyles.bodySmall.copyWith(
                           color: hasCoordinates
                               ? AppColors.mediumBrown
                               : Colors.black54,
@@ -690,35 +750,35 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
         const SizedBox(height: 12),
         CustomTextField(
           controller: _addressController,
-          hintText: 'Alamat Lengkap / Nama Jalan',
+          hintText: l10n.address,
           prefixIcon: Icons.signpost_outlined,
           borderColor: _softBorder,
           minLines: 1,
           maxLines: 2,
           validator: (val) => val == null || val.trim().isEmpty
-              ? 'Alamat jalan tidak boleh kosong'
+              ? l10n.streetAddressRequired
               : null,
         ),
         const SizedBox(height: 12),
         CustomTextField(
           controller: _cityController,
-          hintText: 'Kota / Kabupaten',
+          hintText: l10n.city,
           prefixIcon: Icons.location_city,
           borderColor: _softBorder,
           validator: (val) =>
-              val == null || val.trim().isEmpty ? 'Kota wajib diisi' : null,
+              val == null || val.trim().isEmpty ? l10n.requiredField : null,
         ),
         const SizedBox(height: 12),
         CustomTextField(
           controller: _provinceController,
-          hintText: 'Provinsi',
+          hintText: l10n.province,
           prefixIcon: Icons.map,
           borderColor: _softBorder,
         ),
         const SizedBox(height: 12),
         CustomTextField(
           controller: _countryController,
-          hintText: 'Negara',
+          hintText: l10n.city,
           prefixIcon: Icons.public,
           borderColor: _softBorder,
         ),
@@ -726,7 +786,7 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
     );
   }
 
-  Widget _buildOpeningHoursSection() {
+  Widget _buildOpeningHoursSection(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -741,11 +801,10 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
             children: [
               const Icon(Icons.access_time, color: AppColors.darkRed, size: 20),
               const SizedBox(width: 10),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Jam Operasional',
-                  style: TextStyle(
-                    fontSize: 14,
+                  l10n.openingHours,
+                  style: AppTextStyles.bodyLarge.copyWith(
                     fontWeight: FontWeight.w600,
                     color: Colors.black87,
                   ),
@@ -753,12 +812,12 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
               ),
               Switch(
                 value: _is24Hours,
-                activeColor: AppColors.mediumBrown,
+                activeTrackColor: AppColors.mediumBrown,
                 onChanged: (val) => setState(() => _is24Hours = val),
               ),
               Text(
-                _is24Hours ? '24 Jam' : 'Atur Jam',
-                style: const TextStyle(
+                _is24Hours ? l10n.hours24 : l10n.setHours,
+                style: AppTextStyles.bodyLarge.copyWith(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: Colors.black87,
@@ -769,15 +828,16 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
           if (!_is24Hours) ...[
             const Divider(height: 20),
             DropdownButtonFormField<String>(
-              value: _selectedDays,
-              style: const TextStyle(
-                color: Colors.black87,
-                fontSize: 14,
+              initialValue: _selectedDays,
+              style: AppTextStyles.bodyLarge.copyWith(
                 fontWeight: FontWeight.w500,
+                color: Colors.black87,
               ),
               decoration: InputDecoration(
-                labelText: 'Hari Operasional',
-                labelStyle: const TextStyle(color: AppColors.darkOlive),
+                labelText: l10n.operationalDays,
+                labelStyle: AppTextStyles.bodySmall.copyWith(
+                  color: AppColors.darkOlive,
+                ),
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 14,
                   vertical: 12,
@@ -791,7 +851,12 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
                 ),
               ),
               items: _operationalDaysOptions
-                  .map((day) => DropdownMenuItem(value: day, child: Text(day)))
+                  .map(
+                    (opt) => DropdownMenuItem(
+                      value: opt.value,
+                      child: Text(opt.labelBuilder(l10n)),
+                    ),
+                  )
                   .toList(),
               onChanged: (val) {
                 if (val != null) setState(() => _selectedDays = val);
@@ -816,17 +881,16 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'Jam Buka',
-                            style: TextStyle(
-                              fontSize: 12,
+                          Text(
+                            l10n.openTime,
+                            style: AppTextStyles.bodySmall.copyWith(
                               color: Colors.black54,
                             ),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             _formatTimeOfDay(_openTime),
-                            style: const TextStyle(
+                            style: AppTextStyles.titleMedium.copyWith(
                               fontSize: 15,
                               fontWeight: FontWeight.bold,
                               color: Colors.black87,
@@ -854,17 +918,16 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'Jam Tutup',
-                            style: TextStyle(
-                              fontSize: 12,
+                          Text(
+                            l10n.closeTime,
+                            style: AppTextStyles.bodySmall.copyWith(
                               color: Colors.black54,
                             ),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             _formatTimeOfDay(_closeTime),
-                            style: const TextStyle(
+                            style: AppTextStyles.titleMedium.copyWith(
                               fontSize: 15,
                               fontWeight: FontWeight.bold,
                               color: Colors.black87,
@@ -883,7 +946,7 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
     );
   }
 
-  Widget _buildSettingsCard() {
+  Widget _buildSettingsCard(AppLocalizations l10n) {
     return Material(
       color: Colors.white,
       clipBehavior: Clip.antiAlias,
@@ -894,30 +957,36 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
       child: Column(
         children: [
           SwitchListTile(
-            title: const Text(
-              'Tampilkan ke pengguna',
-              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+            title: Text(
+              l10n.showToUsers,
+              style: AppTextStyles.bodyLarge.copyWith(
+                fontWeight: FontWeight.w600,
+                color: Colors.black87,
+              ),
             ),
-            subtitle: const Text(
-              'Matikan untuk menyembunyikan destinasi sementara',
-              style: TextStyle(fontSize: 12),
+            subtitle: Text(
+              l10n.hideTemporarilySubtitle,
+              style: AppTextStyles.bodySmall.copyWith(color: Colors.black54),
             ),
             value: _isActive,
-            activeColor: AppColors.mediumBrown,
+            activeTrackColor: AppColors.mediumBrown,
             onChanged: (v) => setState(() => _isActive = v),
           ),
           const Divider(height: 1),
           SwitchListTile(
-            title: const Text(
-              'Destinasi unggulan',
-              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+            title: Text(
+              l10n.featuredDestination,
+              style: AppTextStyles.bodyLarge.copyWith(
+                fontWeight: FontWeight.w600,
+                color: Colors.black87,
+              ),
             ),
-            subtitle: const Text(
-              'Muncul lebih dulu di bagian atas daftar',
-              style: TextStyle(fontSize: 12),
+            subtitle: Text(
+              l10n.featuredSubtitle,
+              style: AppTextStyles.bodySmall.copyWith(color: Colors.black54),
             ),
             value: _isFeatured,
-            activeColor: AppColors.mediumBrown,
+            activeTrackColor: AppColors.mediumBrown,
             onChanged: (v) => setState(() => _isFeatured = v),
           ),
         ],
@@ -932,8 +1001,8 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
       backgroundColor: const Color(0xFFEBE5E3),
       appBar: AppBar(
         title: Text(
-          isEditMode ? 'Edit Destinasi' : 'Tambah Destinasi',
-          style: const TextStyle(color: Colors.black87),
+          isEditMode ? l10n.editDestination : l10n.addDestination,
+          style: AppTextStyles.titleMedium.copyWith(color: Colors.black87),
         ),
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -965,41 +1034,41 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _sectionTitle('Foto Destinasi'),
-                  _buildPhotoSection(),
+                  _sectionTitle(l10n.destinationPhotos),
+                  _buildPhotoSection(l10n),
                   const SizedBox(height: 24),
 
-                  _sectionTitle('Informasi Dasar'),
+                  _sectionTitle(l10n.basicInformation),
                   CustomTextField(
                     controller: _nameIdController,
-                    hintText: 'Nama Destinasi',
+                    hintText: l10n.destinationName,
                     prefixIcon: Icons.landscape,
                     borderColor: _softBorder,
                     validator: (val) => val == null || val.trim().isEmpty
-                        ? 'Nama tidak boleh kosong'
+                        ? l10n.nameRequired
                         : null,
                   ),
                   const SizedBox(height: 16),
-                  _buildTypeChips(),
+                  _buildTypeChips(l10n),
                   const SizedBox(height: 16),
-                  _fieldLabel('Deskripsi'),
+                  _fieldLabel(l10n.description),
                   CustomTextField(
                     controller: _descIdController,
-                    hintText: 'Ceritakan daya tarik destinasi ini...',
+                    hintText: l10n.describeDestinationHint,
                     borderColor: _softBorder,
                     minLines: 3,
                     maxLines: 5,
                   ),
                   const SizedBox(height: 24),
 
-                  _buildLocationSection(),
+                  _buildLocationSection(l10n),
                   const SizedBox(height: 24),
 
-                  _sectionTitle('Tiket & Jam Buka'),
-                  _fieldLabel('Harga Tiket Masuk (Rp)'),
+                  _sectionTitle(l10n.ticketsAndOpeningHours),
+                  _fieldLabel(l10n.entranceTicketPriceIdr),
                   CustomTextField(
                     controller: _priceController,
-                    hintText: '0 (Kosongkan jika gratis)',
+                    hintText: l10n.ticketFreeHint,
                     prefixIcon: Icons.payments_outlined,
                     prefixText: 'Rp ',
                     borderColor: _softBorder,
@@ -1010,15 +1079,15 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  _buildOpeningHoursSection(),
+                  _buildOpeningHoursSection(l10n),
                   const SizedBox(height: 24),
 
-                  _sectionTitle('Pengaturan'),
-                  _buildSettingsCard(),
+                  _sectionTitle(l10n.settings),
+                  _buildSettingsCard(l10n),
                   const SizedBox(height: 28),
 
                   PrimaryButton(
-                    text: isEditMode ? 'Simpan Perubahan' : 'Tambah Destinasi',
+                    text: isEditMode ? l10n.saveChanges : l10n.addDestination,
                     isLoading: isLoading,
                     icon: isEditMode ? Icons.save : Icons.add,
                     onPressed: _onSubmit,

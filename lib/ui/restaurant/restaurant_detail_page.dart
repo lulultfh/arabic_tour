@@ -1,16 +1,18 @@
 import 'dart:async';
+
 import 'package:arabic_tour/bloc/auth/auth_bloc.dart';
 import 'package:arabic_tour/bloc/auth/auth_state.dart';
 import 'package:arabic_tour/bloc/favorite/favorite_bloc.dart';
 import 'package:arabic_tour/bloc/favorite/favorite_event.dart';
 import 'package:arabic_tour/bloc/favorite/favorite_state.dart';
-import 'package:arabic_tour/bloc/language/language_bloc.dart';
 import 'package:arabic_tour/bloc/restaurant/restaurant_bloc.dart';
 import 'package:arabic_tour/bloc/restaurant/restaurant_event.dart';
 import 'package:arabic_tour/bloc/restaurant/restaurant_state.dart';
 import 'package:arabic_tour/core/helper/error_helper.dart';
 import 'package:arabic_tour/core/services/osm_routing_service.dart';
+import 'package:arabic_tour/core/services/rating_service.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
+import 'package:arabic_tour/core/widget/rating_section.dart';
 import 'package:arabic_tour/data/models/restaurant_model.dart';
 import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:arabic_tour/ui/restaurant/menu/restaurant_menu_detail_page.dart';
@@ -120,13 +122,13 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
   }
 
   Future<Position?> _getCurrentPosition() async {
+    final l10n = AppLocalizations.of(context)!;
+
     final serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Aktifkan layanan GPS terlebih dahulu.'),
-          ),
+          SnackBar(content: Text(l10n.gpsServiceDisabled)),
         );
       }
       return null;
@@ -138,7 +140,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
       if (permission == LocationPermission.denied) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Izin akses lokasi ditolak.')),
+            SnackBar(content: Text(l10n.locationPermissionDenied)),
           );
         }
         return null;
@@ -148,11 +150,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
     if (permission == LocationPermission.deniedForever) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Izin lokasi diblokir permanen. Ubah di pengaturan aplikasi.',
-            ),
-          ),
+          SnackBar(content: Text(l10n.locationPermissionPermanentlyDenied)),
         );
       }
       return null;
@@ -164,6 +162,8 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
   }
 
   Future<void> _fetchAndShowRoutes() async {
+    final l10n = AppLocalizations.of(context)!;
+
     if (!_hasValidRestaurantCoords) {
       final fallbackUrl = _restaurant.navigationUrl;
       if (fallbackUrl != null && fallbackUrl.isNotEmpty) {
@@ -175,9 +175,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
       }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Titik koordinat restoran ini belum diatur.'),
-          ),
+          SnackBar(content: Text(l10n.errorInvalidLocation)),
         );
       }
       return;
@@ -274,11 +272,11 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
     );
   }
 
-  String get _actionButtonLabel {
-    if (_isLoadingRoute) return 'Mencari Rute...';
-    if (_isLiveTracking) return 'Hentikan Tracking';
-    if (_routes.isNotEmpty) return 'Mulai Tracking';
-    return 'Rute Jalan';
+  String _actionButtonLabel(AppLocalizations l10n) {
+    if (_isLoadingRoute) return l10n.findingBestRoute;
+    if (_isLiveTracking) return l10n.stopTracking;
+    if (_routes.isNotEmpty) return l10n.startTracking;
+    return l10n.roadRoute;
   }
 
   Future<void> _handleActionButton() async {
@@ -336,7 +334,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
           height: 34,
           child: Container(
             decoration: BoxDecoration(
-              color: Colors.blue.withOpacity(0.22),
+              color: Colors.blue.withValues(alpha: 0.22),
               shape: BoxShape.circle,
             ),
             padding: const EdgeInsets.all(6),
@@ -443,7 +441,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final langCode = context.watch<LanguageBloc>().state.locale.languageCode;
+    final langCode = l10n.localeName;
     final activeRoute =
         _routes.isNotEmpty ? _routes[_selectedRouteIndex] : null;
     final isFavorite = context.select<FavoriteBloc, bool>(
@@ -537,7 +535,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
                       CircleAvatar(
                         backgroundColor: Colors.white,
                         child: IconButton(
-                          tooltip: 'Edit Restoran',
+                          tooltip: l10n.editRestaurant,
                           icon: const Icon(
                             Icons.edit_outlined,
                             color: AppColors.mediumBrown,
@@ -592,8 +590,13 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
                             children: [
                               Text(
                                 _isLiveTracking
-                                    ? 'Navigasi Aktif • ${activeRoute.formattedDuration}'
-                                    : 'Estimasi ${activeRoute.formattedDuration} (${activeRoute.formattedDistance})',
+                                    ? l10n.navigationActiveWithDuration(
+                                        activeRoute.formattedDuration,
+                                      )
+                                    : l10n.estimatedDurationWithDistance(
+                                        activeRoute.formattedDuration,
+                                        activeRoute.formattedDistance,
+                                      ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -606,8 +609,10 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
                               ),
                               Text(
                                 _isLiveTracking
-                                    ? 'Sisa jarak ${activeRoute.formattedDistance}'
-                                    : 'Tap badge di peta untuk ganti rute',
+                                    ? l10n.remainingDistance(
+                                        activeRoute.formattedDistance,
+                                      )
+                                    : l10n.tapBadgeToSwitchRoute,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -643,6 +648,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
                   bottom: MediaQuery.of(context).size.height * 0.46,
                   child: FloatingActionButton.small(
                     heroTag: 'recenter_restaurant_route_btn',
+                    tooltip: l10n.centerRouteTooltip,
                     backgroundColor: Colors.white,
                     onPressed: _fitMapToRouteBounds,
                     child: const Icon(
@@ -696,7 +702,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
                                   width: 80,
                                   height: 80,
                                   decoration: BoxDecoration(
-                                    color: Colors.white.withOpacity(0.15),
+                                    color: Colors.white.withValues(alpha: 0.15),
                                     borderRadius: BorderRadius.circular(16),
                                   ),
                                   clipBehavior: Clip.antiAlias,
@@ -707,10 +713,10 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
                                         Image.network(
                                           coverUrl,
                                           fit: BoxFit.cover,
-                                          errorBuilder: (_, __, ___) =>
-                                              const Icon(
+                                          errorBuilder: (_, _, _) => const Icon(
                                             Icons.restaurant_outlined,
                                             color: Colors.white70,
+                                            size: 32,
                                           ),
                                         )
                                       else
@@ -729,8 +735,8 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
                                               vertical: 2,
                                             ),
                                             decoration: BoxDecoration(
-                                              color:
-                                                  Colors.black.withOpacity(0.72),
+                                              color: Colors.black
+                                                  .withValues(alpha: 0.72),
                                               borderRadius:
                                                   BorderRadius.circular(8),
                                             ),
@@ -762,7 +768,8 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
                                         decoration: BoxDecoration(
                                           color: _restaurant.isCertifiedHalal
                                               ? const Color(0xFF1E8E3E)
-                                              : Colors.white.withOpacity(0.18),
+                                              : Colors.white
+                                                  .withValues(alpha: 0.18),
                                           borderRadius:
                                               BorderRadius.circular(6),
                                         ),
@@ -814,9 +821,23 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
                           ),
 
                           const SizedBox(height: 24),
-                          const Text(
-                            'Deskripsi',
-                            style: TextStyle(
+                          RatingSectionCard(
+                            target: RatingTarget.restaurant,
+                            targetId: _restaurant.id,
+                            itemName: _restaurant.localizedName(langCode),
+                            initialRatingAvg: _restaurant.ratingAvg,
+                            initialReviewCount: _restaurant.reviewCount,
+                            onRatingUpdated: (_) {
+                              context
+                                  .read<RestaurantBloc>()
+                                  .add(FetchRestaurantById(_restaurant.id));
+                            },
+                          ),
+                          const SizedBox(height: 15),
+
+                          Text(
+                            l10n.description,
+                            style: const TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.bold,
                               fontSize: 16,
@@ -835,7 +856,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
                           if (photos.isNotEmpty) ...[
                             const SizedBox(height: 22),
                             Text(
-                              'Galeri Foto (${photos.length})',
+                              l10n.photoGalleryWithCount(photos.length),
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold,
@@ -848,7 +869,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
                               child: ListView.separated(
                                 scrollDirection: Axis.horizontal,
                                 itemCount: photos.length,
-                                separatorBuilder: (_, __) =>
+                                separatorBuilder: (_, _) =>
                                     const SizedBox(width: 10),
                                 itemBuilder: (context, index) {
                                   return GestureDetector(
@@ -860,7 +881,8 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
                                       decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(14),
                                         border: Border.all(
-                                          color: Colors.white.withOpacity(0.25),
+                                          color: Colors.white
+                                              .withValues(alpha: 0.25),
                                         ),
                                       ),
                                       clipBehavior: Clip.antiAlias,
@@ -881,9 +903,9 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
                             children: [
                               Row(
                                 children: [
-                                  const Text(
-                                    'Menu Restoran',
-                                    style: TextStyle(
+                                  Text(
+                                    l10n.restaurantMenuTitle,
+                                    style: const TextStyle(
                                       color: Colors.white,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 16,
@@ -896,7 +918,8 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
                                       vertical: 2,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: Colors.white.withOpacity(0.16),
+                                      color:
+                                          Colors.white.withValues(alpha: 0.16),
                                       borderRadius: BorderRadius.circular(10),
                                     ),
                                     child: Text(
@@ -922,8 +945,8 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
                                   ),
                                   icon: Text(
                                     _isAdmin
-                                        ? 'Kelola Menu'
-                                        : 'Lihat Semua Menu',
+                                        ? l10n.manageMenu
+                                        : l10n.viewAllMenu,
                                     style: const TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.bold,
@@ -942,12 +965,12 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
                               width: double.infinity,
                               padding: const EdgeInsets.all(14),
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.1),
+                                color: Colors.white.withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(14),
                               ),
-                              child: const Text(
-                                'Belum ada daftar menu untuk restoran ini.',
-                                style: TextStyle(
+                              child: Text(
+                                l10n.noMenuForRestaurant,
+                                style: const TextStyle(
                                   color: Colors.white70,
                                   fontSize: 13,
                                 ),
@@ -991,7 +1014,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: Colors.white,
                                   side: BorderSide(
-                                    color: Colors.white.withOpacity(0.45),
+                                    color: Colors.white.withValues(alpha: 0.45),
                                   ),
                                   padding: const EdgeInsets.symmetric(
                                     vertical: 12,
@@ -1002,8 +1025,12 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
                                 ),
                                 child: Text(
                                   _isAdmin
-                                      ? 'Kelola Semua Menu (${_restaurant.menuItems.length})'
-                                      : 'Lihat Semua Menu (${_restaurant.menuItems.length})',
+                                      ? l10n.manageAllMenuWithCount(
+                                          _restaurant.menuItems.length,
+                                        )
+                                      : l10n.viewAllMenuWithCount(
+                                          _restaurant.menuItems.length,
+                                        ),
                                   style: const TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 13.5,
@@ -1027,7 +1054,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
                                 elevation: 0,
                               ),
                               child: Text(
-                                _actionButtonLabel,
+                                _actionButtonLabel(l10n),
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 16,

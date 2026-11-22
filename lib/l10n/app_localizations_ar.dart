@@ -93,7 +93,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get searchCountry => 'بحث عن دولة';
 
   @override
-  String get aboutUsHeading => 'Tentang Kami';
+  String get aboutUsHeading => 'من نحن';
 
   @override
   String get aboutUsContent =>
@@ -344,4 +344,850 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quickMenuQibla => 'القبلة';
+
+  @override
+  String get hotelCoordinatesUnavailable =>
+      'إحداثيات موقع الفندق غير متوفرة للملاحة.';
+
+  @override
+  String hotelShareCopied(Object name) {
+    return 'تم نسخ معلومات \"$name\" للمشاركة.';
+  }
+
+  @override
+  String get restaurantMenuTitle => 'قائمة المطعم';
+
+  @override
+  String get hotelMenuEmpty => 'لا تتوفر قائمة طعام للفندق حالياً.';
+
+  @override
+  String get halalBreakfastMenuLabel => 'قائمة إفطار حلال';
+
+  @override
+  String get muslimFriendlySectionTitle => 'صديق للمسلمين';
+
+  @override
+  String get certifiedHalalBuffetAvailable => 'بوفيه حلال معتمد متاح';
+
+  @override
+  String get halalBreakfastInfoUnavailable =>
+      'معلومات الإفطار الحلال غير متوفرة';
+
+  @override
+  String get familyRoomsTitle => 'غرف عائلية';
+
+  @override
+  String get connectingRoomsForFamilies => 'غرف متصلة مناسبة للعائلات';
+
+  @override
+  String get familyRoomInfoUnavailable => 'معلومات الغرف العائلية غير متوفرة';
+
+  @override
+  String get prayerFacilitiesTitle => 'مرافق الصلاة';
+
+  @override
+  String get prayerRoomAvailable => 'مصلى متاح';
+
+  @override
+  String qiblaWithDegree(int deg) {
+    return 'القبلة $deg°';
+  }
+
+  @override
+  String get qiblaDirectionTitle => 'اتجاه القبلة';
+
+  @override
+  String get qiblaArrowInEveryRoom => 'سهم اتجاه القبلة في كل غرفة';
+
+  @override
+  String get aboutSectionTitle => 'حول الفندق';
+
+  @override
+  String get hotelDefaultDescription =>
+      'فندق صديق للمسلمين يقدم طعاماً حلالاً ومرافق عائلية مريحة.';
+
+  @override
+  String get showLess => 'عرض أقل';
+
+  @override
+  String get readMore => 'اقرأ المزيد';
+
+  @override
+  String get viewRouteOnMap => 'عرض المسار على الخريطة';
+
+  @override
+  String get getDirections => 'الحصول على الاتجاهات';
+
+  @override
+  String get currentLocationError => 'تعذر الحصول على موقعك الحالي.';
+
+  @override
+  String osmRouteLoadError(Object error) {
+    return 'فشل تحميل مسار الخريطة: $error';
+  }
+
+  @override
+  String get findingBestRoute => 'جارٍ البحث عن أفضل مسار...';
+
+  @override
+  String distanceLabel(Object distance) {
+    return 'المسافة $distance';
+  }
+
+  @override
+  String get centerRouteTooltip => 'توسيط المسار';
+
+  @override
+  String routeOptionLabel(int index, Object duration, Object distance) {
+    return 'المسار $index · $duration ($distance)';
+  }
+
+  @override
+  String get editHotel => 'تعديل الفندق';
+
+  @override
+  String get addHotel => 'إضافة فندق';
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String get saveHotel => 'حفظ الفندق';
+
+  @override
+  String get deleteHotel => 'حذف الفندق';
+
+  @override
+  String confirmDeleteHotel(Object name) {
+    return 'حذف \"$name\" نهائياً؟';
+  }
+
+  @override
+  String get photos => 'الصور';
+
+  @override
+  String get addPhoto => 'إضافة صورة';
+
+  @override
+  String get cover => 'الغلاف';
+
+  @override
+  String get photoCoverHint =>
+      'الصورة الأولى هي الغلاف. اضغط على صورة لتعيينها كغلاف.';
+
+  @override
+  String get details => 'التفاصيل';
+
+  @override
+  String get hotelName => 'اسم الفندق';
+
+  @override
+  String get requiredField => 'هذا الحقل مطلوب';
+
+  @override
+  String get category => 'الفئة';
+
+  @override
+  String get description => 'الوصف';
+
+  @override
+  String get pickLocationOnMap => 'اختر الموقع على الخريطة';
+
+  @override
+  String changeLocation(Object lat, Object lng) {
+    return 'تغيير الموقع ($lat, $lng)';
+  }
+
+  @override
+  String get address => 'العنوان';
+
+  @override
+  String get city => 'المدينة';
+
+  @override
+  String get province => 'المحافظة';
+
+  @override
+  String get muslimFriendly => 'صديق للمسلمين';
+
+  @override
+  String get familyRoomSubtitle => 'غرف متصلة متاحة';
+
+  @override
+  String get halalBreakfastSubtitle => 'بوفيه حلال معتمد';
+
+  @override
+  String get noteOptional => 'ملاحظة (اختياري)';
+
+  @override
+  String get prayerFacilities => 'مرافق الصلاة';
+
+  @override
+  String get qiblaDirection => 'اتجاه القبلة (0–359°)';
+
+  @override
+  String get qiblaRangeError => 'أدخل رقماً بين 0 و359';
+
+  @override
+  String get general => 'عام';
+
+  @override
+  String get pricePerNightIdr => 'السعر لليلة (IDR)';
+
+  @override
+  String get navigationUrl => 'رابط الملاحة';
+
+  @override
+  String get featured => 'مميز';
+
+  @override
+  String get featuredSubtitle => 'يظهر أولاً في القائمة الرئيسية';
+
+  @override
+  String get active => 'نشط';
+
+  @override
+  String get activeSubtitle => 'مرئي للمسافرين';
+
+  @override
+  String saveFailedWithError(Object error) {
+    return 'فشل الحفظ: $error';
+  }
+
+  @override
+  String get manageHotels => 'إدارة الفنادق';
+
+  @override
+  String get hidden => 'مخفي';
+
+  @override
+  String get editHotelSubtitle => 'الصور، التفاصيل، الموقع، المرافق';
+
+  @override
+  String get viewDetail => 'عرض التفاصيل';
+
+  @override
+  String get viewDetailSubtitle => 'شاهده كما يراه المسافر';
+
+  @override
+  String get hideFromTravelers => 'إخفاء عن المسافرين';
+
+  @override
+  String get hideFromTravelersSubtitle =>
+      'الاحتفاظ بالبيانات وإزالته من القائمة';
+
+  @override
+  String get showToTravelers => 'إظهار للمسافرين';
+
+  @override
+  String get showToTravelersSubtitle => 'جعله مرئياً في قائمة الفنادق';
+
+  @override
+  String get removeFromFeatured => 'إزالة من المميزة';
+
+  @override
+  String get removeFromFeaturedSubtitle =>
+      'إيقاف عرضه أولاً في القائمة الرئيسية';
+
+  @override
+  String get setAsFeatured => 'تعيين كمميز';
+
+  @override
+  String get setAsFeaturedSubtitle => 'إبرازه أولاً في القائمة الرئيسية';
+
+  @override
+  String get deleteHotelSubtitle => 'نهائي. سيتم حذف عناصر القائمة أيضاً.';
+
+  @override
+  String get filters => 'الفلاتر';
+
+  @override
+  String get distanceFromYou => 'المسافة منك';
+
+  @override
+  String withinKm(Object km) {
+    return 'ضمن $km كم';
+  }
+
+  @override
+  String get priceRange => 'النطاق السعري';
+
+  @override
+  String get facilities => 'المرافق';
+
+  @override
+  String showHotelsCount(Object count) {
+    return 'عرض $count فنادق';
+  }
+
+  @override
+  String get searchStreetOrDestination => 'ابحث عن اسم الشارع أو الوجهة...';
+
+  @override
+  String get gpsServiceDisabled => 'يرجى تفعيل خدمة GPS أولاً.';
+
+  @override
+  String get failedGetGpsLocation => 'تعذر الحصول على موقع GPS';
+
+  @override
+  String get locationNotFound => 'الموقع غير موجود';
+
+  @override
+  String get failedSearchLocation => 'تعذر البحث عن الموقع';
+
+  @override
+  String get fetchingAddressDetails => 'جارٍ جلب تفاصيل العنوان...';
+
+  @override
+  String get tapMapToPinLocation => 'اضغط على الخريطة لتحديد الموقع';
+
+  @override
+  String get useThisLocation => 'استخدام هذا الموقع';
+
+  @override
+  String get whereDoYouWantToGo => 'إلى أين تريد الذهاب؟';
+
+  @override
+  String get searchingLocation => 'جارٍ تحديد الموقع...';
+
+  @override
+  String get searchDestination => 'ابحث عن وجهة';
+
+  @override
+  String destinationQueryNotFound(Object query) {
+    return 'لم يتم العثور على الوجهة \"$query\".';
+  }
+
+  @override
+  String get dataNotFound => 'لم يتم العثور على بيانات.';
+
+  @override
+  String get editDestination => 'تعديل الوجهة';
+
+  @override
+  String get addDestination => 'إضافة وجهة';
+
+  @override
+  String get destinationPhotos => 'صور الوجهة';
+
+  @override
+  String get chooseDestinationPhotos => 'اختر صور الوجهة';
+
+  @override
+  String pickMultiplePhotosHint(Object max) {
+    return 'يمكنك اختيار عدة صور معاً (الحد الأقصى $max)';
+  }
+
+  @override
+  String maxPhotosReached(Object max) {
+    return 'الحد الأقصى $max صور لكل وجهة';
+  }
+
+  @override
+  String photoCoverCounterHint(Object current, Object max) {
+    return '$current/$max صور · الصورة الأولى هي الغلاف. اضغط على صورة أخرى لتعيينها كغلاف.';
+  }
+
+  @override
+  String get minOneDestinationPhoto => 'أضف صورة واحدة على الأقل للوجهة';
+
+  @override
+  String get confirmSaveChangesTitle => 'حفظ التغييرات';
+
+  @override
+  String get confirmUpdateDestinationContent =>
+      'هل أنت متأكد من رغبتك في تعديل بيانات هذه الوجهة؟';
+
+  @override
+  String get confirmYesUpdate => 'نعم، تعديل';
+
+  @override
+  String get basicInformation => 'المعلومات الأساسية';
+
+  @override
+  String get destinationName => 'اسم الوجهة';
+
+  @override
+  String get describeDestinationHint => 'صف ما يميز هذه الوجهة...';
+
+  @override
+  String get typeGeneralDestination => 'وجهة عامة';
+
+  @override
+  String get typeAttraction => 'معلم سياحي';
+
+  @override
+  String get typeCultural => 'ثقافة وتاريخ';
+
+  @override
+  String get typeNature => 'طبيعة';
+
+  @override
+  String get typeReligious => 'ديني';
+
+  @override
+  String get typeShopping => 'تسوق';
+
+  @override
+  String get typeCulinary => 'مأكولات';
+
+  @override
+  String get locationAndAddress => 'الموقع والعنوان';
+
+  @override
+  String get coordinatesSelected => 'تم تحديد الإحداثيات';
+
+  @override
+  String get pickOnOpenStreetMap => 'اختر الموقع على خريطة OpenStreetMap';
+
+  @override
+  String coordinatesLatLng(Object lat, Object lng) {
+    return 'خط العرض: $lat، خط الطول: $lng';
+  }
+
+  @override
+  String get tapMapToFillAddressHint =>
+      'اضغط لتحديد الموقع على الخريطة وتعبئة العنوان تلقائياً';
+
+  @override
+  String get streetAddressRequired => 'لا يمكن أن يكون عنوان الشارع فارغاً';
+
+  @override
+  String get ticketsAndOpeningHours => 'التذاكر وساعات العمل';
+
+  @override
+  String get entranceTicketPriceIdr => 'سعر تذكرة الدخول (IDR)';
+
+  @override
+  String get ticketFreeHint => '0 (اتركه فارغاً إذا كان مجانياً)';
+
+  @override
+  String get openingHours => 'ساعات العمل';
+
+  @override
+  String get hours24 => '24 ساعة';
+
+  @override
+  String get setHours => 'تحديد الوقت';
+
+  @override
+  String get operationalDays => 'أيام العمل';
+
+  @override
+  String get everyDay => 'كل يوم';
+
+  @override
+  String get mondayToSunday => 'الإثنين - الأحد';
+
+  @override
+  String get mondayToFriday => 'الإثنين - الجمعة';
+
+  @override
+  String get saturdayToSunday => 'السبت - الأحد';
+
+  @override
+  String get openTime => 'وقت الفتح';
+
+  @override
+  String get closeTime => 'وقت الإغلاق';
+
+  @override
+  String get settings => 'الإعدادات';
+
+  @override
+  String get showToUsers => 'إظهار للمستخدمين';
+
+  @override
+  String get hideTemporarilySubtitle => 'أوقف التشغيل لإخفاء الوجهة مؤقتاً';
+
+  @override
+  String get featuredDestination => 'وجهة مميزة';
+
+  @override
+  String get deleteDestination => 'حذف الوجهة';
+
+  @override
+  String confirmDeleteDestination(Object name) {
+    return 'هل أنت متأكد من حذف \"$name\" نهائياً؟ لا يمكن التراجع عن هذا الإجراء.';
+  }
+
+  @override
+  String get locationPermissionPermanentlyDenied =>
+      'تم رفض إذن الموقع نهائياً. فعّله من إعدادات الجهاز.';
+
+  @override
+  String get stopTracking => 'إيقاف التتبع';
+
+  @override
+  String get startTracking => 'بدء التتبع';
+
+  @override
+  String get roadRoute => 'مسار الطريق';
+
+  @override
+  String get removeFromFavorites => 'إزالة من المفضلة';
+
+  @override
+  String get saveToFavorites => 'حفظ في المفضلة';
+
+  @override
+  String navigationActiveWithDuration(Object duration) {
+    return 'الملاحة نشطة • $duration';
+  }
+
+  @override
+  String estimatedDurationWithDistance(Object duration, Object distance) {
+    return 'المدة المقدرة $duration ($distance)';
+  }
+
+  @override
+  String remainingDistance(Object distance) {
+    return 'المسافة المتبقية $distance';
+  }
+
+  @override
+  String get tapBadgeToSwitchRoute =>
+      'اضغط على الشارة في الخريطة لتبديل المسار';
+
+  @override
+  String get openNowStatus => 'مفتوح الآن';
+
+  @override
+  String get noDestinationDescription =>
+      'لا يوجد وصف متاح لهذه الوجهة حتى الآن.';
+
+  @override
+  String get facilityPrayerRoom => 'مصلى';
+
+  @override
+  String get facilityRestaurant => 'مطعم';
+
+  @override
+  String get facilityParkingArea => 'موقف سيارات';
+
+  @override
+  String get searchHalalRestaurant => 'ابحث عن مطعم حلال...';
+
+  @override
+  String get halalChip => 'حلال';
+
+  @override
+  String get openNowChip => 'مفتوح الآن';
+
+  @override
+  String get nearestChip => 'الأقرب';
+
+  @override
+  String get noMatchingRestaurants => 'لا توجد مطاعم مطابقة';
+
+  @override
+  String get editRestaurant => 'تعديل المطعم';
+
+  @override
+  String get addRestaurant => 'إضافة مطعم';
+
+  @override
+  String get restaurantPhotos => 'صور المطعم';
+
+  @override
+  String get chooseRestaurantPhotos => 'اختر صور المطعم';
+
+  @override
+  String maxPhotosPerRestaurant(Object max) {
+    return 'الحد الأقصى $max صور لكل مطعم';
+  }
+
+  @override
+  String get minOneRestaurantPhoto => 'أضف صورة واحدة على الأقل للمطعم';
+
+  @override
+  String get confirmUpdateRestaurantContent =>
+      'هل أنت متأكد من رغبتك في تعديل بيانات هذا المطعم؟';
+
+  @override
+  String get restaurantName => 'اسم المطعم';
+
+  @override
+  String get restaurantNameRequired => 'لا يمكن أن يكون اسم المطعم فارغاً';
+
+  @override
+  String get halalStatus => 'حالة الحلال';
+
+  @override
+  String get halalCertified => 'معتمد حلال';
+
+  @override
+  String get halalSelfClaimed => 'مطالب بالحلال';
+
+  @override
+  String get halalUnknown => 'غير معروف';
+
+  @override
+  String get halalCertificateNumberHint =>
+      'رقم شهادة الحلال MUI / BPJPH (اختياري)';
+
+  @override
+  String get describeRestaurantHint => 'صف الأطباق المميزة وأجواء المطعم...';
+
+  @override
+  String get restaurantMenuListTitle => 'قائمة طعام المطعم';
+
+  @override
+  String menusAddedCount(Object count) {
+    return 'تمت إضافة $count قائمة';
+  }
+
+  @override
+  String get addAndManageRestaurantMenu => 'إضافة وإدارة قائمة المطعم';
+
+  @override
+  String get tapToOpenMenuListHint => 'اضغط لفتح صفحة قائمة الطعام والإدخال';
+
+  @override
+  String get priceRangeAndOpeningHours => 'نطاق الأسعار وساعات العمل';
+
+  @override
+  String get priceCategoryPerPersonOptional =>
+      'فئة السعر للشخص الواحد (اختياري)';
+
+  @override
+  String get priceTierBudget => 'اقتصادي (< 25 ألف روبية)';
+
+  @override
+  String get priceTierMid => 'متوسط (25–75 ألف روبية)';
+
+  @override
+  String get priceTierUpper => 'أعلى من المتوسط (75–150 ألف روبية)';
+
+  @override
+  String get priceTierLuxury => 'فاخر (> 150 ألف روبية)';
+
+  @override
+  String get hideRestaurantTemporarilySubtitle =>
+      'أوقف التشغيل لإخفاء المطعم مؤقتاً';
+
+  @override
+  String get featuredRestaurant => 'مطعم مميز';
+
+  @override
+  String get locationPermissionDenied => 'تم رفض إذن الوصول إلى الموقع.';
+
+  @override
+  String photoGalleryWithCount(Object count) {
+    return 'معرض الصور ($count)';
+  }
+
+  @override
+  String get manageMenu => 'إدارة القائمة';
+
+  @override
+  String get viewAllMenu => 'عرض جميع القوائم';
+
+  @override
+  String get noMenuForRestaurant => 'لا توجد قائمة طعام لهذا المطعم حتى الآن.';
+
+  @override
+  String manageAllMenuWithCount(Object count) {
+    return 'إدارة جميع القوائم ($count)';
+  }
+
+  @override
+  String viewAllMenuWithCount(Object count) {
+    return 'عرض جميع القوائم ($count)';
+  }
+
+  @override
+  String get freePrice => 'مجاني';
+
+  @override
+  String get menuAvailable => 'متوفر';
+
+  @override
+  String get menuSoldOut => 'نفد';
+
+  @override
+  String get restaurantOpenShort => 'مفتوح';
+
+  @override
+  String get restaurantClosedShort => 'مغلق';
+
+  @override
+  String defaultMenuDescription(Object restaurantName) {
+    return 'قائمة مختارة من $restaurantName.';
+  }
+
+  @override
+  String servedAtRestaurant(Object restaurantName) {
+    return 'يُقدّم في $restaurantName';
+  }
+
+  @override
+  String portionTimesPrice(Object count, Object price) {
+    return '$count حصص × $price';
+  }
+
+  @override
+  String get viewRestaurant => 'عرض المطعم';
+
+  @override
+  String get editMenu => 'تعديل القائمة';
+
+  @override
+  String get addMenu => 'إضافة قائمة';
+
+  @override
+  String get addMenuPhotoOptional => 'إضافة صورة للقائمة (اختياري)';
+
+  @override
+  String get menuCategory => 'فئة القائمة';
+
+  @override
+  String get menuCategoryFood => 'طعام';
+
+  @override
+  String get menuCategoryDrink => 'مشروبات';
+
+  @override
+  String get menuCategorySnack => 'وجبات خفيفة';
+
+  @override
+  String get menuNameHint => 'اسم القائمة (مثال: أرز كبولي باللحم)';
+
+  @override
+  String get menuNameRequired => 'اسم القائمة مطلوب';
+
+  @override
+  String get menuPriceHint => 'سعر القائمة (مثال: 35.000)';
+
+  @override
+  String get menuPriceRequired => 'سعر القائمة مطلوب';
+
+  @override
+  String get menuShortDescOptionalHint => 'وصف مختصر للقائمة (اختياري)';
+
+  @override
+  String get saveMenu => 'حفظ القائمة';
+
+  @override
+  String get menuListTitle => 'قائمة الطعام';
+
+  @override
+  String get menuListUpdated => 'تم تحديث قائمة الطعام بنجاح';
+
+  @override
+  String get searchMenuHint => 'ابحث عن اسم القائمة...';
+
+  @override
+  String get filterCategoryTooltip => 'تصفية الفئة';
+
+  @override
+  String get menuNotFound => 'لم يتم العثور على قائمة';
+
+  @override
+  String get emptyMenuAdminHint =>
+      'اضغط على زر + لإضافة قائمة أو غيّر فلاتر البحث.';
+
+  @override
+  String get deleteMenuTitle => 'حذف القائمة';
+
+  @override
+  String confirmDeleteMenuContent(Object name) {
+    return 'هل أنت متأكد من حذف \"$name\" من قائمة الطعام؟';
+  }
+
+  @override
+  String get cancelAction => 'إلغاء';
+
+  @override
+  String get deleteAction => 'حذف';
+
+  @override
+  String get logoutConfirmMessage => 'هل أنت متأكد أنك تريد تسجيل الخروج؟';
+
+  @override
+  String get emergency => 'الطوارئ';
+
+  @override
+  String get roleTraveler => 'مسافر';
+
+  @override
+  String get roleAdmin => 'مشرف';
+
+  @override
+  String get guestName => 'زائر';
+
+  @override
+  String get guestProfileDesc => 'سجّل الدخول لحفظ المفضلة وإدارة ملفك الشخصي.';
+
+  @override
+  String get personalInfo => 'Informasi Pribadi';
+
+  @override
+  String get contactInfo => ' Kontak';
+
+  @override
+  String get emailCannotChange => 'Email tidak dapat diubah';
+
+  @override
+  String get deleteContactTitle => 'حذف جهة الاتصال؟';
+
+  @override
+  String confirmDeleteContactContent(Object name, Object phone) {
+    return 'سيتم حذف $name ($phone).';
+  }
+
+  @override
+  String get addContactTooltip => 'إضافة جهة اتصال';
+
+  @override
+  String get noEmergencyContacts => 'لا توجد جهات اتصال طوارئ بعد.';
+
+  @override
+  String get inactiveStatus => 'غير نشط';
+
+  @override
+  String get edit => 'تعديل';
+
+  @override
+  String get editContact => 'تعديل جهة الاتصال';
+
+  @override
+  String get addContact => 'إضافة جهة اتصال';
+
+  @override
+  String get contactNameIdHint => 'الاسم';
+
+  @override
+  String get fieldRequired => 'هذا الحقل مطلوب';
+
+  @override
+  String get rateThisPlace => 'قيّم هذا المكان';
+
+  @override
+  String get updateYourRating => 'تعديل تقييمك';
+
+  @override
+  String yourRatingLabel(Object rating) {
+    return 'تقييمك: $rating';
+  }
+
+  @override
+  String get tapStarToRate => 'اضغط على نجمة لإعطاء تقييمك';
+
+  @override
+  String get ratingCommentHint => 'اكتب مراجعة قصيرة (اختياري)...';
+
+  @override
+  String get submitRating => 'إرسال التقييم';
+
+  @override
+  String get ratingSubmittedSuccess => 'شكراً لك! تم حفظ تقييمك بنجاح.';
+
+  @override
+  String get loginRequiredToRate => 'يرجى تسجيل الدخول أولاً لإضافة تقييم.';
+
+  @override
+  String reviewsCountLabel(int count) {
+    return '($count تقييم)';
+  }
 }

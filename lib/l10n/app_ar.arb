@@ -11,6 +11,7 @@
   "support": "الدعم والمساعدة",
   "helpFaq": "مركز المساعدة والأسئلة الشائعة",
   "aboutTerms": "من نحن والشروط والأحكام",
+  "aboutUsHeading": "من نحن",
   "appData": "بيانات التطبيق",
   "clearCache": "مسح ذاكرة التخزين المؤقت",
   "clearHistory": "مسح السجل",
@@ -115,5 +116,421 @@
   "quickMenuRestaurant": "مطاعم",
   "quickMenuHotels": "فنادق",
   "quickMenuMasjid": "مسجد",
-  "quickMenuQibla": "القبلة"
+  "quickMenuQibla": "القبلة",
+  "hotelCoordinatesUnavailable": "إحداثيات موقع الفندق غير متوفرة للملاحة.",
+  "hotelShareCopied": "تم نسخ معلومات \"{name}\" للمشاركة.",
+  "@hotelShareCopied": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "restaurantMenuTitle": "قائمة المطعم",
+  "hotelMenuEmpty": "لا تتوفر قائمة طعام للفندق حالياً.",
+  "halalBreakfastMenuLabel": "قائمة إفطار حلال",
+  "muslimFriendlySectionTitle": "صديق للمسلمين",
+  "certifiedHalalBuffetAvailable": "بوفيه حلال معتمد متاح",
+  "halalBreakfastInfoUnavailable": "معلومات الإفطار الحلال غير متوفرة",
+  "familyRoomsTitle": "غرف عائلية",
+  "connectingRoomsForFamilies": "غرف متصلة مناسبة للعائلات",
+  "familyRoomInfoUnavailable": "معلومات الغرف العائلية غير متوفرة",
+  "prayerFacilitiesTitle": "مرافق الصلاة",
+  "prayerRoomAvailable": "مصلى متاح",
+  "qiblaWithDegree": "القبلة {deg}°",
+  "@qiblaWithDegree": {
+    "placeholders": {
+      "deg": { "type": "int" }
+    }
+  },
+  "qiblaDirectionTitle": "اتجاه القبلة",
+  "qiblaArrowInEveryRoom": "سهم اتجاه القبلة في كل غرفة",
+  "aboutSectionTitle": "حول الفندق",
+  "hotelDefaultDescription": "فندق صديق للمسلمين يقدم طعاماً حلالاً ومرافق عائلية مريحة.",
+  "showLess": "عرض أقل",
+  "readMore": "اقرأ المزيد",
+  "viewRouteOnMap": "عرض المسار على الخريطة",
+  "getDirections": "الحصول على الاتجاهات",
+  "currentLocationError": "تعذر الحصول على موقعك الحالي.",
+  "osmRouteLoadError": "فشل تحميل مسار الخريطة: {error}",
+  "@osmRouteLoadError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "findingBestRoute": "جارٍ البحث عن أفضل مسار...",
+  "distanceLabel": "المسافة {distance}",
+  "@distanceLabel": {
+    "placeholders": {
+      "distance": {}
+    }
+  },
+  "centerRouteTooltip": "توسيط المسار",
+  "routeOptionLabel": "المسار {index} · {duration} ({distance})",
+  "@routeOptionLabel": {
+    "placeholders": {
+      "index": { "type": "int" },
+      "duration": {},
+      "distance": {}
+    }
+  },
+  "editHotel": "تعديل الفندق",
+  "addHotel": "إضافة فندق",
+  "save": "حفظ",
+  "saveHotel": "حفظ الفندق",
+  "deleteHotel": "حذف الفندق",
+  "confirmDeleteHotel": "حذف \"{name}\" نهائياً؟",
+  "photos": "الصور",
+  "addPhoto": "إضافة صورة",
+  "cover": "الغلاف",
+  "photoCoverHint": "الصورة الأولى هي الغلاف. اضغط على صورة لتعيينها كغلاف.",
+  "details": "التفاصيل",
+  "hotelName": "اسم الفندق",
+  "requiredField": "هذا الحقل مطلوب",
+  "category": "الفئة",
+  "description": "الوصف",
+  "location": "الموقع",
+  "pickLocationOnMap": "اختر الموقع على الخريطة",
+  "changeLocation": "تغيير الموقع ({lat}, {lng})",
+  "@changeLocation": {
+    "placeholders": {
+      "lat": {},
+      "lng": {}
+    }
+  },
+  "address": "العنوان",
+  "city": "المدينة",
+  "province": "المحافظة",
+  "muslimFriendly": "صديق للمسلمين",
+  "familyRoomSubtitle": "غرف متصلة متاحة",
+  "halalBreakfastSubtitle": "بوفيه حلال معتمد",
+  "noteOptional": "ملاحظة (اختياري)",
+  "prayerFacilities": "مرافق الصلاة",
+  "qiblaDirection": "اتجاه القبلة (0–359°)",
+  "qiblaRangeError": "أدخل رقماً بين 0 و359",
+  "general": "عام",
+  "pricePerNightIdr": "السعر لليلة (IDR)",
+  "navigationUrl": "رابط الملاحة",
+  "featured": "مميز",
+  "featuredSubtitle": "يظهر أولاً في القائمة الرئيسية",
+  "active": "نشط",
+  "activeSubtitle": "مرئي للمسافرين",
+  "saveFailedWithError": "فشل الحفظ: {error}",
+  "@saveFailedWithError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "manageHotels": "إدارة الفنادق",
+  "hidden": "مخفي",
+  "editHotelSubtitle": "الصور، التفاصيل، الموقع، المرافق",
+  "viewDetail": "عرض التفاصيل",
+  "viewDetailSubtitle": "شاهده كما يراه المسافر",
+  "hideFromTravelers": "إخفاء عن المسافرين",
+  "hideFromTravelersSubtitle": "الاحتفاظ بالبيانات وإزالته من القائمة",
+  "showToTravelers": "إظهار للمسافرين",
+  "showToTravelersSubtitle": "جعله مرئياً في قائمة الفنادق",
+  "removeFromFeatured": "إزالة من المميزة",
+  "removeFromFeaturedSubtitle": "إيقاف عرضه أولاً في القائمة الرئيسية",
+  "setAsFeatured": "تعيين كمميز",
+  "setAsFeaturedSubtitle": "إبرازه أولاً في القائمة الرئيسية",
+  "deleteHotelSubtitle": "نهائي. سيتم حذف عناصر القائمة أيضاً.",
+  "filters": "الفلاتر",
+  "distanceFromYou": "المسافة منك",
+  "withinKm": "ضمن {km} كم",
+  "@withinKm": {
+    "placeholders": {
+      "km": {}
+    }
+  },
+  "priceRange": "النطاق السعري",
+  "facilities": "المرافق",
+  "category": "الفئة",
+  "showHotelsCount": "عرض {count} فنادق",
+  "@showHotelsCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "searchStreetOrDestination": "ابحث عن اسم الشارع أو الوجهة...",
+  "gpsServiceDisabled": "خدمة GPS في الجهاز متوقفة",
+  "failedGetGpsLocation": "تعذر الحصول على موقع GPS",
+  "locationNotFound": "الموقع غير موجود",
+  "failedSearchLocation": "تعذر البحث عن الموقع",
+  "fetchingAddressDetails": "جارٍ جلب تفاصيل العنوان...",
+  "tapMapToPinLocation": "اضغط على الخريطة لتحديد الموقع",
+  "useThisLocation": "استخدام هذا الموقع",
+  "whereDoYouWantToGo": "إلى أين تريد الذهاب؟",
+  "searchingLocation": "جارٍ تحديد الموقع...",
+  "searchDestination": "ابحث عن وجهة",
+  "destinationQueryNotFound": "لم يتم العثور على الوجهة \"{query}\".",
+  "@destinationQueryNotFound": {
+    "placeholders": {
+      "query": {}
+    }
+  },
+  "dataNotFound": "لم يتم العثور على بيانات.",
+  "editDestination": "تعديل الوجهة",
+  "addDestination": "إضافة وجهة",
+  "destinationPhotos": "صور الوجهة",
+  "chooseDestinationPhotos": "اختر صور الوجهة",
+  "pickMultiplePhotosHint": "يمكنك اختيار عدة صور معاً (الحد الأقصى {max})",
+  "@pickMultiplePhotosHint": {
+    "placeholders": {
+      "max": {}
+    }
+  },
+  "maxPhotosReached": "الحد الأقصى {max} صور لكل وجهة",
+  "@maxPhotosReached": {
+    "placeholders": {
+      "max": {}
+    }
+  },
+  "photoCoverCounterHint": "{current}/{max} صور · الصورة الأولى هي الغلاف. اضغط على صورة أخرى لتعيينها كغلاف.",
+  "@photoCoverCounterHint": {
+    "placeholders": {
+      "current": {},
+      "max": {}
+    }
+  },
+  "minOneDestinationPhoto": "أضف صورة واحدة على الأقل للوجهة",
+  "confirmSaveChangesTitle": "حفظ التغييرات",
+  "confirmUpdateDestinationContent": "هل أنت متأكد من رغبتك في تعديل بيانات هذه الوجهة؟",
+  "confirmYesUpdate": "نعم، تعديل",
+  "basicInformation": "المعلومات الأساسية",
+  "destinationName": "اسم الوجهة",
+  "describeDestinationHint": "صف ما يميز هذه الوجهة...",
+  "typeGeneralDestination": "وجهة عامة",
+  "typeAttraction": "معلم سياحي",
+  "typeCultural": "ثقافة وتاريخ",
+  "typeNature": "طبيعة",
+  "typeReligious": "ديني",
+  "typeShopping": "تسوق",
+  "typeCulinary": "مأكولات",
+  "locationAndAddress": "الموقع والعنوان",
+  "coordinatesSelected": "تم تحديد الإحداثيات",
+  "pickOnOpenStreetMap": "اختر الموقع على خريطة OpenStreetMap",
+  "coordinatesLatLng": "خط العرض: {lat}، خط الطول: {lng}",
+  "@coordinatesLatLng": {
+    "placeholders": {
+      "lat": {},
+      "lng": {}
+    }
+  },
+  "tapMapToFillAddressHint": "اضغط لتحديد الموقع على الخريطة وتعبئة العنوان تلقائياً",
+  "streetAddressRequired": "لا يمكن أن يكون عنوان الشارع فارغاً",
+  "ticketsAndOpeningHours": "التذاكر وساعات العمل",
+  "entranceTicketPriceIdr": "سعر تذكرة الدخول (IDR)",
+  "ticketFreeHint": "0 (اتركه فارغاً إذا كان مجانياً)",
+  "openingHours": "ساعات العمل",
+  "hours24": "24 ساعة",
+  "setHours": "تحديد الوقت",
+  "operationalDays": "أيام العمل",
+  "everyDay": "كل يوم",
+  "mondayToSunday": "الإثنين - الأحد",
+  "mondayToFriday": "الإثنين - الجمعة",
+  "saturdayToSunday": "السبت - الأحد",
+  "openTime": "وقت الفتح",
+  "closeTime": "وقت الإغلاق",
+  "settings": "الإعدادات",
+  "showToUsers": "إظهار للمستخدمين",
+  "hideTemporarilySubtitle": "أوقف التشغيل لإخفاء الوجهة مؤقتاً",
+  "featuredDestination": "وجهة مميزة",
+  "deleteDestination": "حذف الوجهة",
+  "confirmDeleteDestination": "هل أنت متأكد من حذف \"{name}\" نهائياً؟ لا يمكن التراجع عن هذا الإجراء.",
+  "@confirmDeleteDestination": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "gpsServiceDisabled": "يرجى تفعيل خدمة GPS أولاً.",
+  "locationPermissionPermanentlyDenied": "تم رفض إذن الموقع نهائياً. فعّله من إعدادات الجهاز.",
+  "stopTracking": "إيقاف التتبع",
+  "startTracking": "بدء التتبع",
+  "roadRoute": "مسار الطريق",
+  "removeFromFavorites": "إزالة من المفضلة",
+  "saveToFavorites": "حفظ في المفضلة",
+  "navigationActiveWithDuration": "الملاحة نشطة • {duration}",
+  "@navigationActiveWithDuration": {
+    "placeholders": {
+      "duration": {}
+    }
+  },
+  "estimatedDurationWithDistance": "المدة المقدرة {duration} ({distance})",
+  "@estimatedDurationWithDistance": {
+    "placeholders": {
+      "duration": {},
+      "distance": {}
+    }
+  },
+  "remainingDistance": "المسافة المتبقية {distance}",
+  "@remainingDistance": {
+    "placeholders": {
+      "distance": {}
+    }
+  },
+  "tapBadgeToSwitchRoute": "اضغط على الشارة في الخريطة لتبديل المسار",
+  "openNowStatus": "مفتوح الآن",
+  "noDestinationDescription": "لا يوجد وصف متاح لهذه الوجهة حتى الآن.",
+  "facilityPrayerRoom": "مصلى",
+  "facilityRestaurant": "مطعم",
+  "facilityParkingArea": "موقف سيارات",
+  "searchHalalRestaurant": "ابحث عن مطعم حلال...",
+  "halalChip": "حلال",
+  "openNowChip": "مفتوح الآن",
+  "nearestChip": "الأقرب",
+  "noMatchingRestaurants": "لا توجد مطاعم مطابقة",
+  "editRestaurant": "تعديل المطعم",
+  "addRestaurant": "إضافة مطعم",
+  "restaurantPhotos": "صور المطعم",
+  "chooseRestaurantPhotos": "اختر صور المطعم",
+  "maxPhotosPerRestaurant": "الحد الأقصى {max} صور لكل مطعم",
+  "@maxPhotosPerRestaurant": {
+    "placeholders": {
+      "max": {}
+    }
+  },
+  "minOneRestaurantPhoto": "أضف صورة واحدة على الأقل للمطعم",
+  "confirmUpdateRestaurantContent": "هل أنت متأكد من رغبتك في تعديل بيانات هذا المطعم؟",
+  "restaurantName": "اسم المطعم",
+  "restaurantNameRequired": "لا يمكن أن يكون اسم المطعم فارغاً",
+  "halalStatus": "حالة الحلال",
+  "halalCertified": "معتمد حلال",
+  "halalSelfClaimed": "مطالب بالحلال",
+  "halalUnknown": "غير معروف",
+  "halalCertificateNumberHint": "رقم شهادة الحلال MUI / BPJPH (اختياري)",
+  "describeRestaurantHint": "صف الأطباق المميزة وأجواء المطعم...",
+  "restaurantMenuListTitle": "قائمة طعام المطعم",
+  "menusAddedCount": "تمت إضافة {count} قائمة",
+  "@menusAddedCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "addAndManageRestaurantMenu": "إضافة وإدارة قائمة المطعم",
+  "tapToOpenMenuListHint": "اضغط لفتح صفحة قائمة الطعام والإدخال",
+  "priceRangeAndOpeningHours": "نطاق الأسعار وساعات العمل",
+  "priceCategoryPerPersonOptional": "فئة السعر للشخص الواحد (اختياري)",
+  "priceTierBudget": "اقتصادي (< 25 ألف روبية)",
+  "priceTierMid": "متوسط (25–75 ألف روبية)",
+  "priceTierUpper": "أعلى من المتوسط (75–150 ألف روبية)",
+  "priceTierLuxury": "فاخر (> 150 ألف روبية)",
+  "hideRestaurantTemporarilySubtitle": "أوقف التشغيل لإخفاء المطعم مؤقتاً",
+  "featuredRestaurant": "مطعم مميز",
+  "locationPermissionDenied": "تم رفض إذن الوصول إلى الموقع.",
+  "photoGalleryWithCount": "معرض الصور ({count})",
+  "@photoGalleryWithCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "manageMenu": "إدارة القائمة",
+  "viewAllMenu": "عرض جميع القوائم",
+  "noMenuForRestaurant": "لا توجد قائمة طعام لهذا المطعم حتى الآن.",
+  "manageAllMenuWithCount": "إدارة جميع القوائم ({count})",
+  "@manageAllMenuWithCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "viewAllMenuWithCount": "عرض جميع القوائم ({count})",
+  "@viewAllMenuWithCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "freePrice": "مجاني",
+  "menuAvailable": "متوفر",
+  "menuSoldOut": "نفد",
+  "restaurantOpenShort": "مفتوح",
+  "restaurantClosedShort": "مغلق",
+  "defaultMenuDescription": "قائمة مختارة من {restaurantName}.",
+  "@defaultMenuDescription": {
+    "placeholders": {
+      "restaurantName": {}
+    }
+  },
+  "servedAtRestaurant": "يُقدّم في {restaurantName}",
+  "@servedAtRestaurant": {
+    "placeholders": {
+      "restaurantName": {}
+    }
+  },
+  "portionTimesPrice": "{count} حصص × {price}",
+  "@portionTimesPrice": {
+    "placeholders": {
+      "count": {},
+      "price": {}
+    }
+  },
+  "viewRestaurant": "عرض المطعم",
+  "editMenu": "تعديل القائمة",
+  "addMenu": "إضافة قائمة",
+  "addMenuPhotoOptional": "إضافة صورة للقائمة (اختياري)",
+  "menuCategory": "فئة القائمة",
+  "menuCategoryFood": "طعام",
+  "menuCategoryDrink": "مشروبات",
+  "menuCategorySnack": "وجبات خفيفة",
+  "menuNameHint": "اسم القائمة (مثال: أرز كبولي باللحم)",
+  "menuNameRequired": "اسم القائمة مطلوب",
+  "menuPriceHint": "سعر القائمة (مثال: 35.000)",
+  "menuPriceRequired": "سعر القائمة مطلوب",
+  "menuShortDescOptionalHint": "وصف مختصر للقائمة (اختياري)",
+  "saveMenu": "حفظ القائمة",
+  "menuListTitle": "قائمة الطعام",
+  "menuListUpdated": "تم تحديث قائمة الطعام بنجاح",
+  "searchMenuHint": "ابحث عن اسم القائمة...",
+  "filterCategoryTooltip": "تصفية الفئة",
+  "menuNotFound": "لم يتم العثور على قائمة",
+  "emptyMenuAdminHint": "اضغط على زر + لإضافة قائمة أو غيّر فلاتر البحث.",
+  "deleteMenuTitle": "حذف القائمة",
+  "confirmDeleteMenuContent": "هل أنت متأكد من حذف \"{name}\" من قائمة الطعام؟",
+  "@confirmDeleteMenuContent": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "cancelAction": "إلغاء",
+  "deleteAction": "حذف",
+  "logoutConfirmMessage": "هل أنت متأكد أنك تريد تسجيل الخروج؟",
+  "emergency": "الطوارئ",
+  "roleTraveler": "مسافر",
+  "roleAdmin": "مشرف",
+  "guestName": "زائر",
+  "guestProfileDesc": "سجّل الدخول لحفظ المفضلة وإدارة ملفك الشخصي.",
+  "deleteContactTitle": "حذف جهة الاتصال؟",
+  "confirmDeleteContactContent": "سيتم حذف {name} ({phone}).",
+  "@confirmDeleteContactContent": {
+    "placeholders": {
+      "name": {},
+      "phone": {}
+    }
+  },
+  "addContactTooltip": "إضافة جهة اتصال",
+  "noEmergencyContacts": "لا توجد جهات اتصال طوارئ بعد.",
+  "inactiveStatus": "غير نشط",
+  "edit": "تعديل",
+    "editContact": "تعديل جهة الاتصال",
+  "addContact": "إضافة جهة اتصال",
+  "contactNameIdHint": "الاسم",
+  "fieldRequired": "هذا الحقل مطلوب",
+  "rateThisPlace": "قيّم هذا المكان",
+  "updateYourRating": "تعديل تقييمك",
+  "yourRatingLabel": "تقييمك: {rating}",
+  "@yourRatingLabel": {
+    "placeholders": {
+      "rating": {}
+    }
+  },
+  "tapStarToRate": "اضغط على نجمة لإعطاء تقييمك",
+  "ratingCommentHint": "اكتب مراجعة قصيرة (اختياري)...",
+  "submitRating": "إرسال التقييم",
+  "ratingSubmittedSuccess": "شكراً لك! تم حفظ تقييمك بنجاح.",
+  "loginRequiredToRate": "يرجى تسجيل الدخول أولاً لإضافة تقييم.",
+  "reviewsCountLabel": "({count} تقييم)",
+  "@reviewsCountLabel": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  }
+  
+
 }

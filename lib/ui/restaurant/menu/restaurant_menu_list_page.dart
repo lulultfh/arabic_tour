@@ -1,7 +1,7 @@
 import 'dart:io';
+
 import 'package:arabic_tour/bloc/auth/auth_bloc.dart';
 import 'package:arabic_tour/bloc/auth/auth_state.dart';
-import 'package:arabic_tour/bloc/language/language_bloc.dart';
 import 'package:arabic_tour/bloc/restaurant/restaurant_bloc.dart';
 import 'package:arabic_tour/bloc/restaurant/restaurant_event.dart';
 import 'package:arabic_tour/bloc/restaurant/restaurant_state.dart';
@@ -10,6 +10,7 @@ import 'package:arabic_tour/core/widget/search_bar.dart';
 import 'package:arabic_tour/data/models/restaurant_menu_item_model.dart';
 import 'package:arabic_tour/data/models/restaurant_model.dart';
 import 'package:arabic_tour/data/models/restaurant_photo_item.dart';
+import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:arabic_tour/ui/restaurant/menu/restaurant_menu_detail_page.dart';
 import 'package:arabic_tour/ui/restaurant/menu/restaurant_menu_form_page.dart';
 import 'package:flutter/material.dart';
@@ -41,28 +42,32 @@ class _RestaurantMenuListPageState extends State<RestaurantMenuListPage> {
   String _searchQuery = '';
   String _selectedCategory = 'all';
 
-  static const List<FilterDropdownOption<String>> _categoryOptions = [
-    FilterDropdownOption(
-      value: 'all',
-      label: 'Semua',
-      icon: Icons.apps_rounded,
-    ),
-    FilterDropdownOption(
-      value: 'makanan',
-      label: 'Makanan',
-      icon: Icons.dinner_dining_rounded,
-    ),
-    FilterDropdownOption(
-      value: 'minuman',
-      label: 'Minuman',
-      icon: Icons.local_cafe_rounded,
-    ),
-    FilterDropdownOption(
-      value: 'snack',
-      label: 'Snack',
-      icon: Icons.bakery_dining_rounded,
-    ),
-  ];
+  List<FilterDropdownOption<String>> _buildCategoryOptions(
+    AppLocalizations l10n,
+  ) {
+    return [
+      FilterDropdownOption(
+        value: 'all',
+        label: 'All',
+        icon: Icons.apps_rounded,
+      ),
+      FilterDropdownOption(
+        value: 'makanan',
+        label: l10n.menuCategoryFood,
+        icon: Icons.dinner_dining_rounded,
+      ),
+      FilterDropdownOption(
+        value: 'minuman',
+        label: l10n.menuCategoryDrink,
+        icon: Icons.local_cafe_rounded,
+      ),
+      FilterDropdownOption(
+        value: 'snack',
+        label: l10n.menuCategorySnack,
+        icon: Icons.bakery_dining_rounded,
+      ),
+    ];
+  }
 
   bool _checkSyncAdmin() {
     final authState = context.read<AuthBloc>().state;
@@ -193,27 +198,28 @@ class _RestaurantMenuListPageState extends State<RestaurantMenuListPage> {
   Future<void> _confirmDeleteMenu(
     RestaurantMenuItemModel item,
     int index,
-    String langCode,
+    AppLocalizations l10n,
   ) async {
     if (!_canManage) return;
+    final langCode = l10n.localeName;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text(
-          'Hapus Menu',
-          style: TextStyle(fontWeight: FontWeight.bold),
+        title: Text(
+          l10n.deleteMenuTitle,
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         content: Text(
-          'Yakin ingin menghapus "${item.localizedName(langCode)}" dari daftar menu?',
+          l10n.confirmDeleteMenuContent(item.localizedName(langCode)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text(
-              'Batal',
-              style: TextStyle(color: Colors.black54),
+            child: Text(
+              l10n.cancelAction,
+              style: const TextStyle(color: Colors.black54),
             ),
           ),
           ElevatedButton(
@@ -226,7 +232,7 @@ class _RestaurantMenuListPageState extends State<RestaurantMenuListPage> {
                 borderRadius: BorderRadius.circular(10),
               ),
             ),
-            child: const Text('Hapus'),
+            child: Text(l10n.deleteAction),
           ),
         ],
       ),
@@ -268,8 +274,10 @@ class _RestaurantMenuListPageState extends State<RestaurantMenuListPage> {
 
   @override
   Widget build(BuildContext context) {
-    final langCode = context.watch<LanguageBloc>().state.locale.languageCode;
+    final l10n = AppLocalizations.of(context)!;
+    final langCode = l10n.localeName;
     final menus = _filteredMenus(langCode);
+    final restaurantName = _restaurant.localizedName(langCode);
 
     return PopScope(
       canPop: !widget.isFormDraftMode,
@@ -288,7 +296,7 @@ class _RestaurantMenuListPageState extends State<RestaurantMenuListPage> {
           } else if (state is RestaurantActionSuccess &&
               ModalRoute.of(context)?.isCurrent == true) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Daftar menu berhasil diperbarui')),
+              SnackBar(content: Text(l10n.menuListUpdated)),
             );
             context.read<RestaurantBloc>().add(
                   FetchRestaurantById(_restaurant.id),
@@ -320,17 +328,17 @@ class _RestaurantMenuListPageState extends State<RestaurantMenuListPage> {
               title: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Daftar Menu',
-                    style: TextStyle(
+                  Text(
+                    l10n.menuListTitle,
+                    style: const TextStyle(
                       color: Colors.black87,
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  if (_restaurant.localizedName(langCode) != '-')
+                  if (restaurantName != '-')
                     Text(
-                      _restaurant.localizedName(langCode),
+                      restaurantName,
                       style: const TextStyle(
                         color: Colors.black54,
                         fontSize: 12,
@@ -359,7 +367,7 @@ class _RestaurantMenuListPageState extends State<RestaurantMenuListPage> {
                           Expanded(
                             child: CustomSearchBar(
                               showLocation: false,
-                              hintText: 'Cari nama menu...',
+                              hintText: l10n.searchMenuHint,
                               controller: _searchController,
                               onChanged: (val) =>
                                   setState(() => _searchQuery = val),
@@ -375,15 +383,14 @@ class _RestaurantMenuListPageState extends State<RestaurantMenuListPage> {
                           CustomFilterDropdown<String>(
                             value: _selectedCategory,
                             defaultValue: 'all',
-                            items: _categoryOptions,
-                            tooltip: 'Filter Kategori',
+                            items: _buildCategoryOptions(l10n),
+                            tooltip: l10n.filterCategoryTooltip,
                             onChanged: (val) =>
                                 setState(() => _selectedCategory = val),
                           ),
                         ],
                       ),
                     ),
-
                     Expanded(
                       child: menus.isEmpty
                           ? Center(
@@ -396,12 +403,12 @@ class _RestaurantMenuListPageState extends State<RestaurantMenuListPage> {
                                       Icons.restaurant_menu_rounded,
                                       size: 52,
                                       color: const Color(0xFF7A4341)
-                                          .withOpacity(0.45),
+                                          .withValues(alpha: 0.45),
                                     ),
                                     const SizedBox(height: 12),
-                                    const Text(
-                                      'Menu tidak ditemukan',
-                                      style: TextStyle(
+                                    Text(
+                                      l10n.menuNotFound,
+                                      style: const TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.bold,
                                         color: Colors.black87,
@@ -410,8 +417,8 @@ class _RestaurantMenuListPageState extends State<RestaurantMenuListPage> {
                                     const SizedBox(height: 4),
                                     Text(
                                       _canManage
-                                          ? 'Tekan tombol + untuk menambah menu atau ubah filter pencarian.'
-                                          : 'Coba ubah kata kunci atau filter kategori menu.',
+                                          ? l10n.emptyMenuAdminHint
+                                          : l10n.hotelMenuEmpty,
                                       textAlign: TextAlign.center,
                                       style: const TextStyle(
                                         fontSize: 13,
@@ -425,7 +432,7 @@ class _RestaurantMenuListPageState extends State<RestaurantMenuListPage> {
                           : ListView.separated(
                               padding: const EdgeInsets.fromLTRB(16, 4, 16, 88),
                               itemCount: menus.length,
-                              separatorBuilder: (_, __) =>
+                              separatorBuilder: (_, _) =>
                                   const SizedBox(height: 10),
                               itemBuilder: (context, index) {
                                 final item = menus[index];
@@ -446,7 +453,7 @@ class _RestaurantMenuListPageState extends State<RestaurantMenuListPage> {
                                       ? () => _confirmDeleteMenu(
                                             item,
                                             originalIndex,
-                                            langCode,
+                                            l10n,
                                           )
                                       : null,
                                 );
@@ -503,7 +510,7 @@ class RestaurantMenuHorizontalCard extends StatelessWidget {
         return Image.file(
           file,
           fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => _fallbackThumbnail(),
+          errorBuilder: (_, _, _) => _fallbackThumbnail(),
         );
       }
     }
@@ -513,7 +520,7 @@ class RestaurantMenuHorizontalCard extends StatelessWidget {
       return Image.network(
         imageUrl,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => _fallbackThumbnail(),
+        errorBuilder: (_, _, _) => _fallbackThumbnail(),
       );
     }
 
@@ -522,6 +529,7 @@ class RestaurantMenuHorizontalCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final description = menuItem.localizedDescription(langCode);
     final isAvailable = menuItem.isAvailable;
     final hasActions = onEditTap != null || onDeleteTap != null;
@@ -546,7 +554,6 @@ class RestaurantMenuHorizontalCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
-
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -593,39 +600,39 @@ class RestaurantMenuHorizontalCard extends StatelessWidget {
                             },
                             itemBuilder: (_) => [
                               if (onEditTap != null)
-                                const PopupMenuItem<String>(
+                                PopupMenuItem<String>(
                                   value: 'edit',
                                   height: 40,
                                   child: Row(
                                     children: [
-                                      Icon(
+                                      const Icon(
                                         Icons.edit_outlined,
                                         size: 18,
                                         color: Color(0xFF7A4341),
                                       ),
-                                      SizedBox(width: 10),
+                                      const SizedBox(width: 10),
                                       Text(
-                                        'Edit Menu',
-                                        style: TextStyle(fontSize: 13.5),
+                                        l10n.editMenu,
+                                        style: const TextStyle(fontSize: 13.5),
                                       ),
                                     ],
                                   ),
                                 ),
                               if (onDeleteTap != null)
-                                const PopupMenuItem<String>(
+                                PopupMenuItem<String>(
                                   value: 'delete',
                                   height: 40,
                                   child: Row(
                                     children: [
-                                      Icon(
+                                      const Icon(
                                         Icons.delete_outline,
                                         size: 18,
                                         color: Colors.redAccent,
                                       ),
-                                      SizedBox(width: 10),
+                                      const SizedBox(width: 10),
                                       Text(
-                                        'Hapus Menu',
-                                        style: TextStyle(
+                                        l10n.deleteMenuTitle,
+                                        style: const TextStyle(
                                           fontSize: 13.5,
                                           color: Colors.redAccent,
                                         ),
@@ -643,7 +650,6 @@ class RestaurantMenuHorizontalCard extends StatelessWidget {
                           ),
                       ],
                     ),
-
                     if (description.isNotEmpty) ...[
                       const SizedBox(height: 2),
                       Text(
@@ -656,7 +662,6 @@ class RestaurantMenuHorizontalCard extends StatelessWidget {
                         ),
                       ),
                     ],
-
                     const SizedBox(height: 4),
                     Row(
                       children: [
@@ -697,7 +702,6 @@ class RestaurantMenuHorizontalCard extends StatelessWidget {
                         ],
                       ],
                     ),
-
                     const SizedBox(height: 8),
                     Row(
                       children: [
@@ -726,7 +730,7 @@ class RestaurantMenuHorizontalCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 5),
                         Text(
-                          isAvailable ? 'Tersedia' : 'Habis',
+                          isAvailable ? l10n.menuAvailable : l10n.menuSoldOut,
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -749,7 +753,7 @@ class RestaurantMenuHorizontalCard extends StatelessWidget {
 
   Widget _fallbackThumbnail() {
     return Container(
-      color: const Color(0xFF7A4341).withOpacity(0.15),
+      color: const Color(0xFF7A4341).withValues(alpha: 0.15),
       child: const Icon(
         Icons.fastfood_rounded,
         color: Color(0xFF7A4341),

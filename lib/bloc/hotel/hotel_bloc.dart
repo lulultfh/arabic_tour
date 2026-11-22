@@ -16,7 +16,11 @@ class HotelBloc extends Bloc<HotelEvent, HotelState> {
     on<ToggleHotelFavorite>(_onToggleHotelFavorite);
     on<FetchFavoriteHotels>(_onFetchFavoriteHotels);
     on<CreateHotelEvent>(_onCreateHotel);
+    on<UpdateHotelEvent>(_onUpdateHotel);
+    on<DeleteHotelEvent>(_onDeleteHotel);
     on<CreateHotelMenuItemEvent>(_onCreateHotelMenuItem);
+    on<UpdateHotelMenuItemEvent>(_onUpdateHotelMenuItem);
+    on<DeleteHotelMenuItemEvent>(_onDeleteHotelMenuItem);
   }
 
   List<HotelModel> _sortHotels(
@@ -37,7 +41,6 @@ class HotelBloc extends Bloc<HotelEvent, HotelState> {
         sorted.sort((a, b) => b.ratingAvg.compareTo(a.ratingAvg));
         return sorted;
       case HotelSortOption.newest:
-      default:
         return sorted;
     }
   }
@@ -51,6 +54,7 @@ class HotelBloc extends Bloc<HotelEvent, HotelState> {
       final hotels = await repository.getHotels(
         profileId: event.profileId,
         featuredFirst: event.sortOption == HotelSortOption.featuredFirst,
+        includeInactive: event.includeInactive,
       );
       final sortedHotels = _sortHotels(hotels, event.sortOption);
       developer.log(
@@ -209,9 +213,47 @@ class HotelBloc extends Bloc<HotelEvent, HotelState> {
       await repository.createHotel(event.hotelData);
       developer.log('CreateHotelEvent success', name: 'HotelBloc');
       emit(const HotelActionSuccess('hotel_created'));
-      add(const FetchHotels());
+      add(const FetchHotels(includeInactive: true));
     } catch (e) {
       developer.log('CreateHotelEvent failed: $e', name: 'HotelBloc', error: e);
+      emit(HotelError(e));
+    }
+  }
+
+  Future<void> _onUpdateHotel(
+    UpdateHotelEvent event,
+    Emitter<HotelState> emit,
+  ) async {
+    emit(const HotelLoading());
+    try {
+      await repository.updateHotel(event.hotelId, event.hotelData);
+      developer.log(
+        'UpdateHotelEvent success for ID: ${event.hotelId}',
+        name: 'HotelBloc',
+      );
+      emit(const HotelActionSuccess('hotel_updated'));
+      add(const FetchHotels(includeInactive: true));
+    } catch (e) {
+      developer.log('UpdateHotelEvent failed: $e', name: 'HotelBloc', error: e);
+      emit(HotelError(e));
+    }
+  }
+
+  Future<void> _onDeleteHotel(
+    DeleteHotelEvent event,
+    Emitter<HotelState> emit,
+  ) async {
+    emit(const HotelLoading());
+    try {
+      await repository.deleteHotel(event.hotelId);
+      developer.log(
+        'DeleteHotelEvent success for ID: ${event.hotelId}',
+        name: 'HotelBloc',
+      );
+      emit(const HotelActionSuccess('hotel_deleted'));
+      add(const FetchHotels(includeInactive: true));
+    } catch (e) {
+      developer.log('DeleteHotelEvent failed: $e', name: 'HotelBloc', error: e);
       emit(HotelError(e));
     }
   }
@@ -232,6 +274,52 @@ class HotelBloc extends Bloc<HotelEvent, HotelState> {
     } catch (e) {
       developer.log(
         'CreateHotelMenuItemEvent failed: $e',
+        name: 'HotelBloc',
+        error: e,
+      );
+      emit(HotelError(e));
+    }
+  }
+
+  Future<void> _onUpdateHotelMenuItem(
+    UpdateHotelMenuItemEvent event,
+    Emitter<HotelState> emit,
+  ) async {
+    emit(const HotelLoading());
+    try {
+      await repository.updateHotelMenuItem(event.menuItemId, event.menuData);
+      developer.log(
+        'UpdateHotelMenuItemEvent success for ID: ${event.menuItemId}',
+        name: 'HotelBloc',
+      );
+      emit(const HotelActionSuccess('menu_updated'));
+      add(FetchHotelDetail(event.hotelId));
+    } catch (e) {
+      developer.log(
+        'UpdateHotelMenuItemEvent failed: $e',
+        name: 'HotelBloc',
+        error: e,
+      );
+      emit(HotelError(e));
+    }
+  }
+
+  Future<void> _onDeleteHotelMenuItem(
+    DeleteHotelMenuItemEvent event,
+    Emitter<HotelState> emit,
+  ) async {
+    emit(const HotelLoading());
+    try {
+      await repository.deleteHotelMenuItem(event.menuItemId);
+      developer.log(
+        'DeleteHotelMenuItemEvent success for ID: ${event.menuItemId}',
+        name: 'HotelBloc',
+      );
+      emit(const HotelActionSuccess('menu_deleted'));
+      add(FetchHotelDetail(event.hotelId));
+    } catch (e) {
+      developer.log(
+        'DeleteHotelMenuItemEvent failed: $e',
         name: 'HotelBloc',
         error: e,
       );

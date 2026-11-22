@@ -1,6 +1,5 @@
 import 'package:arabic_tour/bloc/auth/auth_bloc.dart';
 import 'package:arabic_tour/bloc/auth/auth_state.dart';
-import 'package:arabic_tour/bloc/language/language_bloc.dart';
 import 'package:arabic_tour/bloc/restaurant/restaurant_bloc.dart';
 import 'package:arabic_tour/bloc/restaurant/restaurant_event.dart';
 import 'package:arabic_tour/bloc/restaurant/restaurant_state.dart';
@@ -8,6 +7,7 @@ import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/data/models/restaurant_menu_item_model.dart';
 import 'package:arabic_tour/data/models/restaurant_model.dart';
 import 'package:arabic_tour/data/models/restaurant_photo_item.dart';
+import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:arabic_tour/ui/restaurant/menu/restaurant_menu_form_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -116,8 +116,8 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
         );
   }
 
-  String get _formattedTotalPrice {
-    if (_menuItem.price <= 0) return 'Gratis';
+  String _formattedTotalPrice(AppLocalizations l10n) {
+    if (_menuItem.price <= 0) return l10n.freePrice;
     final total = (_menuItem.price * _portionCount).round();
     final formatted = total.toString().replaceAllMapped(
           RegExp(r'\B(?=(\d{3})+(?!\d))'),
@@ -162,9 +162,13 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    final langCode = context.watch<LanguageBloc>().state.locale.languageCode;
+    final l10n = AppLocalizations.of(context)!;
+    final langCode = l10n.localeName;
     final imageUrl = _menuItem.resolvedImageUrl;
     final description = _menuItem.localizedDescription(langCode);
+    final restaurantName = _restaurant.localizedName(langCode);
+    final availabilityLabel =
+        _menuItem.isAvailable ? l10n.menuAvailable : l10n.menuSoldOut;
 
     return BlocListener<RestaurantBloc, RestaurantState>(
       listener: (context, state) {
@@ -213,7 +217,7 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
                         ),
                         Expanded(
                           child: Text(
-                            _restaurant.localizedName(langCode),
+                            restaurantName,
                             textAlign: TextAlign.center,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -239,7 +243,6 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
                       ],
                     ),
                     const SizedBox(height: 10),
-
                     GestureDetector(
                       onTap: imageUrl != null
                           ? () => _showPhotoPreview(imageUrl)
@@ -256,7 +259,8 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFF7A4341).withOpacity(0.18),
+                              color: const Color(0xFF7A4341)
+                                  .withValues(alpha: 0.18),
                               blurRadius: 24,
                               offset: const Offset(0, 12),
                             ),
@@ -267,15 +271,13 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
                               ? Image.network(
                                   imageUrl,
                                   fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) =>
-                                      _dishFallback(),
+                                  errorBuilder: (_, _, _) => _dishFallback(),
                                 )
                               : _dishFallback(),
                         ),
                       ),
                     ),
                     const SizedBox(height: 22),
-
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       child: Row(
@@ -299,8 +301,10 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
                               color: _restaurant.isCertifiedHalal
-                                  ? const Color(0xFF1E8E3E).withOpacity(0.12)
-                                  : const Color(0xFF7A4341).withOpacity(0.1),
+                                  ? const Color(0xFF1E8E3E)
+                                      .withValues(alpha: 0.12)
+                                  : const Color(0xFF7A4341)
+                                      .withValues(alpha: 0.1),
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
@@ -320,7 +324,6 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
                 ),
               ),
             ),
-
             Expanded(
               child: Container(
                 width: double.infinity,
@@ -356,7 +359,7 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.16),
+                                color: Colors.white.withValues(alpha: 0.16),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
@@ -370,7 +373,7 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
                             ),
                             const SizedBox(width: 10),
                             Text(
-                              _menuItem.isAvailable ? 'Tersedia' : 'Habis',
+                              availabilityLabel,
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 13,
@@ -409,7 +412,9 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
-                                  _restaurant.isOpenNow ? 'Buka' : 'Tutup',
+                                  _restaurant.isOpenNow
+                                      ? l10n.restaurantOpenShort
+                                      : l10n.restaurantClosedShort,
                                   style: const TextStyle(
                                     color: Color(0xFFFFD700),
                                     fontSize: 13,
@@ -420,12 +425,10 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
                             ),
                           ],
                         ),
-
                         Divider(
-                          color: Colors.white.withOpacity(0.18),
+                          color: Colors.white.withValues(alpha: 0.18),
                           height: 24,
                         ),
-
                         Expanded(
                           child: SingleChildScrollView(
                             child: Column(
@@ -434,7 +437,9 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
                                 Text(
                                   description.isNotEmpty
                                       ? description
-                                      : 'Menu pilihan dari ${_restaurant.localizedName(langCode)}.',
+                                      : l10n.defaultMenuDescription(
+                                          restaurantName,
+                                        ),
                                   style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 15,
@@ -444,7 +449,7 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
                                 const SizedBox(height: 14),
                                 Text(
                                   [
-                                    'Disajikan di ${_restaurant.localizedName(langCode)}',
+                                    l10n.servedAtRestaurant(restaurantName),
                                     if ((_restaurant.address ?? '')
                                         .trim()
                                         .isNotEmpty)
@@ -461,9 +466,7 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
                             ),
                           ),
                         ),
-
                         const SizedBox(height: 12),
-
                         Align(
                           alignment: Alignment.centerRight,
                           child: Column(
@@ -473,16 +476,17 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
                                   _portionCount > 1 &&
                                   _menuItem.price > 0)
                                 Text(
-                                  '$_portionCount porsi × ${_menuItem.formattedPrice}',
+                                  l10n.portionTimesPrice(
+                                    _portionCount,
+                                    _menuItem.formattedPrice,
+                                  ),
                                   style: const TextStyle(
                                     color: Colors.white70,
                                     fontSize: 12,
                                   ),
                                 ),
                               Text(
-                                _isAdmin
-                                    ? _menuItem.formattedPrice
-                                    : _formattedTotalPrice,
+                                _formattedTotalPrice(l10n),
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 28,
@@ -493,9 +497,7 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
                             ],
                           ),
                         ),
-
                         const SizedBox(height: 16),
-
                         Row(
                           children: [
                             if (_isAdmin)
@@ -512,9 +514,7 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Text(
-                                      _menuItem.isAvailable
-                                          ? 'Tersedia'
-                                          : 'Habis',
+                                      availabilityLabel,
                                       style: const TextStyle(
                                         color: Colors.white,
                                         fontSize: 13.5,
@@ -524,7 +524,7 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
                                     const SizedBox(width: 6),
                                     Switch(
                                       value: _menuItem.isAvailable,
-                                      activeColor: AppColors.mediumBrown,
+                                      activeTrackColor: AppColors.mediumBrown,
                                       onChanged: (newValue) {
                                         context.read<RestaurantBloc>().add(
                                               ToggleMenuItemAvailability(
@@ -547,7 +547,7 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(24),
                                   border: Border.all(
-                                    color: Colors.white.withOpacity(0.55),
+                                    color: Colors.white.withValues(alpha: 0.55),
                                     width: 1.2,
                                   ),
                                 ),
@@ -612,9 +612,9 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
                                       borderRadius: BorderRadius.circular(24),
                                     ),
                                   ),
-                                  child: const Text(
-                                    'Lihat Restoran',
-                                    style: TextStyle(
+                                  child: Text(
+                                    l10n.viewRestaurant,
+                                    style: const TextStyle(
                                       fontSize: 15,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -638,7 +638,7 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
 
   Widget _dishFallback() {
     return Container(
-      color: const Color(0xFF7A4341).withOpacity(0.12),
+      color: const Color(0xFF7A4341).withValues(alpha: 0.12),
       child: const Icon(
         Icons.fastfood_rounded,
         size: 72,

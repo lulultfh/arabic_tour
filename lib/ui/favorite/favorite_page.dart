@@ -6,6 +6,7 @@ import 'package:arabic_tour/bloc/hotel/hotel_event.dart';
 import 'package:arabic_tour/bloc/hotel/hotel_state.dart';
 import 'package:arabic_tour/bloc/language/language_bloc.dart';
 import 'package:arabic_tour/core/helper/error_helper.dart';
+import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/core/widget/favorite_card.dart';
 import 'package:arabic_tour/data/models/hotel_model.dart';
 import 'package:arabic_tour/l10n/app_localizations.dart';
@@ -33,7 +34,6 @@ class FavoritePage extends StatefulWidget {
 }
 
 class _FavoritePageState extends State<FavoritePage> {
-  static const Color _bgColor = Color(0xFFEBE5E3);
   static const Color _accentColor = Color(0xFF7A4341);
   static const Color _textDark = Color(0xFF111111);
   static const Color _textMuted = Color(0xFF777777);
@@ -98,7 +98,7 @@ class _FavoritePageState extends State<FavoritePage> {
         context.watch<LanguageBloc>().state.locale.languageCode.toLowerCase();
 
     return Scaffold(
-      backgroundColor: _bgColor,
+      backgroundColor: AppColors.pageBackground,
       body: SafeArea(
         child: BlocListener<FavoriteBloc, FavoriteState>(
           listenWhen: (prev, curr) =>
@@ -227,7 +227,7 @@ class _FavoritePageState extends State<FavoritePage> {
                                     110,
                                   ),
                                   itemCount: visibleItems.length,
-                                  separatorBuilder: (_, __) =>
+                                  separatorBuilder: (_, _) =>
                                       const SizedBox(height: 12),
                                   itemBuilder: (context, index) {
                                     final item = visibleItems[index];
