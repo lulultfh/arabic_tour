@@ -515,6 +515,25 @@
   "editContact": "Edit Contact",
   "addContact": "Add Contact",
   "contactNameIdHint": "Name",
-  "fieldRequired": "This field is required"
+  "fieldRequired": "This field is required",
+  "rateThisPlace": "Rate This Place",
+  "updateYourRating": "Update Your Rating",
+  "yourRatingLabel": "Your rating: {rating}",
+  "@yourRatingLabel": {
+    "placeholders": {
+      "rating": {}
+    }
+  },
+  "tapStarToRate": "Tap a star to give your rating",
+  "ratingCommentHint": "Write a short review (optional)...",
+  "submitRating": "Submit Rating",
+  "ratingSubmittedSuccess": "Thank you! Your rating has been saved.",
+  "loginRequiredToRate": "Please sign in first to leave a rating.",
+  "reviewsCountLabel": "({count} reviews)",
+  "@reviewsCountLabel": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  }
 
 }

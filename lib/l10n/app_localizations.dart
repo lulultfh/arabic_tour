@@ -2229,6 +2229,60 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Bagian ini wajib diisi'**
   String get fieldRequired;
+
+  /// No description provided for @rateThisPlace.
+  ///
+  /// In id, this message translates to:
+  /// **'Beri Rating'**
+  String get rateThisPlace;
+
+  /// No description provided for @updateYourRating.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah Rating Kamu'**
+  String get updateYourRating;
+
+  /// No description provided for @yourRatingLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Rating kamu: {rating}'**
+  String yourRatingLabel(Object rating);
+
+  /// No description provided for @tapStarToRate.
+  ///
+  /// In id, this message translates to:
+  /// **'Ketuk bintang untuk memberi penilaian'**
+  String get tapStarToRate;
+
+  /// No description provided for @ratingCommentHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Tulis ulasan singkat (opsional)...'**
+  String get ratingCommentHint;
+
+  /// No description provided for @submitRating.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim Rating'**
+  String get submitRating;
+
+  /// No description provided for @ratingSubmittedSuccess.
+  ///
+  /// In id, this message translates to:
+  /// **'Terima kasih! Rating berhasil disimpan.'**
+  String get ratingSubmittedSuccess;
+
+  /// No description provided for @loginRequiredToRate.
+  ///
+  /// In id, this message translates to:
+  /// **'Silakan masuk terlebih dahulu untuk memberi rating.'**
+  String get loginRequiredToRate;
+
+  /// No description provided for @reviewsCountLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'({count} ulasan)'**
+  String reviewsCountLabel(int count);
 }
 
 class _AppLocalizationsDelegate

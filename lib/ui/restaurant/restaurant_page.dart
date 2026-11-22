@@ -1,7 +1,10 @@
+import 'package:arabic_tour/bloc/auth/auth_bloc.dart';
+import 'package:arabic_tour/bloc/auth/auth_state.dart';
 import 'package:arabic_tour/bloc/maps/maps_bloc.dart';
 import 'package:arabic_tour/bloc/restaurant/restaurant_bloc.dart';
 import 'package:arabic_tour/bloc/restaurant/restaurant_event.dart';
 import 'package:arabic_tour/bloc/restaurant/restaurant_state.dart';
+import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/core/widget/category_chip.dart';
 import 'package:arabic_tour/core/widget/restaurant_card.dart';
 import 'package:arabic_tour/core/widget/search_bar.dart';
@@ -130,14 +133,17 @@ class _RestaurantPageState extends State<RestaurantPage> {
     final userLocation =
         mapsState is MapsLoadSuccess ? mapsState.userLocation : null;
     final canPop = Navigator.canPop(context);
+    final authState = context.watch<AuthBloc>().state;
+    final isAdmin = authState is Authenticated &&
+    authState.user.role.trim().toLowerCase() == 'admin';
 
     return Scaffold(
-      backgroundColor: _bgPage,
-      floatingActionButton: Padding(
+      backgroundColor: AppColors.pageBackground,
+      floatingActionButton: isAdmin ? Padding(
         padding: EdgeInsets.only(bottom: canPop ? 8 : 88),
         child: FloatingActionButton(
           onPressed: _openAddRestaurant,
-          backgroundColor: _primaryBrown,
+          backgroundColor: AppColors.landingInk,
           foregroundColor: Colors.white,
           elevation: 3,
           shape: RoundedRectangleBorder(
@@ -145,7 +151,8 @@ class _RestaurantPageState extends State<RestaurantPage> {
           ),
           child: const Icon(Icons.add, size: 26),
         ),
-      ),
+      )
+      :null,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

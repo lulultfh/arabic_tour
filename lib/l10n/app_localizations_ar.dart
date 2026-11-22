@@ -93,7 +93,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get searchCountry => 'بحث عن دولة';
 
   @override
-  String get aboutUsHeading => 'Tentang Kami';
+  String get aboutUsHeading => 'من نحن';
 
   @override
   String get aboutUsContent =>
@@ -1159,4 +1159,35 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get fieldRequired => 'هذا الحقل مطلوب';
+
+  @override
+  String get rateThisPlace => 'قيّم هذا المكان';
+
+  @override
+  String get updateYourRating => 'تعديل تقييمك';
+
+  @override
+  String yourRatingLabel(Object rating) {
+    return 'تقييمك: $rating';
+  }
+
+  @override
+  String get tapStarToRate => 'اضغط على نجمة لإعطاء تقييمك';
+
+  @override
+  String get ratingCommentHint => 'اكتب مراجعة قصيرة (اختياري)...';
+
+  @override
+  String get submitRating => 'إرسال التقييم';
+
+  @override
+  String get ratingSubmittedSuccess => 'شكراً لك! تم حفظ تقييمك بنجاح.';
+
+  @override
+  String get loginRequiredToRate => 'يرجى تسجيل الدخول أولاً لإضافة تقييم.';
+
+  @override
+  String reviewsCountLabel(int count) {
+    return '($count تقييم)';
+  }
 }
