@@ -974,30 +974,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get featuredRestaurant => 'Featured restaurant';
 
   @override
-  String get locationPermissionDenied => 'تم رفض إذن الوصول إلى الموقع.';
+  String get locationPermissionDenied => 'Location permission denied.';
 
   @override
   String photoGalleryWithCount(Object count) {
-    return 'معرض الصور ($count)';
+    return 'Photo Gallery ($count)';
   }
 
   @override
-  String get manageMenu => 'إدارة القائمة';
+  String get manageMenu => 'Manage Menu';
 
   @override
-  String get viewAllMenu => 'عرض جميع القوائم';
+  String get viewAllMenu => 'View All Menu';
 
   @override
-  String get noMenuForRestaurant => 'لا توجد قائمة طعام لهذا المطعم حتى الآن.';
+  String get noMenuForRestaurant =>
+      'No menu list available for this restaurant yet.';
 
   @override
   String manageAllMenuWithCount(Object count) {
-    return 'إدارة جميع القوائم ($count)';
+    return 'Manage All Menu ($count)';
   }
 
   @override
   String viewAllMenuWithCount(Object count) {
-    return 'عرض جميع القوائم ($count)';
+    return 'View All Menu ($count)';
   }
 
   @override

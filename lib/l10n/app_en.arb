@@ -437,28 +437,7 @@
       "count": {}
     }
   },
-  "locationPermissionDenied": "تم رفض إذن الوصول إلى الموقع.",
-  "photoGalleryWithCount": "معرض الصور ({count})",
-  "@photoGalleryWithCount": {
-    "placeholders": {
-      "count": {}
-    }
-  },
-  "manageMenu": "إدارة القائمة",
-  "viewAllMenu": "عرض جميع القوائم",
-  "noMenuForRestaurant": "لا توجد قائمة طعام لهذا المطعم حتى الآن.",
-  "manageAllMenuWithCount": "إدارة جميع القوائم ({count})",
-  "@manageAllMenuWithCount": {
-    "placeholders": {
-      "count": {}
-    }
-  },
-  "viewAllMenuWithCount": "عرض جميع القوائم ({count})",
-  "@viewAllMenuWithCount": {
-    "placeholders": {
-      "count": {}
-    }
-  },
+  
   "freePrice": "Free",
   "menuAvailable": "Available",
   "menuSoldOut": "Sold Out",

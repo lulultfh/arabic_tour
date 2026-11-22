@@ -970,30 +970,30 @@ class AppLocalizationsAr extends AppLocalizations {
   String get featuredRestaurant => 'مطعم مميز';
 
   @override
-  String get locationPermissionDenied => 'Izin akses lokasi ditolak.';
+  String get locationPermissionDenied => 'تم رفض إذن الوصول إلى الموقع.';
 
   @override
   String photoGalleryWithCount(Object count) {
-    return 'Galeri Foto ($count)';
+    return 'معرض الصور ($count)';
   }
 
   @override
-  String get manageMenu => 'Kelola Menu';
+  String get manageMenu => 'إدارة القائمة';
 
   @override
-  String get viewAllMenu => 'Lihat Semua Menu';
+  String get viewAllMenu => 'عرض جميع القوائم';
 
   @override
-  String get noMenuForRestaurant => 'Belum ada daftar menu untuk restoran ini.';
+  String get noMenuForRestaurant => 'لا توجد قائمة طعام لهذا المطعم حتى الآن.';
 
   @override
   String manageAllMenuWithCount(Object count) {
-    return 'Kelola Semua Menu ($count)';
+    return 'إدارة جميع القوائم ($count)';
   }
 
   @override
   String viewAllMenuWithCount(Object count) {
-    return 'Lihat Semua Menu ($count)';
+    return 'عرض جميع القوائم ($count)';
   }
 
   @override

@@ -414,6 +414,28 @@
   "priceTierLuxury": "فاخر (> 150 ألف روبية)",
   "hideRestaurantTemporarilySubtitle": "أوقف التشغيل لإخفاء المطعم مؤقتاً",
   "featuredRestaurant": "مطعم مميز",
+  "locationPermissionDenied": "تم رفض إذن الوصول إلى الموقع.",
+  "photoGalleryWithCount": "معرض الصور ({count})",
+  "@photoGalleryWithCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "manageMenu": "إدارة القائمة",
+  "viewAllMenu": "عرض جميع القوائم",
+  "noMenuForRestaurant": "لا توجد قائمة طعام لهذا المطعم حتى الآن.",
+  "manageAllMenuWithCount": "إدارة جميع القوائم ({count})",
+  "@manageAllMenuWithCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "viewAllMenuWithCount": "عرض جميع القوائم ({count})",
+  "@viewAllMenuWithCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "freePrice": "مجاني",
   "menuAvailable": "متوفر",
   "menuSoldOut": "نفد",
