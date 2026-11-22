@@ -516,5 +516,24 @@
   "editContact": "Edit Kontak",
   "addContact": "Tambah Kontak",
   "contactNameIdHint": "Nama",
-  "fieldRequired": "Bagian ini wajib diisi"
+  "fieldRequired": "Bagian ini wajib diisi",
+  "rateThisPlace": "Beri Rating",
+  "updateYourRating": "Ubah Rating Kamu",
+  "yourRatingLabel": "Rating kamu: {rating}",
+  "@yourRatingLabel": {
+    "placeholders": {
+      "rating": {}
+    }
+  },
+  "tapStarToRate": "Ketuk bintang untuk memberi penilaian",
+  "ratingCommentHint": "Tulis ulasan singkat (opsional)...",
+  "submitRating": "Kirim Rating",
+  "ratingSubmittedSuccess": "Terima kasih! Rating berhasil disimpan.",
+  "loginRequiredToRate": "Silakan masuk terlebih dahulu untuk memberi rating.",
+  "reviewsCountLabel": "({count} ulasan)",
+  "@reviewsCountLabel": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  }
 }

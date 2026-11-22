@@ -11,6 +11,7 @@
   "support": "الدعم والمساعدة",
   "helpFaq": "مركز المساعدة والأسئلة الشائعة",
   "aboutTerms": "من نحن والشروط والأحكام",
+  "aboutUsHeading": "من نحن",
   "appData": "بيانات التطبيق",
   "clearCache": "مسح ذاكرة التخزين المؤقت",
   "clearHistory": "مسح السجل",
@@ -510,6 +511,26 @@
     "editContact": "تعديل جهة الاتصال",
   "addContact": "إضافة جهة اتصال",
   "contactNameIdHint": "الاسم",
-  "fieldRequired": "هذا الحقل مطلوب"
+  "fieldRequired": "هذا الحقل مطلوب",
+  "rateThisPlace": "قيّم هذا المكان",
+  "updateYourRating": "تعديل تقييمك",
+  "yourRatingLabel": "تقييمك: {rating}",
+  "@yourRatingLabel": {
+    "placeholders": {
+      "rating": {}
+    }
+  },
+  "tapStarToRate": "اضغط على نجمة لإعطاء تقييمك",
+  "ratingCommentHint": "اكتب مراجعة قصيرة (اختياري)...",
+  "submitRating": "إرسال التقييم",
+  "ratingSubmittedSuccess": "شكراً لك! تم حفظ تقييمك بنجاح.",
+  "loginRequiredToRate": "يرجى تسجيل الدخول أولاً لإضافة تقييم.",
+  "reviewsCountLabel": "({count} تقييم)",
+  "@reviewsCountLabel": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  }
+  
 
 }

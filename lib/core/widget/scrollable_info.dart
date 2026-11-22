@@ -1,3 +1,4 @@
+import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 class ScrollableInfo extends StatelessWidget {
@@ -43,12 +44,12 @@ class ScrollableInfo extends StatelessWidget {
       PageRouteBuilder(
         opaque: false,
         barrierColor: Colors.black,
-        pageBuilder: (_, __, ___) => _FullScreenGalleryPage(
+        pageBuilder: (_, _, _) => _FullScreenGalleryPage(
           imageUrls: photos,
           initialIndex: initialIndex,
           title: title,
         ),
-        transitionsBuilder: (_, animation, __, child) {
+        transitionsBuilder: (_, animation, _, child) {
           return FadeTransition(opacity: animation, child: child);
         },
       ),
@@ -57,6 +58,7 @@ class ScrollableInfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final photos = _allPhotos;
     final coverUrl = photos.isNotEmpty ? photos.first : null;
     final extraCount = photos.length > 1 ? photos.length - 1 : 0;
@@ -93,7 +95,7 @@ class ScrollableInfo extends StatelessWidget {
                     width: 80,
                     height: 80,
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.15),
+                      color: Colors.white.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(16),
                     ),
                     clipBehavior: Clip.antiAlias,
@@ -104,7 +106,7 @@ class ScrollableInfo extends StatelessWidget {
                           Image.network(
                             coverUrl,
                             fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => const Icon(
+                            errorBuilder: (_, _, _) => const Icon(
                               Icons.image_not_supported_outlined,
                               color: Colors.white70,
                             ),
@@ -125,7 +127,7 @@ class ScrollableInfo extends StatelessWidget {
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.black.withOpacity(0.72),
+                                color: Colors.black.withValues(alpha: 0.72),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Row(
@@ -202,9 +204,9 @@ class ScrollableInfo extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 24),
-            const Text(
-              'Deskripsi',
-              style: TextStyle(
+            Text(
+              l10n.description,
+              style: const TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
                 fontSize: 16,
@@ -227,7 +229,7 @@ class ScrollableInfo extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Galeri Foto (${photos.length})',
+                    l10n.photoGalleryWithCount(photos.length),
                     style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
@@ -236,9 +238,9 @@ class ScrollableInfo extends StatelessWidget {
                   ),
                   GestureDetector(
                     onTap: () => _openGalleryViewer(context, 0),
-                    child: const Text(
-                      'Lihat Semua',
-                      style: TextStyle(
+                    child: Text(
+                      l10n.seeAll,
+                      style: const TextStyle(
                         color: Color(0xFFF9A8A6),
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -253,7 +255,7 @@ class ScrollableInfo extends StatelessWidget {
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: photos.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 10),
+                  separatorBuilder: (_, _) => const SizedBox(width: 10),
                   itemBuilder: (context, index) {
                     return GestureDetector(
                       onTap: () => _openGalleryViewer(context, index),
@@ -263,7 +265,7 @@ class ScrollableInfo extends StatelessWidget {
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
-                            color: Colors.white.withOpacity(0.25),
+                            color: Colors.white.withValues(alpha: 0.25),
                             width: 1,
                           ),
                         ),
@@ -271,7 +273,7 @@ class ScrollableInfo extends StatelessWidget {
                         child: Image.network(
                           photos[index],
                           fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => Container(
+                          errorBuilder: (_, _, _) => Container(
                             color: Colors.white12,
                             child: const Icon(
                               Icons.broken_image_outlined,
@@ -418,7 +420,7 @@ class _FullScreenGalleryPageState extends State<_FullScreenGalleryPage> {
                           ),
                         );
                       },
-                      errorBuilder: (_, __, ___) => const Icon(
+                      errorBuilder: (_, _, _) => const Icon(
                         Icons.broken_image_outlined,
                         color: Colors.white54,
                         size: 48,
@@ -437,7 +439,7 @@ class _FullScreenGalleryPageState extends State<_FullScreenGalleryPage> {
               child: Row(
                 children: [
                   CircleAvatar(
-                    backgroundColor: Colors.white.withOpacity(0.16),
+                    backgroundColor: Colors.white.withValues(alpha: 0.16),
                     child: IconButton(
                       icon: const Icon(Icons.close, color: Colors.white),
                       onPressed: () => Navigator.pop(context),
@@ -463,7 +465,7 @@ class _FullScreenGalleryPageState extends State<_FullScreenGalleryPage> {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.16),
+                      color: Colors.white.withValues(alpha: 0.16),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
@@ -491,7 +493,7 @@ class _FullScreenGalleryPageState extends State<_FullScreenGalleryPage> {
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     scrollDirection: Axis.horizontal,
                     itemCount: widget.imageUrls.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: 8),
+                    separatorBuilder: (_, _) => const SizedBox(width: 8),
                     itemBuilder: (context, index) {
                       final isSelected = index == _currentIndex;
                       return GestureDetector(

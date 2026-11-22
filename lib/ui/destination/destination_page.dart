@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'package:arabic_tour/bloc/auth/auth_bloc.dart';
+import 'package:arabic_tour/bloc/auth/auth_state.dart';
 import 'package:arabic_tour/bloc/destination/destination_bloc.dart';
 import 'package:arabic_tour/bloc/destination/destination_event.dart';
 import 'package:arabic_tour/bloc/destination/destination_state.dart';
 import 'package:arabic_tour/bloc/maps/maps_bloc.dart';
 import 'package:arabic_tour/core/helper/error_helper.dart';
+import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/core/widget/destination_card.dart';
 import 'package:arabic_tour/core/widget/search_bar.dart';
 import 'package:arabic_tour/l10n/app_localizations.dart';
@@ -72,24 +75,29 @@ class _DestinationPageState extends State<DestinationPage> {
 
   @override
   Widget build(BuildContext context) {
+    final authState = context.watch<AuthBloc>().state;
+    final isAdmin = authState is Authenticated &&
+    authState.user.role.trim().toLowerCase() == 'admin';
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      backgroundColor: const Color(0xFFEBE5E3),
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 90.0),
-        child: FloatingActionButton(
-          onPressed: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const DestinationFormPage(),
-              ),
-            );
-          },
-          backgroundColor: const Color(0xFF7A4341),
-          child: const Icon(Icons.add, color: Colors.white),
-        ),
-      ),
+      backgroundColor: AppColors.pageBackground,
+      floatingActionButton: isAdmin
+        ? Padding(
+            padding: const EdgeInsets.only(bottom: 90.0),
+            child: FloatingActionButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const DestinationFormPage(),
+                  ),
+                );
+              },
+              backgroundColor: AppColors.landingInk,
+              child: const Icon(Icons.add, color: Colors.white),
+            ),
+          )
+        : null,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

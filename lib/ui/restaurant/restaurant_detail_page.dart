@@ -6,7 +6,9 @@ import 'package:arabic_tour/bloc/restaurant/restaurant_bloc.dart';
 import 'package:arabic_tour/bloc/restaurant/restaurant_event.dart';
 import 'package:arabic_tour/bloc/restaurant/restaurant_state.dart';
 import 'package:arabic_tour/core/services/osm_routing_service.dart';
+import 'package:arabic_tour/core/services/rating_service.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
+import 'package:arabic_tour/core/widget/rating_section.dart';
 import 'package:arabic_tour/data/models/restaurant_model.dart';
 import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:arabic_tour/ui/restaurant/menu/restaurant_menu_detail_page.dart';
@@ -744,6 +746,18 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
                         ),
 
                         const SizedBox(height: 24),
+                        RatingSectionCard(
+                          target: RatingTarget.restaurant,
+                          targetId: _restaurant.id,
+                          itemName: _restaurant.localizedName(langCode),
+                          initialRatingAvg: _restaurant.ratingAvg,
+                          initialReviewCount: _restaurant.reviewCount,
+                          onRatingUpdated: (_) {
+                            context.read<RestaurantBloc>().add(FetchRestaurantById(_restaurant.id));
+                          },
+                        ),
+                        const SizedBox(height: 15),
+
                         Text(
                           l10n.description,
                           style: const TextStyle(

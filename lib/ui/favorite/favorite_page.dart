@@ -6,6 +6,7 @@ import 'package:arabic_tour/bloc/hotel/hotel_event.dart';
 import 'package:arabic_tour/bloc/hotel/hotel_state.dart';
 import 'package:arabic_tour/bloc/language/language_bloc.dart';
 import 'package:arabic_tour/core/helper/error_helper.dart';
+import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/core/widget/favorite_destination_card.dart';
 import 'package:arabic_tour/data/models/hotel_model.dart';
 import 'package:arabic_tour/l10n/app_localizations.dart';
@@ -60,7 +61,7 @@ class _FavoritePageState extends State<FavoritePage> {
         context.watch<LanguageBloc>().state.locale.languageCode.toLowerCase();
 
     return Scaffold(
-      backgroundColor: _bgColor,
+      backgroundColor: AppColors.pageBackground,
       body: SafeArea(
         child: MultiBlocListener(
           listeners: [

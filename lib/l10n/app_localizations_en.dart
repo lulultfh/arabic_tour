@@ -1165,4 +1165,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fieldRequired => 'This field is required';
+
+  @override
+  String get rateThisPlace => 'Rate This Place';
+
+  @override
+  String get updateYourRating => 'Update Your Rating';
+
+  @override
+  String yourRatingLabel(Object rating) {
+    return 'Your rating: $rating';
+  }
+
+  @override
+  String get tapStarToRate => 'Tap a star to give your rating';
+
+  @override
+  String get ratingCommentHint => 'Write a short review (optional)...';
+
+  @override
+  String get submitRating => 'Submit Rating';
+
+  @override
+  String get ratingSubmittedSuccess => 'Thank you! Your rating has been saved.';
+
+  @override
+  String get loginRequiredToRate => 'Please sign in first to leave a rating.';
+
+  @override
+  String reviewsCountLabel(int count) {
+    return '($count reviews)';
+  }
 }

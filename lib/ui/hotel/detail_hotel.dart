@@ -6,8 +6,10 @@ import 'package:arabic_tour/bloc/maps/maps_bloc.dart';
 import 'package:arabic_tour/core/helper/error_helper.dart';
 import 'package:arabic_tour/core/helper/format_currency.dart';
 import 'package:arabic_tour/core/services/osm_routing_service.dart';
+import 'package:arabic_tour/core/services/rating_service.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/core/widget/custom_button.dart';
+import 'package:arabic_tour/core/widget/rating_section.dart';
 import 'package:arabic_tour/data/models/hotel_menu_item_models.dart';
 import 'package:arabic_tour/data/models/hotel_model.dart';
 import 'package:arabic_tour/l10n/app_localizations.dart';
@@ -425,7 +427,6 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // --- TOP IMAGE CAROUSEL + FLOATING ACTION BUTTONS ---
                       SizedBox(
                         height: 310,
                         child: Stack(
@@ -451,7 +452,6 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                               },
                             ),
 
-                            // Back, Share, Favorite buttons
                             Positioned(
                               top: MediaQuery.of(context).padding.top + 10,
                               left: 16,
@@ -500,7 +500,6 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                               ),
                             ),
 
-                            // Page Dots Indicator (Bottom Left)
                             Positioned(
                               left: 20,
                               bottom: 26,
@@ -523,7 +522,6 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                               ),
                             ),
 
-                            // Photo Counter Badge (Bottom Right, e.g. 1/5)
                             Positioned(
                               right: 16,
                               bottom: 24,
@@ -550,7 +548,6 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                         ),
                       ),
 
-                      // --- ROUNDED CONTENT SHEET ---
                       Transform.translate(
                         offset: const Offset(0, -16),
                         child: Container(
@@ -565,7 +562,6 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              // Hotel Title + Price Pill
                               Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -607,7 +603,6 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                               ),
                               const SizedBox(height: 8),
 
-                              // City, Country + Rating + Category
                               Wrap(
                                 crossAxisAlignment: WrapCrossAlignment.center,
                                 spacing: 6,
@@ -658,7 +653,6 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                               ),
                               const SizedBox(height: 22),
 
-                              // --- MUSLIM-FRIENDLY SECTION ---
                               Text(
                                 l10n.muslimFriendlySectionTitle,
                                 style: const TextStyle(
@@ -711,7 +705,6 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                               ),
                               const SizedBox(height: 22),
 
-                              // --- ABOUT SECTION ---
                               Text(
                                 l10n.aboutSectionTitle,
                                 style: const TextStyle(
@@ -759,8 +752,22 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                                 ),
                               ],
                               const SizedBox(height: 22),
+                              RatingSectionCard(
+                                target: RatingTarget.hotel,
+                                targetId: hotel.id,
+                                itemName: hotelName,
+                                initialRatingAvg: hotel.ratingAvg,
+                                initialReviewCount: hotel.reviewCount,
+                                onRatingUpdated: (_) {
+                                  context.read<HotelBloc>().add(
+                                        FetchHotelDetail(
+                                          widget.hotelId,
+                                          profileId: widget.profileId,
+                                        ),
+                                      );
+                                },
+                              ),
 
-                              // --- RESTAURANT MENU SECTION ---
                               Row(
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
@@ -849,7 +856,6 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                                 ),
                               const SizedBox(height: 18),
 
-                              // --- ADDRESS LOCATION TILE ---
                               Material(
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(18),
@@ -926,7 +932,6 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                 ),
               ),
 
-              // --- BOTTOM GET DIRECTIONS CTA BAR ---
               Container(
                 padding: EdgeInsets.fromLTRB(
                   18,

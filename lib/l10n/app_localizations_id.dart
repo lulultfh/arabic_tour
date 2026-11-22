@@ -1169,4 +1169,37 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get fieldRequired => 'Bagian ini wajib diisi';
+
+  @override
+  String get rateThisPlace => 'Beri Rating';
+
+  @override
+  String get updateYourRating => 'Ubah Rating Kamu';
+
+  @override
+  String yourRatingLabel(Object rating) {
+    return 'Rating kamu: $rating';
+  }
+
+  @override
+  String get tapStarToRate => 'Ketuk bintang untuk memberi penilaian';
+
+  @override
+  String get ratingCommentHint => 'Tulis ulasan singkat (opsional)...';
+
+  @override
+  String get submitRating => 'Kirim Rating';
+
+  @override
+  String get ratingSubmittedSuccess =>
+      'Terima kasih! Rating berhasil disimpan.';
+
+  @override
+  String get loginRequiredToRate =>
+      'Silakan masuk terlebih dahulu untuk memberi rating.';
+
+  @override
+  String reviewsCountLabel(int count) {
+    return '($count ulasan)';
+  }
 }
