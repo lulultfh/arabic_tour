@@ -2,9 +2,13 @@ import 'dart:async';
 
 import 'package:arabic_tour/bloc/auth/auth_bloc.dart';
 import 'package:arabic_tour/bloc/auth/auth_state.dart';
+import 'package:arabic_tour/bloc/favorite/favorite_bloc.dart';
+import 'package:arabic_tour/bloc/favorite/favorite_event.dart';
+import 'package:arabic_tour/bloc/favorite/favorite_state.dart';
 import 'package:arabic_tour/bloc/restaurant/restaurant_bloc.dart';
 import 'package:arabic_tour/bloc/restaurant/restaurant_event.dart';
 import 'package:arabic_tour/bloc/restaurant/restaurant_state.dart';
+import 'package:arabic_tour/core/helper/error_helper.dart';
 import 'package:arabic_tour/core/services/osm_routing_service.dart';
 import 'package:arabic_tour/core/services/rating_service.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
@@ -17,18 +21,20 @@ import 'package:arabic_tour/ui/restaurant/restaurant_form_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart' hide Path;
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class RestaurantDetailPage extends StatefulWidget {
   final RestaurantModel restaurant;
-  final bool isAdminMode;
+  final bool? isAdminMode;
 
   const RestaurantDetailPage({
     super.key,
     required this.restaurant,
-    this.isAdminMode = false,
+    this.isAdminMode,
   });
 
   @override
@@ -39,6 +45,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
   final MapController _mapController = MapController();
 
   late RestaurantModel _restaurant;
+  late bool _isAdmin;
   LatLng? _userLocation;
   List<OsmRouteOption> _routes = [];
   int _selectedRouteIndex = 0;
@@ -47,19 +54,40 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
   bool _isLiveTracking = false;
   StreamSubscription<Position>? _positionSubscription;
 
-  bool _resolveIsAdmin(BuildContext context) {
-    if (widget.isAdminMode) return true;
-    final authState = context.watch<AuthBloc>().state;
+  bool _checkSyncAdmin() {
+    final authState = context.read<AuthBloc>().state;
     if (authState is Authenticated) {
-      return authState.user.role.trim().toLowerCase() == 'admin';
+      final role = authState.user.role?.trim().toLowerCase();
+      if (role == 'admin') return true;
+      if (role != null && role.isNotEmpty) return false;
     }
-    return false;
+
+    final metaRole = Supabase.instance.client.auth.currentUser
+        ?.userMetadata?['role']
+        ?.toString()
+        .trim()
+        .toLowerCase();
+    return metaRole == 'admin';
+  }
+
+  Future<void> _resolveAdminFromStorage() async {
+    if (_isAdmin) return;
+    const storage = FlutterSecureStorage();
+    final storedRole =
+        (await storage.read(key: 'user_role'))?.trim().toLowerCase();
+    if (storedRole == 'admin' && mounted) {
+      setState(() => _isAdmin = true);
+    }
   }
 
   @override
   void initState() {
     super.initState();
     _restaurant = widget.restaurant;
+    _isAdmin = widget.isAdminMode ?? _checkSyncAdmin();
+    if (widget.isAdminMode == null) {
+      _resolveAdminFromStorage();
+    }
     context.read<RestaurantBloc>().add(FetchRestaurantById(_restaurant.id));
   }
 
@@ -79,6 +107,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
   }
 
   Future<void> _onEditRestaurant() async {
+    if (!_isAdmin) return;
     final isUpdated = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
@@ -88,6 +117,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
 
     if (isUpdated == true && mounted) {
       context.read<RestaurantBloc>().add(FetchRestaurantById(_restaurant.id));
+      context.read<FavoriteBloc>().add(LoadFavorites(showLoading: false));
     }
   }
 
@@ -361,13 +391,13 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
     return markers;
   }
 
-  Future<void> _openAllMenuPage(bool isAdmin) async {
+  Future<void> _openAllMenuPage() async {
     await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => RestaurantMenuListPage(
           restaurant: _restaurant,
-          isAdminMode: isAdmin,
+          isAdminMode: _isAdmin,
         ),
       ),
     );
@@ -412,576 +442,636 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final langCode = l10n.localeName;
-    final isAdmin = _resolveIsAdmin(context);
     final activeRoute =
         _routes.isNotEmpty ? _routes[_selectedRouteIndex] : null;
+    final isFavorite = context.select<FavoriteBloc, bool>(
+      (bloc) => bloc.state.isFavorite(_restaurant.id),
+    );
 
-    return BlocListener<RestaurantBloc, RestaurantState>(
+    return BlocListener<FavoriteBloc, FavoriteState>(
+      listenWhen: (prev, curr) =>
+          curr.error != null && prev.error != curr.error,
       listener: (context, state) {
-        if (state is RestaurantLoaded && state.restaurant.id == _restaurant.id) {
-          setState(() => _restaurant = state.restaurant);
-          if (_routes.isEmpty) {
-            _mapController.move(_restaurantPoint, 15.0);
-          }
-        }
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(AppErrorMessage.from(state.error!, l10n)),
+            ),
+          );
       },
-      child: Scaffold(
-        body: Stack(
-          children: [
-            FlutterMap(
-              mapController: _mapController,
-              options: MapOptions(
-                initialCenter: _restaurantPoint,
-                initialZoom: 15.0,
-              ),
-              children: [
-                TileLayer(
-                  urlTemplate:
-                      'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                  userAgentPackageName: 'com.arabictour.app',
+      child: BlocListener<RestaurantBloc, RestaurantState>(
+        listener: (context, state) {
+          if (state is RestaurantLoaded &&
+              state.restaurant.id == _restaurant.id) {
+            setState(() => _restaurant = state.restaurant);
+            if (_routes.isEmpty) {
+              _mapController.move(_restaurantPoint, 15.0);
+            }
+          }
+        },
+        child: Scaffold(
+          body: Stack(
+            children: [
+              FlutterMap(
+                mapController: _mapController,
+                options: MapOptions(
+                  initialCenter: _restaurantPoint,
+                  initialZoom: 15.0,
                 ),
-                if (_routes.isNotEmpty)
-                  PolylineLayer(polylines: _buildRoutePolylines()),
-                MarkerLayer(markers: _buildMarkers()),
-              ],
-            ),
-
-            Positioned(
-              top: 44,
-              left: 16,
-              child: CircleAvatar(
-                backgroundColor: Colors.white,
-                child: IconButton(
-                  icon: const Icon(Icons.arrow_back, color: Colors.black87),
-                  onPressed: () => Navigator.pop(context),
-                ),
+                children: [
+                  TileLayer(
+                    urlTemplate:
+                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                    userAgentPackageName: 'com.arabictour.app',
+                  ),
+                  if (_routes.isNotEmpty)
+                    PolylineLayer(polylines: _buildRoutePolylines()),
+                  MarkerLayer(markers: _buildMarkers()),
+                ],
               ),
-            ),
 
-            if (isAdmin)
               Positioned(
                 top: 44,
-                right: 16,
+                left: 16,
                 child: CircleAvatar(
                   backgroundColor: Colors.white,
                   child: IconButton(
-                    tooltip: l10n.editRestaurant,
-                    icon: const Icon(
-                      Icons.edit_outlined,
-                      color: AppColors.mediumBrown,
-                    ),
-                    onPressed: _onEditRestaurant,
+                    icon: const Icon(Icons.arrow_back, color: Colors.black87),
+                    onPressed: () => Navigator.pop(context),
                   ),
                 ),
               ),
 
-            if (activeRoute != null)
               Positioned(
                 top: 44,
-                left: 68,
-                right: isAdmin ? 68 : 16,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: _isLiveTracking
-                        ? const Color(0xFF1D1CE5)
-                        : Colors.white,
-                    borderRadius: BorderRadius.circular(14),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Colors.black12,
-                        blurRadius: 8,
-                        offset: Offset(0, 3),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        _isLiveTracking
-                            ? Icons.navigation
-                            : Icons.directions,
-                        color: _isLiveTracking
-                            ? Colors.white
-                            : const Color(0xFF1D1CE5),
-                        size: 20,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              _isLiveTracking
-                                  ? l10n.navigationActiveWithDuration(
-                                      activeRoute.formattedDuration,
-                                    )
-                                  : l10n.estimatedDurationWithDistance(
-                                      activeRoute.formattedDuration,
-                                      activeRoute.formattedDistance,
-                                    ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.bold,
-                                color: _isLiveTracking
-                                    ? Colors.white
-                                    : Colors.black87,
-                              ),
-                            ),
-                            Text(
-                              _isLiveTracking
-                                  ? l10n.remainingDistance(
-                                      activeRoute.formattedDistance,
-                                    )
-                                  : l10n.tapBadgeToSwitchRoute,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 10.5,
-                                color: _isLiveTracking
-                                    ? Colors.white70
-                                    : Colors.black54,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(),
-                        icon: Icon(
-                          Icons.close,
-                          size: 18,
-                          color:
-                              _isLiveTracking ? Colors.white : Colors.black54,
-                        ),
-                        onPressed: _stopTracking,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-            if (_routes.isNotEmpty)
-              Positioned(
                 right: 16,
-                bottom: MediaQuery.of(context).size.height * 0.46,
-                child: FloatingActionButton.small(
-                  heroTag: 'recenter_restaurant_route_btn',
-                  tooltip: l10n.centerRouteTooltip,
-                  backgroundColor: Colors.white,
-                  onPressed: _fitMapToRouteBounds,
-                  child: const Icon(
-                    Icons.center_focus_strong,
-                    color: AppColors.darkRed,
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CircleAvatar(
+                      backgroundColor: Colors.white,
+                      child: IconButton(
+                        tooltip: isFavorite
+                            ? 'Hapus dari favorit'
+                            : 'Simpan ke favorit',
+                        icon: Icon(
+                          isFavorite
+                              ? Icons.favorite_rounded
+                              : Icons.favorite_border_rounded,
+                          color: isFavorite
+                              ? const Color(0xFF7A4341)
+                              : Colors.black87,
+                        ),
+                        onPressed: () {
+                          context
+                              .read<FavoriteBloc>()
+                              .add(ToggleFavorite(_restaurant));
+                        },
+                      ),
+                    ),
+                    if (_isAdmin) ...[
+                      const SizedBox(width: 8),
+                      CircleAvatar(
+                        backgroundColor: Colors.white,
+                        child: IconButton(
+                          tooltip: l10n.editRestaurant,
+                          icon: const Icon(
+                            Icons.edit_outlined,
+                            color: AppColors.mediumBrown,
+                          ),
+                          onPressed: _onEditRestaurant,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
 
-            DraggableScrollableSheet(
-              initialChildSize: 0.44,
-              minChildSize: 0.25,
-              maxChildSize: 0.88,
-              builder: (context, scrollController) {
-                final photos = _restaurant.galleryImageUrls;
-                final coverUrl = _restaurant.primaryImageUrl;
-                final extraCount = photos.length > 1 ? photos.length - 1 : 0;
-
-                return Container(
-                  decoration: const BoxDecoration(
-                    color: Color(0xFF7A4341),
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(28),
+              if (activeRoute != null)
+                Positioned(
+                  top: 44,
+                  left: 68,
+                  right: _isAdmin ? 116 : 68,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
                     ),
-                  ),
-                  child: SingleChildScrollView(
-                    controller: scrollController,
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    decoration: BoxDecoration(
+                      color: _isLiveTracking
+                          ? const Color(0xFF1D1CE5)
+                          : Colors.white,
+                      borderRadius: BorderRadius.circular(14),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Colors.black12,
+                          blurRadius: 8,
+                          offset: Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                    child: Row(
                       children: [
-                        Center(
-                          child: Container(
-                            width: 50,
-                            height: 5,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFF9A8A6),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
+                        Icon(
+                          _isLiveTracking
+                              ? Icons.navigation
+                              : Icons.directions,
+                          color: _isLiveTracking
+                              ? Colors.white
+                              : const Color(0xFF1D1CE5),
+                          size: 20,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                _isLiveTracking
+                                    ? l10n.navigationActiveWithDuration(
+                                        activeRoute.formattedDuration,
+                                      )
+                                    : l10n.estimatedDurationWithDistance(
+                                        activeRoute.formattedDuration,
+                                        activeRoute.formattedDistance,
+                                      ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.bold,
+                                  color: _isLiveTracking
+                                      ? Colors.white
+                                      : Colors.black87,
+                                ),
+                              ),
+                              Text(
+                                _isLiveTracking
+                                    ? l10n.remainingDistance(
+                                        activeRoute.formattedDistance,
+                                      )
+                                    : l10n.tapBadgeToSwitchRoute,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  color: _isLiveTracking
+                                      ? Colors.white70
+                                      : Colors.black54,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        const SizedBox(height: 24),
+                        IconButton(
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
+                          icon: Icon(
+                            Icons.close,
+                            size: 18,
+                            color: _isLiveTracking
+                                ? Colors.white
+                                : Colors.black54,
+                          ),
+                          onPressed: _stopTracking,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
 
-                        Row(
-                          children: [
-                            GestureDetector(
-                              onTap: coverUrl != null
-                                  ? () => _showPhotoPreview(coverUrl)
-                                  : null,
-                              child: Container(
-                                width: 80,
-                                height: 80,
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.15),
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                clipBehavior: Clip.antiAlias,
-                                child: Stack(
-                                  fit: StackFit.expand,
-                                  children: [
-                                    if (coverUrl != null)
-                                      Image.network(
-                                        coverUrl,
-                                        fit: BoxFit.cover,
-                                        errorBuilder: (_, _, _) => const Icon(
+              if (_routes.isNotEmpty)
+                Positioned(
+                  right: 16,
+                  bottom: MediaQuery.of(context).size.height * 0.46,
+                  child: FloatingActionButton.small(
+                    heroTag: 'recenter_restaurant_route_btn',
+                    tooltip: l10n.centerRouteTooltip,
+                    backgroundColor: Colors.white,
+                    onPressed: _fitMapToRouteBounds,
+                    child: const Icon(
+                      Icons.center_focus_strong,
+                      color: AppColors.darkRed,
+                    ),
+                  ),
+                ),
+
+              DraggableScrollableSheet(
+                initialChildSize: 0.44,
+                minChildSize: 0.25,
+                maxChildSize: 0.88,
+                builder: (context, scrollController) {
+                  final photos = _restaurant.galleryImageUrls;
+                  final coverUrl = _restaurant.primaryImageUrl;
+                  final extraCount = photos.length > 1 ? photos.length - 1 : 0;
+
+                  return Container(
+                    decoration: const BoxDecoration(
+                      color: Color(0xFF7A4341),
+                      borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(28),
+                      ),
+                    ),
+                    child: SingleChildScrollView(
+                      controller: scrollController,
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Center(
+                            child: Container(
+                              width: 50,
+                              height: 5,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF9A8A6),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+
+                          Row(
+                            children: [
+                              GestureDetector(
+                                onTap: coverUrl != null
+                                    ? () => _showPhotoPreview(coverUrl)
+                                    : null,
+                                child: Container(
+                                  width: 80,
+                                  height: 80,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.15),
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
+                                  clipBehavior: Clip.antiAlias,
+                                  child: Stack(
+                                    fit: StackFit.expand,
+                                    children: [
+                                      if (coverUrl != null)
+                                        Image.network(
+                                          coverUrl,
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (_, _, _) => const Icon(
+                                            Icons.restaurant_outlined,
+                                            color: Colors.white70,
+                                            size: 32,
+                                          ),
+                                        )
+                                      else
+                                        const Icon(
                                           Icons.restaurant_outlined,
                                           color: Colors.white70,
+                                          size: 32,
                                         ),
-                                      )
-                                    else
-                                      const Icon(
-                                        Icons.restaurant_outlined,
-                                        color: Colors.white70,
-                                        size: 32,
-                                      ),
-                                    if (extraCount > 0)
-                                      Positioned(
-                                        right: 4,
-                                        bottom: 4,
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 6,
-                                            vertical: 2,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: Colors.black
-                                                .withValues(alpha: 0.72),
-                                            borderRadius: BorderRadius.circular(
-                                              8,
+                                      if (extraCount > 0)
+                                        Positioned(
+                                          right: 4,
+                                          bottom: 4,
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 6,
+                                              vertical: 2,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: Colors.black
+                                                  .withValues(alpha: 0.72),
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
+                                            ),
+                                            child: Text(
+                                              '+$extraCount',
+                                              style: const TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 10.5,
+                                                fontWeight: FontWeight.bold,
+                                              ),
                                             ),
                                           ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    if (_restaurant.halalLabel.isNotEmpty)
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 3,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: _restaurant.isCertifiedHalal
+                                              ? const Color(0xFF1E8E3E)
+                                              : Colors.white
+                                                  .withValues(alpha: 0.18),
+                                          borderRadius:
+                                              BorderRadius.circular(6),
+                                        ),
+                                        child: Text(
+                                          _restaurant.halalLabel,
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      _restaurant.localizedName(langCode),
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Row(
+                                      children: [
+                                        const Icon(
+                                          Icons.access_time,
+                                          color: Colors.white70,
+                                          size: 15,
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Expanded(
                                           child: Text(
-                                            '+$extraCount',
+                                            _restaurant.todayHoursText,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
                                             style: const TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 10.5,
+                                              color: Color(0xFFFFD700),
+                                              fontSize: 12.5,
                                               fontWeight: FontWeight.bold,
                                             ),
                                           ),
                                         ),
-                                      ),
+                                      ],
+                                    ),
                                   ],
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  if (_restaurant.halalLabel.isNotEmpty)
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 8,
-                                        vertical: 3,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: _restaurant.isCertifiedHalal
-                                            ? const Color(0xFF1E8E3E)
-                                            : Colors.white
-                                                .withValues(alpha: 0.18),
-                                        borderRadius: BorderRadius.circular(6),
-                                      ),
-                                      child: Text(
-                                        _restaurant.halalLabel,
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    _restaurant.localizedName(langCode),
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Row(
-                                    children: [
-                                      const Icon(
-                                        Icons.access_time,
-                                        color: Colors.white70,
-                                        size: 15,
-                                      ),
-                                      const SizedBox(width: 4),
-                                      Expanded(
-                                        child: Text(
-                                          _restaurant.todayHoursText,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            color: Color(0xFFFFD700),
-                                            fontSize: 12.5,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-
-                        const SizedBox(height: 24),
-                        RatingSectionCard(
-                          target: RatingTarget.restaurant,
-                          targetId: _restaurant.id,
-                          itemName: _restaurant.localizedName(langCode),
-                          initialRatingAvg: _restaurant.ratingAvg,
-                          initialReviewCount: _restaurant.reviewCount,
-                          onRatingUpdated: (_) {
-                            context.read<RestaurantBloc>().add(FetchRestaurantById(_restaurant.id));
-                          },
-                        ),
-                        const SizedBox(height: 15),
-
-                        Text(
-                          l10n.description,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
+                            ],
                           ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          _restaurant.localizedDescription(langCode),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 14,
-                            height: 1.4,
-                          ),
-                        ),
 
-                        if (photos.isNotEmpty) ...[
-                          const SizedBox(height: 22),
+                          const SizedBox(height: 24),
+                          RatingSectionCard(
+                            target: RatingTarget.restaurant,
+                            targetId: _restaurant.id,
+                            itemName: _restaurant.localizedName(langCode),
+                            initialRatingAvg: _restaurant.ratingAvg,
+                            initialReviewCount: _restaurant.reviewCount,
+                            onRatingUpdated: (_) {
+                              context
+                                  .read<RestaurantBloc>()
+                                  .add(FetchRestaurantById(_restaurant.id));
+                            },
+                          ),
+                          const SizedBox(height: 15),
+
                           Text(
-                            l10n.photoGalleryWithCount(photos.length),
+                            l10n.description,
                             style: const TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.bold,
                               fontSize: 16,
                             ),
                           ),
-                          const SizedBox(height: 10),
-                          SizedBox(
-                            height: 84,
-                            child: ListView.separated(
-                              scrollDirection: Axis.horizontal,
-                              itemCount: photos.length,
-                              separatorBuilder: (_, _) =>
-                                  const SizedBox(width: 10),
-                              itemBuilder: (context, index) {
-                                return GestureDetector(
-                                  onTap: () => _showPhotoPreview(photos[index]),
-                                  child: Container(
-                                    width: 84,
-                                    height: 84,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(14),
-                                      border: Border.all(
-                                        color:
-                                            Colors.white.withValues(alpha: 0.25),
-                                      ),
-                                    ),
-                                    clipBehavior: Clip.antiAlias,
-                                    child: Image.network(
-                                      photos[index],
-                                      fit: BoxFit.cover,
-                                    ),
-                                  ),
-                                );
-                              },
+                          const SizedBox(height: 8),
+                          Text(
+                            _restaurant.localizedDescription(langCode),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 14,
+                              height: 1.4,
                             ),
                           ),
-                        ],
-                        const SizedBox(height: 24),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Row(
-                              children: [
-                                Text(
-                                  l10n.restaurantMenuTitle,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 16,
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 2,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.16),
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: Text(
-                                    '${_restaurant.menuItems.length}',
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            if (_restaurant.menuItems.isNotEmpty || isAdmin)
-                              TextButton.icon(
-                                onPressed: () => _openAllMenuPage(isAdmin),
-                                style: TextButton.styleFrom(
-                                  foregroundColor: const Color(0xFFFFD700),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 4,
-                                  ),
-                                ),
-                                icon: Text(
-                                  isAdmin ? l10n.manageMenu : l10n.viewAllMenu,
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                label: const Icon(
-                                  Icons.arrow_forward_ios_rounded,
-                                  size: 13,
-                                ),
-                              ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        if (_restaurant.menuItems.isEmpty)
-                          Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            child: Text(
-                              l10n.noMenuForRestaurant,
-                              style: const TextStyle(
-                                color: Colors.white70,
-                                fontSize: 13,
-                              ),
-                            ),
-                          )
-                        else ...[
-                          ..._restaurant.menuItems.take(2).map(
-                                (item) => Padding(
-                                  padding: const EdgeInsets.only(bottom: 10),
-                                  child: RestaurantMenuHorizontalCard(
-                                    menuItem: item,
-                                    restaurant: _restaurant,
-                                    langCode: langCode,
-                                    onTap: () {
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (_) =>
-                                              RestaurantMenuDetailPage(
-                                            restaurant: _restaurant,
-                                            menuItem: item,
-                                            isAdminMode: isAdmin,
-                                          ),
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                ),
-                              ),
-                          SizedBox(
-                            width: double.infinity,
-                            child: OutlinedButton(
-                              onPressed: () => _openAllMenuPage(isAdmin),
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: Colors.white,
-                                side: BorderSide(
-                                  color: Colors.white.withValues(alpha: 0.45),
-                                ),
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 12,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                              ),
-                              child: Text(
-                                isAdmin
-                                    ? l10n.manageAllMenuWithCount(
-                                        _restaurant.menuItems.length,
-                                      )
-                                    : l10n.viewAllMenuWithCount(
-                                        _restaurant.menuItems.length,
-                                      ),
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 13.5,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
 
-                        const SizedBox(height: 24),
-                        SizedBox(
-                          width: double.infinity,
-                          height: 50,
-                          child: ElevatedButton(
-                            onPressed: _handleActionButton,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFFF9A8A6),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              elevation: 0,
-                            ),
-                            child: Text(
-                              _actionButtonLabel(l10n),
+                          if (photos.isNotEmpty) ...[
+                            const SizedBox(height: 22),
+                            Text(
+                              l10n.photoGalleryWithCount(photos.length),
                               style: const TextStyle(
                                 color: Colors.white,
-                                fontSize: 16,
                                 fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            SizedBox(
+                              height: 84,
+                              child: ListView.separated(
+                                scrollDirection: Axis.horizontal,
+                                itemCount: photos.length,
+                                separatorBuilder: (_, _) =>
+                                    const SizedBox(width: 10),
+                                itemBuilder: (context, index) {
+                                  return GestureDetector(
+                                    onTap: () =>
+                                        _showPhotoPreview(photos[index]),
+                                    child: Container(
+                                      width: 84,
+                                      height: 84,
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(14),
+                                        border: Border.all(
+                                          color: Colors.white
+                                              .withValues(alpha: 0.25),
+                                        ),
+                                      ),
+                                      clipBehavior: Clip.antiAlias,
+                                      child: Image.network(
+                                        photos[index],
+                                        fit: BoxFit.cover,
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          ],
+
+                          const SizedBox(height: 24),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Row(
+                                children: [
+                                  Text(
+                                    l10n.restaurantMenuTitle,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 16,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color:
+                                          Colors.white.withValues(alpha: 0.16),
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: Text(
+                                      '${_restaurant.menuItems.length}',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              if (_restaurant.menuItems.isNotEmpty || _isAdmin)
+                                TextButton.icon(
+                                  onPressed: _openAllMenuPage,
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: const Color(0xFFFFD700),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 4,
+                                    ),
+                                  ),
+                                  icon: Text(
+                                    _isAdmin
+                                        ? l10n.manageMenu
+                                        : l10n.viewAllMenu,
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  label: const Icon(
+                                    Icons.arrow_forward_ios_rounded,
+                                    size: 13,
+                                  ),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          if (_restaurant.menuItems.isEmpty)
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(14),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: Text(
+                                l10n.noMenuForRestaurant,
+                                style: const TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            )
+                          else ...[
+                            ..._restaurant.menuItems.take(2).map(
+                                  (item) => Padding(
+                                    padding: const EdgeInsets.only(bottom: 10),
+                                    child: RestaurantMenuHorizontalCard(
+                                      menuItem: item,
+                                      restaurant: _restaurant,
+                                      langCode: langCode,
+                                      onTap: () async {
+                                        await Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (_) =>
+                                                RestaurantMenuDetailPage(
+                                              restaurant: _restaurant,
+                                              menuItem: item,
+                                              isAdminMode: _isAdmin,
+                                            ),
+                                          ),
+                                        );
+                                        if (mounted) {
+                                          context.read<RestaurantBloc>().add(
+                                                FetchRestaurantById(
+                                                  _restaurant.id,
+                                                ),
+                                              );
+                                        }
+                                      },
+                                    ),
+                                  ),
+                                ),
+                            SizedBox(
+                              width: double.infinity,
+                              child: OutlinedButton(
+                                onPressed: _openAllMenuPage,
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: Colors.white,
+                                  side: BorderSide(
+                                    color: Colors.white.withValues(alpha: 0.45),
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 12,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                ),
+                                child: Text(
+                                  _isAdmin
+                                      ? l10n.manageAllMenuWithCount(
+                                          _restaurant.menuItems.length,
+                                        )
+                                      : l10n.viewAllMenuWithCount(
+                                          _restaurant.menuItems.length,
+                                        ),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 13.5,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+
+                          const SizedBox(height: 24),
+                          SizedBox(
+                            width: double.infinity,
+                            height: 50,
+                            child: ElevatedButton(
+                              onPressed: _handleActionButton,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFFF9A8A6),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                elevation: 0,
+                              ),
+                              child: Text(
+                                _actionButtonLabel(l10n),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                        const SizedBox(height: 16),
-                      ],
+                          const SizedBox(height: 16),
+                        ],
+                      ),
                     ),
-                  ),
-                );
-              },
-            ),
-          ],
+                  );
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );

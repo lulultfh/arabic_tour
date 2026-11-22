@@ -15,16 +15,18 @@ import 'package:arabic_tour/ui/restaurant/menu/restaurant_menu_detail_page.dart'
 import 'package:arabic_tour/ui/restaurant/menu/restaurant_menu_form_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class RestaurantMenuListPage extends StatefulWidget {
   final RestaurantModel restaurant;
-  final bool isAdminMode;
+  final bool? isAdminMode;
   final bool isFormDraftMode;
 
   const RestaurantMenuListPage({
     super.key,
     required this.restaurant,
-    this.isAdminMode = false,
+    this.isAdminMode,
     this.isFormDraftMode = false,
   });
 
@@ -35,6 +37,7 @@ class RestaurantMenuListPage extends StatefulWidget {
 class _RestaurantMenuListPageState extends State<RestaurantMenuListPage> {
   final TextEditingController _searchController = TextEditingController();
   late RestaurantModel _restaurant;
+  late bool _canManage;
   final List<String> _removedMenuIds = [];
   String _searchQuery = '';
   String _selectedCategory = 'all';
@@ -66,19 +69,42 @@ class _RestaurantMenuListPageState extends State<RestaurantMenuListPage> {
     ];
   }
 
-  bool _resolveCanManage(BuildContext context) {
-    if (widget.isAdminMode || widget.isFormDraftMode) return true;
-    final authState = context.watch<AuthBloc>().state;
+  bool _checkSyncAdmin() {
+    final authState = context.read<AuthBloc>().state;
     if (authState is Authenticated) {
-      return authState.user.role.trim().toLowerCase() == 'admin';
+      final role = authState.user.role?.trim().toLowerCase();
+      if (role == 'admin') return true;
+      if (role != null && role.isNotEmpty) return false;
     }
-    return false;
+
+    final metaRole = Supabase.instance.client.auth.currentUser
+        ?.userMetadata?['role']
+        ?.toString()
+        .trim()
+        .toLowerCase();
+    return metaRole == 'admin';
+  }
+
+  Future<void> _resolveAdminFromStorage() async {
+    if (_canManage) return;
+    const storage = FlutterSecureStorage();
+    final storedRole =
+        (await storage.read(key: 'user_role'))?.trim().toLowerCase();
+    if (storedRole == 'admin' && mounted) {
+      setState(() => _canManage = true);
+    }
   }
 
   @override
   void initState() {
     super.initState();
     _restaurant = widget.restaurant;
+    _canManage = widget.isFormDraftMode
+        ? true
+        : (widget.isAdminMode ?? _checkSyncAdmin());
+    if (!widget.isFormDraftMode && widget.isAdminMode == null) {
+      _resolveAdminFromStorage();
+    }
   }
 
   @override
@@ -139,6 +165,7 @@ class _RestaurantMenuListPageState extends State<RestaurantMenuListPage> {
     RestaurantMenuItemModel? existingMenu,
     int? targetIndex,
   }) async {
+    if (!_canManage) return;
     final savedMenu = await Navigator.push<RestaurantMenuItemModel>(
       context,
       MaterialPageRoute(
@@ -173,6 +200,7 @@ class _RestaurantMenuListPageState extends State<RestaurantMenuListPage> {
     int index,
     AppLocalizations l10n,
   ) async {
+    if (!_canManage) return;
     final langCode = l10n.localeName;
     final confirmed = await showDialog<bool>(
       context: context,
@@ -226,14 +254,14 @@ class _RestaurantMenuListPageState extends State<RestaurantMenuListPage> {
     );
   }
 
-  void _openMenuDetail(RestaurantMenuItemModel item, bool canManage) {
+  void _openMenuDetail(RestaurantMenuItemModel item) {
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => RestaurantMenuDetailPage(
           restaurant: _restaurant,
           menuItem: item,
-          isAdminMode: canManage && !widget.isFormDraftMode,
+          isAdminMode: _canManage && !widget.isFormDraftMode,
           onBackToRestaurant: () {
             Navigator.of(context)
               ..pop()
@@ -248,7 +276,6 @@ class _RestaurantMenuListPageState extends State<RestaurantMenuListPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final langCode = l10n.localeName;
-    final canManage = _resolveCanManage(context);
     final menus = _filteredMenus(langCode);
     final restaurantName = _restaurant.localizedName(langCode);
 
@@ -321,7 +348,7 @@ class _RestaurantMenuListPageState extends State<RestaurantMenuListPage> {
                 ],
               ),
             ),
-            floatingActionButton: canManage
+            floatingActionButton: _canManage
                 ? FloatingActionButton(
                     onPressed: isSaving ? null : () => _openMenuForm(),
                     backgroundColor: const Color(0xFF7A4341),
@@ -364,7 +391,6 @@ class _RestaurantMenuListPageState extends State<RestaurantMenuListPage> {
                         ],
                       ),
                     ),
-
                     Expanded(
                       child: menus.isEmpty
                           ? Center(
@@ -390,7 +416,7 @@ class _RestaurantMenuListPageState extends State<RestaurantMenuListPage> {
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
-                                      canManage
+                                      _canManage
                                           ? l10n.emptyMenuAdminHint
                                           : l10n.hotelMenuEmpty,
                                       textAlign: TextAlign.center,
@@ -416,14 +442,14 @@ class _RestaurantMenuListPageState extends State<RestaurantMenuListPage> {
                                   menuItem: item,
                                   restaurant: _restaurant,
                                   langCode: langCode,
-                                  onTap: () => _openMenuDetail(item, canManage),
-                                  onEditTap: canManage
+                                  onTap: () => _openMenuDetail(item),
+                                  onEditTap: _canManage
                                       ? () => _openMenuForm(
                                             existingMenu: item,
                                             targetIndex: originalIndex,
                                           )
                                       : null,
-                                  onDeleteTap: canManage
+                                  onDeleteTap: _canManage
                                       ? () => _confirmDeleteMenu(
                                             item,
                                             originalIndex,
@@ -528,14 +554,11 @@ class RestaurantMenuHorizontalCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
-
-              // Detail Kanan
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Baris 1: Nama Menu + Titik Tiga (Edit / Hapus)
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
@@ -627,8 +650,6 @@ class RestaurantMenuHorizontalCard extends StatelessWidget {
                           ),
                       ],
                     ),
-
-                    // Baris 2: Deskripsi Singkat Menu
                     if (description.isNotEmpty) ...[
                       const SizedBox(height: 2),
                       Text(
@@ -641,8 +662,6 @@ class RestaurantMenuHorizontalCard extends StatelessWidget {
                         ),
                       ),
                     ],
-
-                    // Baris 3: Kategori Menu • Status Halal
                     const SizedBox(height: 4),
                     Row(
                       children: [
@@ -683,8 +702,6 @@ class RestaurantMenuHorizontalCard extends StatelessWidget {
                         ],
                       ],
                     ),
-
-                    // Baris 4: Harga & Status Ketersediaan
                     const SizedBox(height: 8),
                     Row(
                       children: [

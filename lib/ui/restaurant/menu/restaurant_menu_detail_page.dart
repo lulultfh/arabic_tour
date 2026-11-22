@@ -1,24 +1,30 @@
+import 'package:arabic_tour/bloc/auth/auth_bloc.dart';
+import 'package:arabic_tour/bloc/auth/auth_state.dart';
 import 'package:arabic_tour/bloc/restaurant/restaurant_bloc.dart';
 import 'package:arabic_tour/bloc/restaurant/restaurant_event.dart';
 import 'package:arabic_tour/bloc/restaurant/restaurant_state.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/data/models/restaurant_menu_item_model.dart';
 import 'package:arabic_tour/data/models/restaurant_model.dart';
+import 'package:arabic_tour/data/models/restaurant_photo_item.dart';
 import 'package:arabic_tour/l10n/app_localizations.dart';
+import 'package:arabic_tour/ui/restaurant/menu/restaurant_menu_form_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class RestaurantMenuDetailPage extends StatefulWidget {
   final RestaurantModel restaurant;
   final RestaurantMenuItemModel menuItem;
-  final bool isAdminMode;
+  final bool? isAdminMode;
   final VoidCallback? onBackToRestaurant;
 
   const RestaurantMenuDetailPage({
     super.key,
     required this.restaurant,
     required this.menuItem,
-    this.isAdminMode = false,
+    this.isAdminMode,
     this.onBackToRestaurant,
   });
 
@@ -30,13 +36,84 @@ class RestaurantMenuDetailPage extends StatefulWidget {
 class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
   late RestaurantModel _restaurant;
   late RestaurantMenuItemModel _menuItem;
+  late bool _isAdmin;
   int _portionCount = 1;
+
+  bool _checkSyncAdmin() {
+    final authState = context.read<AuthBloc>().state;
+    if (authState is Authenticated) {
+      final role = authState.user.role?.trim().toLowerCase();
+      if (role == 'admin') return true;
+      if (role != null && role.isNotEmpty) return false;
+    }
+
+    final metaRole = Supabase.instance.client.auth.currentUser
+        ?.userMetadata?['role']
+        ?.toString()
+        .trim()
+        .toLowerCase();
+    return metaRole == 'admin';
+  }
+
+  Future<void> _resolveAdminFromStorage() async {
+    if (_isAdmin) return;
+    const storage = FlutterSecureStorage();
+    final storedRole =
+        (await storage.read(key: 'user_role'))?.trim().toLowerCase();
+    if (storedRole == 'admin' && mounted) {
+      setState(() => _isAdmin = true);
+    }
+  }
 
   @override
   void initState() {
     super.initState();
     _restaurant = widget.restaurant;
     _menuItem = widget.menuItem;
+    _isAdmin = widget.isAdminMode ?? _checkSyncAdmin();
+    if (widget.isAdminMode == null) {
+      _resolveAdminFromStorage();
+    }
+  }
+
+  Future<void> _onEditMenu() async {
+    if (!_isAdmin) return;
+    final savedMenu = await Navigator.push<RestaurantMenuItemModel>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => RestaurantMenuFormPage(
+          restaurantId: _restaurant.id,
+          existingMenu: _menuItem,
+        ),
+      ),
+    );
+
+    if (savedMenu == null || !mounted) return;
+
+    final updatedMenus = List<RestaurantMenuItemModel>.of(
+      _restaurant.menuItems,
+    );
+    final idx = updatedMenus.indexWhere((m) => m.id == _menuItem.id);
+    if (idx >= 0) {
+      updatedMenus[idx] = savedMenu;
+    }
+
+    setState(() {
+      _menuItem = savedMenu;
+      _restaurant = _restaurant.copyWith(menuItems: updatedMenus);
+    });
+
+    final existingRemotePhotos = _restaurant.media
+        .where((m) => m.mediaType == 'photo' || m.mediaType == 'image')
+        .map(RestaurantPhotoItem.remote)
+        .toList();
+
+    context.read<RestaurantBloc>().add(
+          UpdateRestaurant(
+            _restaurant,
+            photos: existingRemotePhotos,
+          ),
+        );
   }
 
   String _formattedTotalPrice(AppLocalizations l10n) {
@@ -103,6 +180,19 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
             _restaurant = state.restaurant;
             if (updatedItem != null) _menuItem = updatedItem;
           });
+        } else if (state is RestaurantActionSuccess &&
+            ModalRoute.of(context)?.isCurrent == true) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Menu berhasil diperbarui')),
+          );
+          context.read<RestaurantBloc>().add(
+                FetchRestaurantById(_restaurant.id),
+              );
+        } else if (state is RestaurantError &&
+            ModalRoute.of(context)?.isCurrent == true) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(state.message)),
+          );
         }
       },
       child: Scaffold(
@@ -138,11 +228,21 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
                             ),
                           ),
                         ),
-                        const SizedBox(width: 48),
+                        if (_isAdmin)
+                          IconButton(
+                            tooltip: 'Edit Menu',
+                            icon: const Icon(
+                              Icons.edit_outlined,
+                              color: Color(0xFF7A4341),
+                              size: 23,
+                            ),
+                            onPressed: _onEditMenu,
+                          )
+                        else
+                          const SizedBox(width: 48),
                       ],
                     ),
                     const SizedBox(height: 10),
-
                     GestureDetector(
                       onTap: imageUrl != null
                           ? () => _showPhotoPreview(imageUrl)
@@ -178,7 +278,6 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
                       ),
                     ),
                     const SizedBox(height: 22),
-
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       child: Row(
@@ -225,7 +324,6 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
                 ),
               ),
             ),
-
             Expanded(
               child: Container(
                 width: double.infinity,
@@ -327,12 +425,10 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
                             ),
                           ],
                         ),
-
                         Divider(
                           color: Colors.white.withValues(alpha: 0.18),
                           height: 24,
                         ),
-
                         Expanded(
                           child: SingleChildScrollView(
                             child: Column(
@@ -370,15 +466,15 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
                             ),
                           ),
                         ),
-
                         const SizedBox(height: 12),
-
                         Align(
                           alignment: Alignment.centerRight,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
-                              if (_portionCount > 1 && _menuItem.price > 0)
+                              if (!_isAdmin &&
+                                  _portionCount > 1 &&
+                                  _menuItem.price > 0)
                                 Text(
                                   l10n.portionTimesPrice(
                                     _portionCount,
@@ -401,12 +497,10 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
                             ],
                           ),
                         ),
-
                         const SizedBox(height: 16),
-
                         Row(
                           children: [
-                            if (widget.isAdminMode)
+                            if (_isAdmin)
                               Container(
                                 height: 48,
                                 padding: const EdgeInsets.symmetric(

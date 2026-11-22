@@ -3,10 +3,14 @@ import 'package:arabic_tour/bloc/auth/auth_state.dart';
 import 'package:arabic_tour/bloc/destination/destination_bloc.dart';
 import 'package:arabic_tour/bloc/destination/destination_event.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
+import 'package:arabic_tour/data/models/destination_model.dart';
 import 'package:arabic_tour/data/models/hotel_model.dart';
+import 'package:arabic_tour/data/models/restaurant_model.dart';
 import 'package:arabic_tour/data/models/user_model.dart';
 import 'package:arabic_tour/data/repositories/user_repository.dart';
 import 'package:arabic_tour/ui/dashboard_page.dart';
+import 'package:arabic_tour/ui/destination/destination_detail_page.dart';
+import 'package:arabic_tour/ui/destination/destination_form_page.dart';
 import 'package:arabic_tour/ui/destination/destination_page.dart';
 import 'package:arabic_tour/ui/favorite/favorite_page.dart';
 import 'package:arabic_tour/ui/hotel/detail_hotel.dart';
@@ -16,6 +20,8 @@ import 'package:arabic_tour/ui/hotel/home_user_hotel.dart';
 import 'package:arabic_tour/ui/prayer/prayer_page.dart';
 import 'package:arabic_tour/ui/profile/profile_page.dart';
 import 'package:arabic_tour/ui/qibla/qibla_page.dart';
+import 'package:arabic_tour/ui/restaurant/restaurant_detail_page.dart';
+import 'package:arabic_tour/ui/restaurant/restaurant_form_page.dart';
 import 'package:arabic_tour/ui/restaurant/restaurant_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -71,11 +77,24 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     );
   }
 
-  void _openRestaurant() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => const RestaurantPage()),
-    );
+  bool get _isAdminSync {
+    final loadedRole = user?.role?.toLowerCase().trim();
+    if (loadedRole == 'admin') return true;
+    if (loadedRole != null && loadedRole.isNotEmpty) return false;
+
+    final authState = context.read<AuthBloc>().state;
+    if (authState is Authenticated) {
+      final authRole = authState.user.role?.toLowerCase().trim();
+      if (authRole == 'admin') return true;
+      if (authRole != null && authRole.isNotEmpty) return false;
+    }
+
+    final metaRole = Supabase.instance.client.auth.currentUser
+        ?.userMetadata?['role']
+        ?.toString()
+        .toLowerCase()
+        .trim();
+    return metaRole == 'admin';
   }
 
   Future<bool> _resolveIsAdmin() async {
@@ -102,6 +121,73 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     final storedRole =
         (await storage.read(key: 'user_role'))?.toLowerCase().trim();
     return storedRole == 'admin';
+  }
+
+  Future<void> _openDestinationDetail(
+    DestinationModel destination, {
+    required bool isAdmin,
+  }) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => DestinationDetailPage(
+          destination: destination,
+          isAdminMode: isAdmin,
+        ),
+      ),
+    );
+  }
+
+  Future<bool?> _openDestinationForm([DestinationModel? existingDestination]) {
+    return Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => DestinationFormPage(destination: existingDestination),
+      ),
+    );
+  }
+
+  Future<void> _openRestaurantDetail(
+    RestaurantModel restaurant, {
+    required bool isAdmin,
+  }) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => RestaurantDetailPage(
+          restaurant: restaurant,
+          isAdminMode: isAdmin,
+        ),
+      ),
+    );
+  }
+
+  Future<bool?> _openRestaurantForm([RestaurantModel? existingRestaurant]) {
+    return Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => RestaurantFormPage(restaurant: existingRestaurant),
+      ),
+    );
+  }
+
+  Future<void> _openRestaurant() async {
+    final isAdmin = await _resolveIsAdmin();
+    if (!mounted) return;
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => RestaurantPage(
+          isAdminMode: isAdmin,
+          onOpenRestaurantForm: isAdmin ? () => _openRestaurantForm() : null,
+          onRestaurantTap: (restaurant) => _openRestaurantDetail(
+            restaurant,
+            isAdmin: isAdmin,
+          ),
+        ),
+      ),
+    );
   }
 
   void _openHotelDetail(HotelModel hotel) {
@@ -168,11 +254,20 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   }
 
   Widget _buildCurrentPage() {
+    final isAdmin = _isAdminSync;
     switch (currentIndex) {
       case 0:
         return _buildDashboard();
       case 1:
-        return const DestinationPage();
+        return DestinationPage(
+          isAdminMode: isAdmin,
+          onOpenDestinationForm:
+              isAdmin ? () => _openDestinationForm() : null,
+          onDestinationTap: (destination) => _openDestinationDetail(
+            destination,
+            isAdmin: isAdmin,
+          ),
+        );
       case 2:
         return const PrayerPage();
       case 3:

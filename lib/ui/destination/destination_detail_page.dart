@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:arabic_tour/bloc/auth/auth_bloc.dart';
+import 'package:arabic_tour/bloc/auth/auth_state.dart';
 import 'package:arabic_tour/bloc/destination/destination_bloc.dart';
 import 'package:arabic_tour/bloc/destination/destination_event.dart';
 import 'package:arabic_tour/bloc/destination/destination_state.dart';
@@ -17,12 +19,20 @@ import 'package:arabic_tour/ui/destination/destination_form_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart' hide Path;
+import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 
 class DestinationDetailPage extends StatefulWidget {
   final DestinationModel destination;
-  const DestinationDetailPage({super.key, required this.destination});
+  final bool? isAdminMode;
+
+  const DestinationDetailPage({
+    super.key,
+    required this.destination,
+    this.isAdminMode,
+  });
 
   @override
   State<DestinationDetailPage> createState() => _DestinationDetailPageState();
@@ -32,6 +42,7 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
   final MapController _mapController = MapController();
 
   late DestinationModel _destination;
+  late bool _isAdmin;
   LatLng? _userLocation;
   List<OsmRouteOption> _routes = [];
   int _selectedRouteIndex = 0;
@@ -40,10 +51,40 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
   bool _isLiveTracking = false;
   StreamSubscription<Position>? _positionSubscription;
 
+  bool _checkSyncAdmin() {
+    final authState = context.read<AuthBloc>().state;
+    if (authState is Authenticated) {
+      final role = authState.user.role?.trim().toLowerCase();
+      if (role == 'admin') return true;
+      if (role != null && role.isNotEmpty) return false;
+    }
+
+    final metaRole = Supabase.instance.client.auth.currentUser
+        ?.userMetadata?['role']
+        ?.toString()
+        .trim()
+        .toLowerCase();
+    return metaRole == 'admin';
+  }
+
+  Future<void> _resolveAdminFromStorage() async {
+    if (_isAdmin) return;
+    const storage = FlutterSecureStorage();
+    final storedRole =
+        (await storage.read(key: 'user_role'))?.trim().toLowerCase();
+    if (storedRole == 'admin' && mounted) {
+      setState(() => _isAdmin = true);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
     _destination = widget.destination;
+    _isAdmin = widget.isAdminMode ?? _checkSyncAdmin();
+    if (widget.isAdminMode == null) {
+      _resolveAdminFromStorage();
+    }
   }
 
   LatLng get _destinationPoint => LatLng(
@@ -62,6 +103,7 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
   }
 
   Future<void> _onEditDestination() async {
+    if (!_isAdmin) return;
     final isUpdated = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
@@ -78,6 +120,7 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
   }
 
   Future<void> _onDeleteDestination() async {
+    if (!_isAdmin) return;
     final l10n = AppLocalizations.of(context)!;
     final destName = _destination.nameId ?? _destination.nameAr;
 
@@ -109,7 +152,14 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
     var permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied) return null;
+      if (permission == LocationPermission.denied) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(l10n.locationPermissionDenied)),
+          );
+        }
+        return null;
+      }
     }
 
     if (permission == LocationPermission.deniedForever) {
@@ -355,18 +405,34 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
       (bloc) => bloc.state.isFavorite(_destination.id),
     );
 
-    return BlocListener<FavoriteBloc, FavoriteState>(
-      listenWhen: (prev, curr) =>
-          curr.error != null && prev.error != curr.error,
-      listener: (context, state) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              content: Text(AppErrorMessage.from(state.error!, l10n)),
-            ),
-          );
-      },
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<AuthBloc, AuthState>(
+          listener: (context, authState) {
+            if (widget.isAdminMode != null) return;
+            if (authState is Authenticated) {
+              final isAdmin =
+                  authState.user.role?.trim().toLowerCase() == 'admin';
+              if (isAdmin != _isAdmin) {
+                setState(() => _isAdmin = isAdmin);
+              }
+            }
+          },
+        ),
+        BlocListener<FavoriteBloc, FavoriteState>(
+          listenWhen: (prev, curr) =>
+              curr.error != null && prev.error != curr.error,
+          listener: (context, state) {
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(
+                SnackBar(
+                  content: Text(AppErrorMessage.from(state.error!, l10n)),
+                ),
+              );
+          },
+        ),
+      ],
       child: BlocConsumer<DestinationBloc, DestinationState>(
         listener: (context, state) {
           if (ModalRoute.of(context)?.isCurrent != true) return;
@@ -453,72 +519,76 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
                           },
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      CircleAvatar(
-                        backgroundColor: Colors.white,
-                        child: PopupMenuButton<String>(
-                          icon:
-                              const Icon(Icons.more_vert, color: Colors.black87),
-                          color: Colors.white,
-                          elevation: 6,
-                          offset: const Offset(0, 48),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          onSelected: (value) {
-                            if (value == 'edit') {
-                              _onEditDestination();
-                            } else if (value == 'delete') {
-                              _onDeleteDestination();
-                            }
-                          },
-                          itemBuilder: (context) => [
-                            PopupMenuItem<String>(
-                              value: 'edit',
-                              child: Row(
-                                children: [
-                                  const Icon(
-                                    Icons.edit_outlined,
-                                    size: 20,
-                                    color: AppColors.mediumBrown,
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Text(
-                                    l10n.editDestination,
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w500,
-                                      color: Colors.black87,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                      if (_isAdmin) ...[
+                        const SizedBox(width: 8),
+                        CircleAvatar(
+                          backgroundColor: Colors.white,
+                          child: PopupMenuButton<String>(
+                            icon: const Icon(
+                              Icons.more_vert,
+                              color: Colors.black87,
                             ),
-                            const PopupMenuDivider(height: 1),
-                            PopupMenuItem<String>(
-                              value: 'delete',
-                              child: Row(
-                                children: [
-                                  const Icon(
-                                    Icons.delete_outline,
-                                    size: 20,
-                                    color: AppColors.error,
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Text(
-                                    l10n.deleteDestination,
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w500,
+                            color: Colors.white,
+                            elevation: 6,
+                            offset: const Offset(0, 48),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            onSelected: (value) {
+                              if (value == 'edit') {
+                                _onEditDestination();
+                              } else if (value == 'delete') {
+                                _onDeleteDestination();
+                              }
+                            },
+                            itemBuilder: (context) => [
+                              PopupMenuItem<String>(
+                                value: 'edit',
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.edit_outlined,
+                                      size: 20,
+                                      color: AppColors.mediumBrown,
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Text(
+                                      l10n.editDestination,
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w500,
+                                        color: Colors.black87,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const PopupMenuDivider(height: 1),
+                              PopupMenuItem<String>(
+                                value: 'delete',
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.delete_outline,
+                                      size: 20,
                                       color: AppColors.error,
                                     ),
-                                  ),
-                                ],
+                                    const SizedBox(width: 10),
+                                    Text(
+                                      l10n.deleteDestination,
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w500,
+                                        color: AppColors.error,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
                 ),
@@ -527,7 +597,7 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
                   Positioned(
                     top: 44,
                     left: 68,
-                    right: 116,
+                    right: _isAdmin ? 116 : 68,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
