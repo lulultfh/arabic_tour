@@ -511,5 +511,31 @@
     }
   },
   "cancelAction": "Cancel",
-  "deleteAction": "Delete"
+  "deleteAction": "Delete",
+  "logoutConfirmMessage": "Are you sure you want to log out?",
+  "emergency": "Emergency",
+  "roleTraveler": "Traveler",
+  "roleAdmin": "Admin",
+  "guestName": "Tamu",
+  "guestProfileDesc": "Sign in to save favorites and manage your profile.",
+  "personalInfo": "Personal Information",
+  "contactInfo": " Contact",
+  "emailCannotChange": "Email cannot be changed",
+  "deleteContactTitle": "Delete contact?",
+  "confirmDeleteContactContent": "{name} ({phone}) will be deleted.",
+  "@confirmDeleteContactContent": {
+    "placeholders": {
+      "name": {},
+      "phone": {}
+    }
+  },
+  "addContactTooltip": "Add contact",
+  "noEmergencyContacts": "No emergency contacts yet.",
+  "inactiveStatus": "Inactive",
+  "edit": "Edit",
+  "editContact": "Edit Contact",
+  "addContact": "Add Contact",
+  "contactNameIdHint": "Name",
+  "fieldRequired": "This field is required"
+
 }

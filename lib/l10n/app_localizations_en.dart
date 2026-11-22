@@ -1104,4 +1104,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAction => 'Delete';
+
+  @override
+  String get logoutConfirmMessage => 'Are you sure you want to log out?';
+
+  @override
+  String get emergency => 'Emergency';
+
+  @override
+  String get roleTraveler => 'Traveler';
+
+  @override
+  String get roleAdmin => 'Admin';
+
+  @override
+  String get guestName => 'Tamu';
+
+  @override
+  String get guestProfileDesc =>
+      'Sign in to save favorites and manage your profile.';
+
+  @override
+  String get personalInfo => 'Personal Information';
+
+  @override
+  String get contactInfo => ' Contact';
+
+  @override
+  String get emailCannotChange => 'Email cannot be changed';
+
+  @override
+  String get deleteContactTitle => 'Delete contact?';
+
+  @override
+  String confirmDeleteContactContent(Object name, Object phone) {
+    return '$name ($phone) will be deleted.';
+  }
+
+  @override
+  String get addContactTooltip => 'Add contact';
+
+  @override
+  String get noEmergencyContacts => 'No emergency contacts yet.';
+
+  @override
+  String get inactiveStatus => 'Inactive';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get editContact => 'Edit Contact';
+
+  @override
+  String get addContact => 'Add Contact';
+
+  @override
+  String get contactNameIdHint => 'Name';
+
+  @override
+  String get fieldRequired => 'This field is required';
 }

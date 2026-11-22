@@ -491,6 +491,30 @@
     }
   },
   "cancelAction": "Batal",
-  "deleteAction": "Hapus"  
-
+  "deleteAction": "Hapus" ,
+  "logoutConfirmMessage": "Kamu yakin ingin keluar dari akun ini?",
+  "emergency": "Darurat",
+  "roleTraveler": "Traveler",
+  "roleAdmin": "Admin",
+  "guestName": "Tamu",
+  "guestProfileDesc": "Masuk untuk menyimpan favorit dan mengelola profilmu.",
+  "personalInfo": "Informasi Pribadi",
+  "contactInfo": " Kontak",
+  "emailCannotChange": "Email tidak dapat diubah",
+  "deleteContactTitle": "Hapus kontak?",
+  "confirmDeleteContactContent": "{name} ({phone}) akan dihapus.",
+  "@confirmDeleteContactContent": {
+    "placeholders": {
+      "name": {},
+      "phone": {}
+    }
+  },
+  "addContactTooltip": "Tambah kontak",
+  "noEmergencyContacts": "Belum ada kontak darurat.",
+  "inactiveStatus": "Nonaktif",
+  "edit": "Edit",
+  "editContact": "Edit Kontak",
+  "addContact": "Tambah Kontak",
+  "contactNameIdHint": "Nama",
+  "fieldRequired": "Bagian ini wajib diisi"
 }

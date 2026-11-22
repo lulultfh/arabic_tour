@@ -466,6 +466,28 @@
     }
   },
   "cancelAction": "إلغاء",
-  "deleteAction": "حذف"
+  "deleteAction": "حذف",
+  "logoutConfirmMessage": "هل أنت متأكد أنك تريد تسجيل الخروج؟",
+  "emergency": "الطوارئ",
+  "roleTraveler": "مسافر",
+  "roleAdmin": "مشرف",
+  "guestName": "زائر",
+  "guestProfileDesc": "سجّل الدخول لحفظ المفضلة وإدارة ملفك الشخصي.",
+  "deleteContactTitle": "حذف جهة الاتصال؟",
+  "confirmDeleteContactContent": "سيتم حذف {name} ({phone}).",
+  "@confirmDeleteContactContent": {
+    "placeholders": {
+      "name": {},
+      "phone": {}
+    }
+  },
+  "addContactTooltip": "إضافة جهة اتصال",
+  "noEmergencyContacts": "لا توجد جهات اتصال طوارئ بعد.",
+  "inactiveStatus": "غير نشط",
+  "edit": "تعديل",
+    "editContact": "تعديل جهة الاتصال",
+  "addContact": "إضافة جهة اتصال",
+  "contactNameIdHint": "الاسم",
+  "fieldRequired": "هذا الحقل مطلوب"
 
 }

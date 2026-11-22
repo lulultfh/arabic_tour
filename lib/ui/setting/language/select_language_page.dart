@@ -10,8 +10,7 @@ class SelectLanguagePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final currentCode =
-        context.watch<LanguageBloc>().state.locale.languageCode.toLowerCase();
+    final currentCode = context.watch<LanguageBloc>().state.locale.languageCode.toLowerCase();
 
     const languages = [
       {
@@ -35,7 +34,7 @@ class SelectLanguagePage extends StatelessWidget {
     ];
 
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.pageBackground,
       appBar: AppBar(
         backgroundColor: AppColors.white,
         surfaceTintColor: Colors.transparent,

@@ -1100,4 +1100,63 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get deleteAction => 'حذف';
+
+  @override
+  String get logoutConfirmMessage => 'هل أنت متأكد أنك تريد تسجيل الخروج؟';
+
+  @override
+  String get emergency => 'الطوارئ';
+
+  @override
+  String get roleTraveler => 'مسافر';
+
+  @override
+  String get roleAdmin => 'مشرف';
+
+  @override
+  String get guestName => 'زائر';
+
+  @override
+  String get guestProfileDesc => 'سجّل الدخول لحفظ المفضلة وإدارة ملفك الشخصي.';
+
+  @override
+  String get personalInfo => 'Informasi Pribadi';
+
+  @override
+  String get contactInfo => ' Kontak';
+
+  @override
+  String get emailCannotChange => 'Email tidak dapat diubah';
+
+  @override
+  String get deleteContactTitle => 'حذف جهة الاتصال؟';
+
+  @override
+  String confirmDeleteContactContent(Object name, Object phone) {
+    return 'سيتم حذف $name ($phone).';
+  }
+
+  @override
+  String get addContactTooltip => 'إضافة جهة اتصال';
+
+  @override
+  String get noEmergencyContacts => 'لا توجد جهات اتصال طوارئ بعد.';
+
+  @override
+  String get inactiveStatus => 'غير نشط';
+
+  @override
+  String get edit => 'تعديل';
+
+  @override
+  String get editContact => 'تعديل جهة الاتصال';
+
+  @override
+  String get addContact => 'إضافة جهة اتصال';
+
+  @override
+  String get contactNameIdHint => 'الاسم';
+
+  @override
+  String get fieldRequired => 'هذا الحقل مطلوب';
 }

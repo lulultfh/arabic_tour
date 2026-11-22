@@ -1109,4 +1109,64 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get deleteAction => 'Hapus';
+
+  @override
+  String get logoutConfirmMessage => 'Kamu yakin ingin keluar dari akun ini?';
+
+  @override
+  String get emergency => 'Darurat';
+
+  @override
+  String get roleTraveler => 'Traveler';
+
+  @override
+  String get roleAdmin => 'Admin';
+
+  @override
+  String get guestName => 'Tamu';
+
+  @override
+  String get guestProfileDesc =>
+      'Masuk untuk menyimpan favorit dan mengelola profilmu.';
+
+  @override
+  String get personalInfo => 'Informasi Pribadi';
+
+  @override
+  String get contactInfo => ' Kontak';
+
+  @override
+  String get emailCannotChange => 'Email tidak dapat diubah';
+
+  @override
+  String get deleteContactTitle => 'Hapus kontak?';
+
+  @override
+  String confirmDeleteContactContent(Object name, Object phone) {
+    return '$name ($phone) akan dihapus.';
+  }
+
+  @override
+  String get addContactTooltip => 'Tambah kontak';
+
+  @override
+  String get noEmergencyContacts => 'Belum ada kontak darurat.';
+
+  @override
+  String get inactiveStatus => 'Nonaktif';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get editContact => 'Edit Kontak';
+
+  @override
+  String get addContact => 'Tambah Kontak';
+
+  @override
+  String get contactNameIdHint => 'Nama';
+
+  @override
+  String get fieldRequired => 'Bagian ini wajib diisi';
 }

@@ -2115,6 +2115,120 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Hapus'**
   String get deleteAction;
+
+  /// No description provided for @logoutConfirmMessage.
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu yakin ingin keluar dari akun ini?'**
+  String get logoutConfirmMessage;
+
+  /// No description provided for @emergency.
+  ///
+  /// In id, this message translates to:
+  /// **'Darurat'**
+  String get emergency;
+
+  /// No description provided for @roleTraveler.
+  ///
+  /// In id, this message translates to:
+  /// **'Traveler'**
+  String get roleTraveler;
+
+  /// No description provided for @roleAdmin.
+  ///
+  /// In id, this message translates to:
+  /// **'Admin'**
+  String get roleAdmin;
+
+  /// No description provided for @guestName.
+  ///
+  /// In id, this message translates to:
+  /// **'Tamu'**
+  String get guestName;
+
+  /// No description provided for @guestProfileDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk untuk menyimpan favorit dan mengelola profilmu.'**
+  String get guestProfileDesc;
+
+  /// No description provided for @personalInfo.
+  ///
+  /// In id, this message translates to:
+  /// **'Informasi Pribadi'**
+  String get personalInfo;
+
+  /// No description provided for @contactInfo.
+  ///
+  /// In id, this message translates to:
+  /// **' Kontak'**
+  String get contactInfo;
+
+  /// No description provided for @emailCannotChange.
+  ///
+  /// In id, this message translates to:
+  /// **'Email tidak dapat diubah'**
+  String get emailCannotChange;
+
+  /// No description provided for @deleteContactTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus kontak?'**
+  String get deleteContactTitle;
+
+  /// No description provided for @confirmDeleteContactContent.
+  ///
+  /// In id, this message translates to:
+  /// **'{name} ({phone}) akan dihapus.'**
+  String confirmDeleteContactContent(Object name, Object phone);
+
+  /// No description provided for @addContactTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah kontak'**
+  String get addContactTooltip;
+
+  /// No description provided for @noEmergencyContacts.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada kontak darurat.'**
+  String get noEmergencyContacts;
+
+  /// No description provided for @inactiveStatus.
+  ///
+  /// In id, this message translates to:
+  /// **'Nonaktif'**
+  String get inactiveStatus;
+
+  /// No description provided for @edit.
+  ///
+  /// In id, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @editContact.
+  ///
+  /// In id, this message translates to:
+  /// **'Edit Kontak'**
+  String get editContact;
+
+  /// No description provided for @addContact.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah Kontak'**
+  String get addContact;
+
+  /// No description provided for @contactNameIdHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama'**
+  String get contactNameIdHint;
+
+  /// No description provided for @fieldRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Bagian ini wajib diisi'**
+  String get fieldRequired;
 }
 
 class _AppLocalizationsDelegate
