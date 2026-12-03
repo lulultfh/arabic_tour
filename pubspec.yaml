@@ -63,8 +63,8 @@ dependencies:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/logo.png"
-  
+  image_path: "assets/dalili.png"
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -95,6 +95,7 @@ flutter:
     - assets/images/onboarding_halal.png
     - assets/logo.svg
     - assets/logo.png
+    - assets/dalili.png
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
