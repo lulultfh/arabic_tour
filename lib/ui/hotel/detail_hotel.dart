@@ -1047,8 +1047,9 @@ class _HotelOsmDirectionsPageState extends State<_HotelOsmDirectionsPage> {
   }
 
   Future<bool> _ensureLocationPermission() async {
+    final l10n = AppLocalizations.of(context)!;
     if (!await Geolocator.isLocationServiceEnabled()) {
-      _snack('Aktifkan layanan GPS terlebih dahulu.');
+      _snack(l10n.gpsServiceDisabled);
       return false;
     }
 
@@ -1058,7 +1059,7 @@ class _HotelOsmDirectionsPageState extends State<_HotelOsmDirectionsPage> {
     }
     if (permission == LocationPermission.denied ||
         permission == LocationPermission.deniedForever) {
-      _snack('Izin lokasi belum diberikan. Aktifkan di pengaturan perangkat.');
+      _snack(l10n.locationPermissionNotGranted);
       return false;
     }
     return true;
@@ -1483,8 +1484,8 @@ class _HotelOsmDirectionsPageState extends State<_HotelOsmDirectionsPage> {
                                               borderRadius:
                                                   BorderRadius.circular(999),
                                             ),
-                                            child: const Text(
-                                              'Live Tracking',
+                                            child: Text(
+                                              AppLocalizations.of(context)!.liveTracking,
                                               style: TextStyle(
                                                 fontSize: 11,
                                                 fontWeight: FontWeight.w700,
@@ -1586,8 +1587,8 @@ class _HotelOsmDirectionsPageState extends State<_HotelOsmDirectionsPage> {
                               ),
                               label: Text(
                                 _isLiveTracking
-                                    ? 'Hentikan Tracking'
-                                    : 'Mulai Tracking',
+                                    ? AppLocalizations.of(context)!.stopTracking
+                                    : AppLocalizations.of(context)!.startTracking,
                                 style: const TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w700,

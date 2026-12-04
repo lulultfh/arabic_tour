@@ -264,10 +264,11 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
       l10n,
       _destination.destinationType,
     );
-    final openingStatus =
-        (_destination.openingHours['status'] ?? '').toString().trim().isNotEmpty
-        ? _destination.openingHours['status'].toString().trim()
-        : l10n.openNowStatus;
+    final openingStatus = _openingHoursText(
+      l10n,
+      _destination.openingHours,
+      lang,
+    );
     final priceBadgeText = _destination.ticketPrice > 0
         ? CurrencyHelper.formatRupiah(_destination.ticketPrice)
         : l10n.freePrice;
@@ -739,8 +740,7 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
                                           child: _FacilityCard(
                                             icon: Icons.mosque_outlined,
                                             title: l10n.facilityPrayerRoom,
-                                            subtitle:
-                                                'Tersedia area ibadah untuk pengunjung muslim',
+                                            subtitle: l10n.visitorPrayerAreaAvailable,
                                           ),
                                         ),
                                         const SizedBox(width: 12),
@@ -749,7 +749,7 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
                                             icon: Icons.local_parking_outlined,
                                             title: l10n.facilityParkingArea,
                                             subtitle:
-                                                '${l10n.facilityRestaurant} & area parkir tersedia',
+                                                l10n.restaurantAndParkingAvailable,
                                           ),
                                         ),
                                       ],
@@ -1465,8 +1465,8 @@ class _DestinationOsmDirectionsPageState
                                               borderRadius:
                                                   BorderRadius.circular(999),
                                             ),
-                                            child: const Text(
-                                              'Live Tracking',
+                                            child: Text(
+                                              AppLocalizations.of(context)!.liveTracking,
                                               style: TextStyle(
                                                 fontSize: 11,
                                                 fontWeight: FontWeight.w700,
@@ -1568,8 +1568,8 @@ class _DestinationOsmDirectionsPageState
                               ),
                               label: Text(
                                 _isLiveTracking
-                                    ? 'Hentikan Tracking'
-                                    : 'Mulai Tracking',
+                                    ? AppLocalizations.of(context)!.stopTracking
+                                    : AppLocalizations.of(context)!.startTracking,
                                 style: const TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w700,
@@ -1691,4 +1691,47 @@ class _FacilityCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Teks jam buka sesuai bahasa aktif. Data baru disusun ulang dari field
+/// terstruktur (days, open, close); data lama hanya punya `status` dan
+/// tetap ditampilkan apa adanya.
+String _openingHoursText(
+  AppLocalizations l10n,
+  Map<String, dynamic> hours,
+  String langCode,
+) {
+  if (hours['is_24_hours'] == true) return l10n.hours24;
+
+  final days = hours['days']?.toString();
+  final open = hours['open']?.toString();
+  final close = hours['close']?.toString();
+  if (days == null || open == null || close == null) {
+    final status = (hours['status'] ?? '').toString().trim();
+    if (status.isEmpty) return l10n.openNowStatus;
+    if (status.toLowerCase() == '24 jam') return l10n.hours24;
+    return status;
+  }
+
+  // Nilai hari disimpan dalam bahasa Indonesia di database; diterjemahkan di sini.
+  final dayLabel = switch (days) {
+    'Setiap Hari' => l10n.everyDay,
+    'Senin - Minggu' => l10n.mondayToSunday,
+    'Senin - Jumat' => l10n.mondayToFriday,
+    'Sabtu - Minggu' => l10n.saturdayToSunday,
+    _ => days,
+  };
+  return '$dayLabel (${_localizeDigits(open, langCode)} - '
+      '${_localizeDigits(close, langCode)})';
+}
+
+/// Arab memakai angka Arab-Timur (٠-٩), bahasa lain memakai angka Latin.
+String _localizeDigits(String text, String langCode) {
+  if (langCode != 'ar') return text;
+  const western = '0123456789';
+  const arabic = '٠١٢٣٤٥٦٧٨٩';
+  return text.split('').map((c) {
+    final i = western.indexOf(c);
+    return i >= 0 ? arabic[i] : c;
+  }).join();
 }

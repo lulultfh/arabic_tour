@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:arabic_tour/bloc/language/language_bloc.dart';
 import 'package:arabic_tour/bloc/mosque/mosque_bloc.dart';
 import 'package:arabic_tour/bloc/mosque/mosque_event.dart';
 import 'package:arabic_tour/bloc/mosque/mosque_state.dart';
@@ -10,6 +11,26 @@ import 'package:arabic_tour/data/repositories/mosque_repository.dart';
 import 'package:arabic_tour/ui/mosque/mosque_detail_page.dart';
 import 'package:arabic_tour/ui/mosque/mosque_search_page.dart';
 import 'package:arabic_tour/l10n/app_localizations.dart';
+
+/// Menerjemahkan jenis pesan masjid dari bloc ke teks sesuai bahasa aktif.
+String mosqueMessageText(
+  AppLocalizations l10n,
+  MosqueMessage kind, {
+  int count = 0,
+}) {
+  return switch (kind) {
+    MosqueMessage.addSuccess => l10n.mosqueAddSuccess,
+    MosqueMessage.addFailed => l10n.mosqueAddFailed,
+    MosqueMessage.updateSuccess => l10n.mosqueUpdateSuccess,
+    MosqueMessage.updateFailed => l10n.mosqueUpdateFailed,
+    MosqueMessage.deleteSuccess => l10n.mosqueDeleteSuccess,
+    MosqueMessage.deleteFailed => l10n.mosqueDeleteFailed,
+    MosqueMessage.deleteMultipleSuccess => l10n.mosquesDeleteSuccess(count),
+    MosqueMessage.fetchFailed => l10n.mosqueFetchFailed,
+    MosqueMessage.loadMoreFailed => l10n.mosqueLoadMoreFailed,
+    MosqueMessage.searchFailed => l10n.mosqueSearchFailed,
+  };
+}
 
 /// Halaman masjid untuk admin ("Kelola Masjid": tambah, pilih, hapus) dan
 /// user ("Cari Masjid": hanya melihat masjid aktif).
@@ -47,12 +68,15 @@ class _MosqueManageViewState extends State<_MosqueManageView> {
 
   bool get _isSelectionMode => _selectedIds.isNotEmpty;
 
-  List<MosqueModel> get _visible {
+  List<MosqueModel> _visible(String langCode) {
     if (_query.isEmpty) return _all;
     final q = _query.toLowerCase();
     return _all
         .where((m) =>
-            m.displayName.toLowerCase().contains(q) ||
+            m.localizedName(langCode).toLowerCase().contains(q) ||
+            m.nameAr.toLowerCase().contains(q) ||
+            (m.nameEn ?? '').toLowerCase().contains(q) ||
+            (m.nameId ?? '').toLowerCase().contains(q) ||
             m.city.toLowerCase().contains(q) ||
             m.country.toLowerCase().contains(q))
         .toList();
@@ -72,11 +96,15 @@ class _MosqueManageViewState extends State<_MosqueManageView> {
       });
     } else if (state is MosqueActionSuccess) {
       setState(() => _selectedIds.clear());
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(state.message)));
+      final l10n = AppLocalizations.of(context)!;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(mosqueMessageText(l10n, state.kind, count: state.count)),
+      ));
     } else if (state is MosqueError) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(state.message)));
+      final l10n = AppLocalizations.of(context)!;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(mosqueMessageText(l10n, state.kind)),
+      ));
     }
   }
 
@@ -146,7 +174,9 @@ class _MosqueManageViewState extends State<_MosqueManageView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final bloc = context.read<MosqueBloc>();
-    final visible = _visible;
+    final langCode =
+        context.watch<LanguageBloc>().state.locale.languageCode.toLowerCase();
+    final visible = _visible(langCode);
     final showLoadMore = _query.isEmpty && _hasMore;
     // Dua card per baris
     final rowCount = (visible.length + 1) ~/ 2;
@@ -220,7 +250,7 @@ class _MosqueManageViewState extends State<_MosqueManageView> {
                         ? Center(
                             child: Text(
                               state is MosqueError
-                                  ? state.message
+                                  ? mosqueMessageText(l10n, state.kind)
                                   : l10n.noMosquesSaved,
                               textAlign: TextAlign.center,
                             ),

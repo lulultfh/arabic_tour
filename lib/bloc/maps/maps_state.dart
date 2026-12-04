@@ -27,12 +27,16 @@ class MapsLoadSuccess extends MapsState {
   List<Object?> get props => [userLocation, markers, places, cityName];
 }
 
+/// Jenis kegagalan yang teksnya diterjemahkan di UI. Null = pakai errorMessage.
+enum MapsFailureReason { osmSearchFailed, nearbySearchFailed }
+
 class MapsLoadFailure extends MapsState {
   final String errorMessage;
-  const MapsLoadFailure(this.errorMessage);
+  final MapsFailureReason? reason;
+  const MapsLoadFailure(this.errorMessage, {this.reason});
 
   @override
-  List<Object?> get props => [errorMessage];
+  List<Object?> get props => [errorMessage, reason];
 }
 
 class MapsOsmMosquesLoaded extends MapsState {

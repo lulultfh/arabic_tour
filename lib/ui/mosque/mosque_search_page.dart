@@ -4,6 +4,7 @@ import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/core/widget/mosque_card.dart';
 import 'package:arabic_tour/data/models/mosque.dart';
 import 'package:arabic_tour/data/models/osm_mosque.dart';
+import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:arabic_tour/data/repositories/maps_repository.dart';
 import 'package:arabic_tour/ui/mosque/mosque_detail_page.dart';
 import 'package:arabic_tour/ui/mosque/mosque_form_page.dart';
@@ -59,6 +60,16 @@ class _MosqueSearchViewState extends State<_MosqueSearchView> {
     context.read<MapsBloc>().add(const SearchNearbyOsmMosques());
   }
 
+  /// Teks kegagalan pencarian sesuai bahasa aktif. Jenis yang tidak dikenal
+  /// memakai pesan dari bloc apa adanya.
+  String _failureText(AppLocalizations l10n, MapsLoadFailure state) {
+    return switch (state.reason) {
+      MapsFailureReason.osmSearchFailed => l10n.mapsOsmMosqueSearchFailed,
+      MapsFailureReason.nearbySearchFailed => l10n.mapsNearbyMosqueSearchFailed,
+      null => state.errorMessage,
+    };
+  }
+
   /// Buka form dengan data dari OSM. Alamat, kota, provinsi, negara yang
   /// kosong diisi dari reverse geocoding koordinat masjid.
   Future<void> _pick(OsmMosque item) async {
@@ -78,8 +89,8 @@ class _MosqueSearchViewState extends State<_MosqueSearchView> {
       );
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Alamat otomatis gagal diambil, lengkapi manual.'),
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(AppLocalizations.of(context)!.automaticAddressFailed),
         ));
       }
     }
@@ -118,6 +129,7 @@ class _MosqueSearchViewState extends State<_MosqueSearchView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.pageBackground,
       appBar: AppBar(
@@ -125,10 +137,10 @@ class _MosqueSearchViewState extends State<_MosqueSearchView> {
         foregroundColor: AppColors.white,
         elevation: 0,
         scrolledUnderElevation: 0,
-        title: const Text('Cari Masjid'),
+        title: Text(l10n.searchMosques),
         actions: [
           IconButton(
-            tooltip: 'Input manual',
+            tooltip: l10n.manualInputTooltip,
             icon: const Icon(Icons.add),
             onPressed: () => _openForm(),
           ),
@@ -151,7 +163,7 @@ class _MosqueSearchViewState extends State<_MosqueSearchView> {
                     ),
                     onPressed: _searchNearby,
                     icon: const Icon(Icons.my_location),
-                    label: const Text('Cari masjid terdekat dari lokasi saya'),
+                    label: Text(l10n.searchNearestMosque),
                   ),
                 ),
               ),
@@ -167,7 +179,7 @@ class _MosqueSearchViewState extends State<_MosqueSearchView> {
                       return Padding(
                         padding: const EdgeInsets.all(16),
                         child: Text(
-                          state.errorMessage,
+                          _failureText(l10n, state),
                           style: const TextStyle(color: AppColors.error),
                         ),
                       );
@@ -181,12 +193,11 @@ class _MosqueSearchViewState extends State<_MosqueSearchView> {
                       );
                     }
 
-                    return const Center(
+                    return Center(
                       child: Padding(
-                        padding: EdgeInsets.all(24),
+                        padding: const EdgeInsets.all(24),
                         child: Text(
-                          'Cari masjid terdekat dari lokasi Anda, atau ketik nama kota.\n'
-                          'Data dari OpenStreetMap. Tekan + untuk input manual.',
+                          l10n.mosqueSearchInstructions,
                           textAlign: TextAlign.center,
                         ),
                       ),
@@ -223,8 +234,8 @@ class _ResultView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (results.isEmpty) {
-      return const Center(
-        child: Text('Tidak ada masjid ditemukan di area ini.'),
+      return Center(
+        child: Text(AppLocalizations.of(context)!.noNearbyMosques),
       );
     }
 

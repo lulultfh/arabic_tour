@@ -52,6 +52,25 @@ class MosqueModel {
     return nameAr;
   }
 
+  /// Nama sesuai bahasa aplikasi aktif ('ar', 'en', 'id'), dengan fallback
+  /// ke bahasa lain jika nama di bahasa tersebut kosong.
+  String localizedName(String langCode) {
+    if (langCode == 'ar' && nameAr.trim().isNotEmpty) return nameAr;
+    if (langCode == 'en' && (nameEn ?? '').trim().isNotEmpty) return nameEn!;
+    if ((nameId ?? '').trim().isNotEmpty) return nameId!;
+    if ((nameEn ?? '').trim().isNotEmpty) return nameEn!;
+    return nameAr.trim().isNotEmpty ? nameAr : '-';
+  }
+
+  /// Deskripsi sesuai bahasa aplikasi aktif, null jika tidak ada sama sekali.
+  String? localizedDescription(String langCode) {
+    String? pick(String? s) =>
+        (s == null || s.trim().isEmpty) ? null : s;
+    if (langCode == 'ar') return pick(descriptionAr) ?? pick(descriptionEn) ?? pick(descriptionId);
+    if (langCode == 'en') return pick(descriptionEn) ?? pick(descriptionId) ?? pick(descriptionAr);
+    return pick(descriptionId) ?? pick(descriptionEn) ?? pick(descriptionAr);
+  }
+
   factory MosqueModel.fromJson(Map<String, dynamic> json) {
     return MosqueModel(
       id: json['id'],

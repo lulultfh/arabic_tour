@@ -8,6 +8,7 @@ import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/core/widget/custom_button.dart';
 import 'package:arabic_tour/core/widget/custom_textfield.dart';
 import 'package:arabic_tour/data/models/mosque.dart';
+import 'package:arabic_tour/ui/mosque/mosque_manage_page.dart';
 import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:arabic_tour/ui/destination/location_picker_page.dart';
 import 'package:latlong2/latlong.dart';
@@ -242,7 +243,7 @@ class _MosqueFormPageState extends State<MosqueFormPage> {
         } else if (state is MosqueError) {
           setState(() => _isSaving = false);
           ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(state.message)));
+              .showSnackBar(SnackBar(content: Text(mosqueMessageText(l10n, state.kind))));
         }
       },
       child: Scaffold(

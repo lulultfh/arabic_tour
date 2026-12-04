@@ -1690,6 +1690,24 @@ abstract class AppLocalizations {
   /// **'Mulai Tracking'**
   String get startTracking;
 
+  /// No description provided for @restaurantAndParkingAvailable.
+  ///
+  /// In id, this message translates to:
+  /// **'Restoran & area parkir tersedia'**
+  String get restaurantAndParkingAvailable;
+
+  /// No description provided for @liveTracking.
+  ///
+  /// In id, this message translates to:
+  /// **'Live Tracking'**
+  String get liveTracking;
+
+  /// No description provided for @locationPermissionNotGranted.
+  ///
+  /// In id, this message translates to:
+  /// **'Izin lokasi belum diberikan. Aktifkan di pengaturan perangkat.'**
+  String get locationPermissionNotGranted;
+
   /// No description provided for @roadRoute.
   ///
   /// In id, this message translates to:
@@ -2829,6 +2847,84 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Cari Masjid'**
   String get searchMosques;
+
+  /// No description provided for @manualInputTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Input manual'**
+  String get manualInputTooltip;
+
+  /// No description provided for @mosqueFetchFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal mengambil data masjid.'**
+  String get mosqueFetchFailed;
+
+  /// No description provided for @mosqueLoadMoreFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat lebih banyak masjid.'**
+  String get mosqueLoadMoreFailed;
+
+  /// No description provided for @mosqueSearchFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Pencarian masjid gagal.'**
+  String get mosqueSearchFailed;
+
+  /// No description provided for @mosqueAddSuccess.
+  ///
+  /// In id, this message translates to:
+  /// **'Masjid berhasil ditambahkan'**
+  String get mosqueAddSuccess;
+
+  /// No description provided for @mosqueAddFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal menambah masjid.'**
+  String get mosqueAddFailed;
+
+  /// No description provided for @mosqueUpdateSuccess.
+  ///
+  /// In id, this message translates to:
+  /// **'Masjid berhasil diperbarui'**
+  String get mosqueUpdateSuccess;
+
+  /// No description provided for @mosqueUpdateFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memperbarui masjid.'**
+  String get mosqueUpdateFailed;
+
+  /// No description provided for @mosqueDeleteSuccess.
+  ///
+  /// In id, this message translates to:
+  /// **'Masjid berhasil dihapus'**
+  String get mosqueDeleteSuccess;
+
+  /// No description provided for @mosqueDeleteFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal menghapus masjid.'**
+  String get mosqueDeleteFailed;
+
+  /// No description provided for @mosquesDeleteSuccess.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} masjid berhasil dihapus'**
+  String mosquesDeleteSuccess(int count);
+
+  /// No description provided for @mapsOsmMosqueSearchFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal mencari masjid di OpenStreetMap.'**
+  String get mapsOsmMosqueSearchFailed;
+
+  /// No description provided for @mapsNearbyMosqueSearchFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal mencari masjid terdekat.'**
+  String get mapsNearbyMosqueSearchFailed;
 
   /// No description provided for @addMosque.
   ///

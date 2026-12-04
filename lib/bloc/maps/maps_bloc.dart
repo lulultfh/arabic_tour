@@ -34,7 +34,10 @@ class MapsBloc extends Bloc<MapsEvent, MapsState> {
       );
       emit(MapsOsmMosquesLoaded(center: result.center, mosques: result.mosques));
     } catch (e) {
-      emit(MapsLoadFailure('Gagal mencari masjid di OpenStreetMap: $e'));
+      emit(const MapsLoadFailure(
+        'Gagal mencari masjid di OpenStreetMap.',
+        reason: MapsFailureReason.osmSearchFailed,
+      ));
     }
   }
 
@@ -50,7 +53,10 @@ class MapsBloc extends Bloc<MapsEvent, MapsState> {
       );
       emit(MapsOsmMosquesLoaded(center: result.center, mosques: result.mosques));
     } catch (e) {
-      emit(MapsLoadFailure('Gagal mencari masjid terdekat: $e'));
+      emit(const MapsLoadFailure(
+        'Gagal mencari masjid terdekat.',
+        reason: MapsFailureReason.nearbySearchFailed,
+      ));
     }
   }
 

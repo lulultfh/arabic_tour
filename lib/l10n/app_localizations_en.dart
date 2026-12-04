@@ -866,6 +866,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startTracking => 'Start Tracking';
 
   @override
+  String get restaurantAndParkingAvailable =>
+      'Restaurant & parking area available';
+
+  @override
+  String get liveTracking => 'Live Tracking';
+
+  @override
+  String get locationPermissionNotGranted =>
+      'Location permission has not been granted. Turn it on in device settings.';
+
+  @override
   String get roadRoute => 'Road Route';
 
   @override
@@ -1508,6 +1519,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchMosques => 'Search Mosques';
+
+  @override
+  String get manualInputTooltip => 'Manual input';
+
+  @override
+  String get mosqueFetchFailed => 'Failed to load mosques.';
+
+  @override
+  String get mosqueLoadMoreFailed => 'Failed to load more mosques.';
+
+  @override
+  String get mosqueSearchFailed => 'Mosque search failed.';
+
+  @override
+  String get mosqueAddSuccess => 'Mosque added successfully.';
+
+  @override
+  String get mosqueAddFailed => 'Failed to add mosque.';
+
+  @override
+  String get mosqueUpdateSuccess => 'Mosque updated successfully.';
+
+  @override
+  String get mosqueUpdateFailed => 'Failed to update mosque.';
+
+  @override
+  String get mosqueDeleteSuccess => 'Mosque deleted successfully.';
+
+  @override
+  String get mosqueDeleteFailed => 'Failed to delete mosque.';
+
+  @override
+  String mosquesDeleteSuccess(int count) {
+    return '$count mosques deleted successfully.';
+  }
+
+  @override
+  String get mapsOsmMosqueSearchFailed =>
+      'Failed to search mosques on OpenStreetMap.';
+
+  @override
+  String get mapsNearbyMosqueSearchFailed => 'Failed to find nearby mosques.';
 
   @override
   String get addMosque => 'Add Mosque';

@@ -25,18 +25,35 @@ class MosqueLoaded extends MosqueState {
   List<Object?> get props => [mosques, hasMore, currentPage];
 }
 
+/// Jenis pesan untuk aksi masjid. Teksnya diterjemahkan di UI
+/// (lihat core/helper/mosque_message_helper.dart), bukan di bloc.
+enum MosqueMessage {
+  addSuccess,
+  addFailed,
+  updateSuccess,
+  updateFailed,
+  deleteSuccess,
+  deleteFailed,
+  deleteMultipleSuccess,
+  fetchFailed,
+  loadMoreFailed,
+  searchFailed,
+}
+
 class MosqueActionSuccess extends MosqueState {
-  final String message;
-  MosqueActionSuccess(this.message);
+  final MosqueMessage kind;
+  /// Jumlah item, dipakai untuk pesan hapus banyak.
+  final int count;
+  MosqueActionSuccess(this.kind, {this.count = 0});
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [kind, count];
 }
 
 class MosqueError extends MosqueState {
-  final String message;
-  MosqueError(this.message);
+  final MosqueMessage kind;
+  MosqueError(this.kind);
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [kind];
 }

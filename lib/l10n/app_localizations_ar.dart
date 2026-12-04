@@ -862,6 +862,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get startTracking => 'بدء التتبع';
 
   @override
+  String get restaurantAndParkingAvailable =>
+      'المطعم ومنطقة وقوف السيارات متوفران';
+
+  @override
+  String get liveTracking => 'التتبع المباشر';
+
+  @override
+  String get locationPermissionNotGranted =>
+      'لم يتم منح إذن الموقع بعد. فعّله من إعدادات الجهاز.';
+
+  @override
   String get roadRoute => 'مسار الطريق';
 
   @override
@@ -1500,6 +1511,48 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get searchMosques => 'البحث عن المساجد';
+
+  @override
+  String get manualInputTooltip => 'إدخال يدوي';
+
+  @override
+  String get mosqueFetchFailed => 'تعذر تحميل بيانات المساجد.';
+
+  @override
+  String get mosqueLoadMoreFailed => 'تعذر تحميل المزيد من المساجد.';
+
+  @override
+  String get mosqueSearchFailed => 'فشل البحث عن المساجد.';
+
+  @override
+  String get mosqueAddSuccess => 'تمت إضافة المسجد بنجاح.';
+
+  @override
+  String get mosqueAddFailed => 'تعذر إضافة المسجد.';
+
+  @override
+  String get mosqueUpdateSuccess => 'تم تحديث المسجد بنجاح.';
+
+  @override
+  String get mosqueUpdateFailed => 'تعذر تحديث المسجد.';
+
+  @override
+  String get mosqueDeleteSuccess => 'تم حذف المسجد بنجاح.';
+
+  @override
+  String get mosqueDeleteFailed => 'تعذر حذف المسجد.';
+
+  @override
+  String mosquesDeleteSuccess(int count) {
+    return 'تم حذف $count من المساجد بنجاح.';
+  }
+
+  @override
+  String get mapsOsmMosqueSearchFailed =>
+      'تعذر البحث عن المساجد في OpenStreetMap.';
+
+  @override
+  String get mapsNearbyMosqueSearchFailed => 'تعذر البحث عن المساجد القريبة.';
 
   @override
   String get addMosque => 'إضافة مسجد';

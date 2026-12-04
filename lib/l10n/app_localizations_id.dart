@@ -870,6 +870,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get startTracking => 'Mulai Tracking';
 
   @override
+  String get restaurantAndParkingAvailable => 'Restoran & area parkir tersedia';
+
+  @override
+  String get liveTracking => 'Live Tracking';
+
+  @override
+  String get locationPermissionNotGranted =>
+      'Izin lokasi belum diberikan. Aktifkan di pengaturan perangkat.';
+
+  @override
   String get roadRoute => 'Rute Jalan';
 
   @override
@@ -1516,6 +1526,48 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get searchMosques => 'Cari Masjid';
+
+  @override
+  String get manualInputTooltip => 'Input manual';
+
+  @override
+  String get mosqueFetchFailed => 'Gagal mengambil data masjid.';
+
+  @override
+  String get mosqueLoadMoreFailed => 'Gagal memuat lebih banyak masjid.';
+
+  @override
+  String get mosqueSearchFailed => 'Pencarian masjid gagal.';
+
+  @override
+  String get mosqueAddSuccess => 'Masjid berhasil ditambahkan';
+
+  @override
+  String get mosqueAddFailed => 'Gagal menambah masjid.';
+
+  @override
+  String get mosqueUpdateSuccess => 'Masjid berhasil diperbarui';
+
+  @override
+  String get mosqueUpdateFailed => 'Gagal memperbarui masjid.';
+
+  @override
+  String get mosqueDeleteSuccess => 'Masjid berhasil dihapus';
+
+  @override
+  String get mosqueDeleteFailed => 'Gagal menghapus masjid.';
+
+  @override
+  String mosquesDeleteSuccess(int count) {
+    return '$count masjid berhasil dihapus';
+  }
+
+  @override
+  String get mapsOsmMosqueSearchFailed =>
+      'Gagal mencari masjid di OpenStreetMap.';
+
+  @override
+  String get mapsNearbyMosqueSearchFailed => 'Gagal mencari masjid terdekat.';
 
   @override
   String get addMosque => 'Tambah Masjid';

@@ -892,7 +892,7 @@ class _RestaurantMenuShowcaseSection extends StatelessWidget {
                     Text(
                       menuItems.isEmpty
                           ? l10n.noMenuForRestaurant
-                          : 'Pilihan hidangan halal & favorit pengunjung',
+                          : l10n.restaurantMenuTagline,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontSize: 12, color: _textMuted),
@@ -1579,8 +1579,8 @@ class _RestaurantOsmDirectionsPageState
                                               borderRadius:
                                                   BorderRadius.circular(999),
                                             ),
-                                            child: const Text(
-                                              'Live Tracking',
+                                            child: Text(
+                                                AppLocalizations.of(context)!.liveTracking,
                                               style: TextStyle(
                                                 fontSize: 11,
                                                 fontWeight: FontWeight.w700,
@@ -1682,8 +1682,8 @@ class _RestaurantOsmDirectionsPageState
                               ),
                               label: Text(
                                 _isLiveTracking
-                                    ? 'Hentikan Tracking'
-                                    : 'Mulai Tracking',
+                                    ? AppLocalizations.of(context)!.stopTracking
+                                    : AppLocalizations.of(context)!.startTracking,
                                 style: const TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w700,

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:arabic_tour/bloc/language/language_bloc.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/data/models/mosque.dart';
 import 'package:arabic_tour/l10n/app_localizations.dart';
@@ -26,6 +28,8 @@ class MosqueCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final langCode =
+        context.watch<LanguageBloc>().state.locale.languageCode.toLowerCase();
     final location = [mosque.city, mosque.country]
         .where((s) => s.isNotEmpty)
         .join(', ');
@@ -95,7 +99,7 @@ class MosqueCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  mosque.displayName,
+                  mosque.localizedName(langCode),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(

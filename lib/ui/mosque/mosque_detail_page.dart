@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart' hide Path;
+import 'package:arabic_tour/bloc/language/language_bloc.dart';
 import 'package:arabic_tour/bloc/mosque/mosque_bloc.dart';
 import 'package:arabic_tour/core/helper/prayer_time_resolver.dart';
 import 'package:arabic_tour/core/services/osm_routing_service.dart';
@@ -501,8 +502,9 @@ class _MosqueDetailPageState extends State<MosqueDetailPage> {
     AppLocalizations l10n,
   ) {
     final m = _mosque;
-    final hasDescription =
-        m.descriptionId != null && m.descriptionId!.isNotEmpty;
+    final langCode =
+        context.watch<LanguageBloc>().state.locale.languageCode.toLowerCase();
+    final description = m.localizedDescription(langCode);
 
     return Container(
       decoration: const BoxDecoration(
@@ -528,21 +530,15 @@ class _MosqueDetailPageState extends State<MosqueDetailPage> {
           ),
           const SizedBox(height: 16),
           Text(
-            m.displayName,
+            m.localizedName(langCode),
+            textDirection:
+                langCode == 'ar' ? TextDirection.rtl : TextDirection.ltr,
             style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
               color: AppColors.darkOlive,
             ),
           ),
-          if (m.nameAr.isNotEmpty) ...[
-            const SizedBox(height: 2),
-            Text(
-              m.nameAr,
-              textDirection: TextDirection.rtl,
-              style: const TextStyle(fontSize: 16, color: AppColors.mediumBrown),
-            ),
-          ],
           const SizedBox(height: 4),
           Text(
             [m.city, m.country].where((s) => s.isNotEmpty).join(', '),
@@ -598,7 +594,7 @@ class _MosqueDetailPageState extends State<MosqueDetailPage> {
             _infoRow(Icons.map_outlined, _orDash(m.province)),
             _infoRow(Icons.public_outlined, _orDash(m.country)),
           ]),
-          if (hasDescription) ...[
+          if (description != null) ...[
             const SizedBox(height: 20),
             _sectionTitle(l10n.aboutSectionTitle),
             const SizedBox(height: 10),
@@ -606,7 +602,9 @@ class _MosqueDetailPageState extends State<MosqueDetailPage> {
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: Text(
-                  m.descriptionId!,
+                  description,
+                  textDirection:
+                      langCode == 'ar' ? TextDirection.rtl : TextDirection.ltr,
                   style: const TextStyle(fontSize: 14, height: 1.5, color: Colors.black87),
                 ),
               ),
