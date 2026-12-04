@@ -714,7 +714,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get typeGeneralDestination => 'وجهة عامة';
 
   @override
-  String get typeAttraction => 'معلم سياحي';
+  String get typeAttraction => 'مرشد سياحي';
 
   @override
   String get typeCultural => 'ثقافة وتاريخ';
