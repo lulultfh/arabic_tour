@@ -6,6 +6,7 @@ import 'package:arabic_tour/bloc/restaurant/restaurant_bloc.dart';
 import 'package:arabic_tour/bloc/restaurant/restaurant_event.dart';
 import 'package:arabic_tour/bloc/restaurant/restaurant_state.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
+import 'package:arabic_tour/core/helper/restaurant_display_helper.dart';
 import 'package:arabic_tour/core/widget/custom_filter_dropdown.dart';
 import 'package:arabic_tour/core/widget/search_bar.dart';
 import 'package:arabic_tour/data/models/restaurant_menu_item_model.dart';
@@ -49,7 +50,7 @@ class _RestaurantMenuListPageState extends State<RestaurantMenuListPage> {
     return [
       FilterDropdownOption(
         value: 'all',
-        label: 'All',
+        label: l10n.allLabel,
         icon: Icons.apps_rounded,
       ),
       FilterDropdownOption(
@@ -531,6 +532,7 @@ class RestaurantMenuHorizontalCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final halalLabel = localizedHalalLabel(restaurant, l10n);
     final description = menuItem.localizedDescription(langCode);
     final isAvailable = menuItem.isAvailable;
     final hasActions = onEditTap != null || onDeleteTap != null;
@@ -680,7 +682,7 @@ class RestaurantMenuHorizontalCard extends StatelessWidget {
                             color: AppColors.forestGreen,
                           ),
                         ),
-                        if (restaurant.halalLabel.isNotEmpty) ...[
+                        if (halalLabel.isNotEmpty) ...[
                           const Text(
                             '  •  ',
                             style: TextStyle(
@@ -690,7 +692,7 @@ class RestaurantMenuHorizontalCard extends StatelessWidget {
                           ),
                           Flexible(
                             child: Text(
-                              restaurant.halalLabel,
+                              halalLabel,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
@@ -708,7 +710,9 @@ class RestaurantMenuHorizontalCard extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            menuItem.formattedPrice,
+                            menuItem.price > 0
+                                ? menuItem.formattedPrice
+                                : l10n.freePrice,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(

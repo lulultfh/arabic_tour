@@ -198,7 +198,6 @@
   "requiredField": "This field is required",
   "category": "Category",
   "description": "Description",
-  "location": "Location",
   "pickLocationOnMap": "Pick location on map",
   "changeLocation": "Change location ({lat}, {lng})",
   "@changeLocation": {
@@ -223,6 +222,7 @@
   "featured": "Featured",
   "featuredSubtitle": "Show first on the home list",
   "active": "Active",
+  "inactive": "Inactive",
   "activeSubtitle": "Visible to travelers",
   "saveFailedWithError": "Failed to save: {error}",
   "@saveFailedWithError": {
@@ -254,7 +254,6 @@
   },
   "priceRange": "Price range",
   "facilities": "Facilities",
-  "category": "Category",
   "showHotelsCount": "Show {count} hotels",
   "@showHotelsCount": {
     "placeholders": {
@@ -262,7 +261,6 @@
     }
   },
   "searchStreetOrDestination": "Search street or destination...",
-  "gpsServiceDisabled": "Device GPS service is disabled",
   "failedGetGpsLocation": "Failed to get GPS location",
   "locationNotFound": "Location not found",
   "failedSearchLocation": "Failed to search location",
@@ -546,6 +544,244 @@
     "placeholders": {
       "count": { "type": "int" }
     }
-  }
-
+    },
+    "navHome": "Home",
+    "navExplore": "Explore",
+    "navPrayer": "Prayer",
+    "navFavorites": "Favorites",
+    "navProfile": "Profile",
+    "greetingMorning": "Good morning",
+    "greetingAfternoon": "Good afternoon",
+    "greetingEvening": "Good evening",
+    "greetingNight": "Good night",
+    "travelerFallback": "Traveler",
+    "searchInExplore": "Search destinations",
+    "searchHotelsAction": "Search hotels",
+    "clearSearchTooltip": "Clear search",
+    "exploreFilterTooltip": "Explore filters",
+    "allLabel": "All",
+    "favoritesAllCount": "All ({count})",
+    "@favoritesAllCount": {
+      "placeholders": {
+        "count": { "type": "int" }
+      }
+    },
+    "favoritesDestinationsCount": "Destinations ({count})",
+    "@favoritesDestinationsCount": {
+      "placeholders": {
+        "count": { "type": "int" }
+      }
+    },
+    "favoritesRestaurantsCount": "Restaurants ({count})",
+    "@favoritesRestaurantsCount": {
+      "placeholders": {
+        "count": { "type": "int" }
+      }
+    },
+    "favoritesHotelsCount": "Hotels ({count})",
+    "@favoritesHotelsCount": {
+      "placeholders": {
+        "count": { "type": "int" }
+      }
+    },
+    "selectedItemsCount": "{count} selected",
+    "@selectedItemsCount": {
+      "placeholders": {
+        "count": { "type": "int" }
+      }
+    },
+    "menuCount": "{count} menus",
+    "@menuCount": {
+      "placeholders": {
+        "count": { "type": "int" }
+      }
+    },
+    "menuLabel": "Menu",
+    "countryIndonesia": "Indonesia",
+    "womenPrayerArea": "Women's prayer area",
+    "ablutionFacility": "Ablution facility",
+    "destinationCopiedToClipboard": "{name} copied to clipboard",
+    "@destinationCopiedToClipboard": {
+      "placeholders": {
+        "name": {}
+      }
+    },
+    "destinationInformationFacilities": "Information & Facilities",
+    "visitorPrayerAreaAvailable": "A prayer area is available for Muslim visitors",
+    "restaurantCopiedToClipboard": "{name} copied to clipboard",
+    "@restaurantCopiedToClipboard": {
+      "placeholders": {
+        "name": {}
+      }
+    },
+    "restaurantMenuTagline": "Halal dishes and guest favorites",
+    "deviceLocationStatus": "Device location status:",
+    "refreshLocation": "Refresh location",
+    "checkingLocationPermission": "Checking location permission...",
+    "gpsServiceUnavailable": "GPS service is off. Please turn on GPS.",
+    "locationPermissionDeniedByUser": "Location access was denied.",
+    "locationCoordinates": "Lat: {latitude}, Lng: {longitude}",
+    "@locationCoordinates": {
+      "placeholders": {
+        "latitude": {},
+        "longitude": {}
+      }
+    },
+    "nextPrayerLabel": "Next prayer",
+    "nextLabel": "Next",
+    "qiblaLabel": "Qibla",
+    "offlinePrayerEstimate": "Offline estimate",
+    "countryLabel": "Country",
+    "timezoneLabel": "Time zone",
+    "dateLabel": "Date",
+    "calculationMethodLabel": "Method",
+    "prayerDataSource": "Data source",
+    "loginRequired": "Please log in first.",
+    "mosqueAddressLookupFailed": "Could not retrieve the address automatically. Enter it manually.",
+    "mosqueDescriptionOptional": "Description (optional)",
+    "mosqueActiveVisible": "Active (visible to users)",
+    "backAction": "Back",
+    "facilityUnavailable": "{facility} (unavailable)",
+    "@facilityUnavailable": {
+      "placeholders": {
+        "facility": {}
+      }
+    },
+    "mapsPageTitle": "Tourism & Facilities Map",
+    "currentLocationLabel": "Current location",
+    "qiblaFromNorth": "Qibla direction from north",
+    "qiblaAlignedMessage": "You are facing the Qibla",
+    "qiblaRotateDeviceMessage": "Rotate your device until the mosque icon points upward",
+    "qiblaCompassUnavailable": "The compass sensor is unavailable. Follow the mosque icon from the map's north direction.",
+    "compassNorthShort": "N",
+    "compassSouthShort": "S",
+    "compassEastShort": "E",
+    "compassWestShort": "W",
+    "searchResultsCount": "Search results ({count})",
+    "@searchResultsCount": {
+      "placeholders": {
+        "count": { "type": "int" }
+      }
+    },
+    "closeAction": "Close",
+    "noFavoritesTitle": "No favorite items yet",
+    "noFavoritesHint": "Tap the heart icon on a destination, restaurant, or hotel to save it",
+    "halalGuarantee": "Halal assurance",
+    "open24Hours": "Open 24 hours",
+    "failedGetCoordinates": "Failed to get coordinates: {error}",
+    "@failedGetCoordinates": {
+      "placeholders": {
+        "error": {}
+      }
+    },
+    "manualMosqueInput": "Enter manually",
+    "searchNearestMosque": "Find mosques near my location",
+    "mosqueSearchInstructions": "Find nearby mosques or enter a city name.\nData from OpenStreetMap. Tap + to add a mosque manually.",
+    "noNearbyMosques": "No mosques found in this area.",
+    "automaticAddressFailed": "Could not get the address automatically. Enter it manually.",
+    "mosqueCoordinatesMissing": "Coordinates for this mosque have not been set.",
+    "deleteMosquesTitle": "Delete mosques?",
+    "deleteMosquesConfirmation": "{count} mosques will be permanently deleted.",
+    "@deleteMosquesConfirmation": {
+      "placeholders": {
+        "count": { "type": "int" }
+      }
+    },
+    "manageMosques": "Manage Mosques",
+    "searchMosques": "Search Mosques",
+    "addMosque": "Add Mosque",
+    "mosqueSearchHint": "Search by name or city...",
+    "loadMore": "Load more",
+    "noMosquesSaved": "No mosques saved yet.",
+    "editMosqueTitle": "Edit Mosque",
+    "mosqueName": "Mosque name",
+    "mosqueNameIndonesian": "Name (Indonesian) *",
+    "mosqueNameTranslationHint": "Enter the name in Indonesian only. English and Arabic are translated automatically.",
+    "mosqueDescriptionTranslationHint": "The description is translated automatically into English and Arabic.",
+    "activeAndVisible": "Active (visible to users)",
+    "selectedLocationPoint": "Location point selected",
+    "chooseMosquePoint": "Choose a point on the map",
+    "tapToChooseMosquePoint": "Tap to choose the mosque's location on the map",
+    "prayerScheduleDetailTitle": "Schedule Details",
+    "prayerScheduleTitle": "Prayer Schedule",
+    "managePrayerSchedules": "Manage Prayer Schedules",
+    "prayerTimesSection": "Prayer Times",
+    "addPrayerSchedule": "Add schedule",
+    "locationAndDate": "Location and date",
+    "timezoneLabel": "Time zone",
+    "dateLabel": "Date",
+    "dataSourceLabel": "Data source",
+    "calculationMethodLabel": "Calculation method",
+    "methodLabel": "Method",
+    "sourceLabel": "Source",
+    "manualSource": "Manual",
+    "signInRequiredForSchedule": "Please sign in to add a prayer schedule.",
+    "prayerScheduleSaveFailed": "Failed to save: {error}",
+    "@prayerScheduleSaveFailed": {
+      "placeholders": {
+        "error": {}
+      }
+    },
+    "prayerScheduleLoadFailed": "Failed to load schedules: {error}",
+    "@prayerScheduleLoadFailed": {
+      "placeholders": {
+        "error": {}
+      }
+    },
+    "prayerScheduleDeleteFailed": "Failed to delete schedules: {error}",
+    "@prayerScheduleDeleteFailed": {
+      "placeholders": {
+        "error": {}
+      }
+    },
+    "deletePrayerSchedulesTitle": "Delete schedules?",
+    "deletePrayerSchedulesConfirmation": "{count} schedules will be permanently deleted.",
+    "@deletePrayerSchedulesConfirmation": {
+      "placeholders": {
+        "count": { "type": "int" }
+      }
+    },
+    "searchCityTitle": "Search City",
+    "enterCityHint": "Enter a city name (e.g. Bali)",
+    "cityNotFound": "City not found.",
+    "citySearchFailed": "City not found or failed to load.",
+    "searchCityHint": "Search city...",
+    "noPrayerSchedulesSaved": "No saved schedules yet.",
+    "prayerFajr": "Fajr",
+    "prayerSunrise": "Sunrise",
+    "prayerDhuhr": "Dhuhr",
+    "prayerAsr": "Asr",
+    "prayerMaghrib": "Maghrib",
+    "prayerIsha": "Isha",
+    "cachedPrayerScheduleUpdating": "Saved schedule; updating...",
+    "estimatedOffline": "Offline estimate",
+    "sourceNameLabel": "Source: {source}",
+    "@sourceNameLabel": {
+      "placeholders": {
+        "source": {}
+      }
+    },
+    "locationFound": "Location found",
+    "locationUnavailable": "Could not get location",
+    "lessThanMinute": "Less than 1 minute away",
+    "timeRemainingHoursMinutes": "{hours} hr {minutes} min remaining",
+    "@timeRemainingHoursMinutes": {
+      "placeholders": {
+        "hours": { "type": "int" },
+        "minutes": { "type": "int" }
+      }
+    },
+    "timeRemainingMinutes": "{minutes} min remaining",
+    "@timeRemainingMinutes": {
+      "placeholders": {
+        "minutes": { "type": "int" }
+      }
+    },
+    "itemCountLabel": "{count} items",
+    "@itemCountLabel": {
+      "placeholders": {
+        "count": { "type": "int" }
+      }
+    },
+    "priceVaries": "Price varies"
 }

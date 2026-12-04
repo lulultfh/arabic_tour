@@ -584,6 +584,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get active => 'نشط';
 
   @override
+  String get inactive => 'غير نشط';
+
+  @override
   String get activeSubtitle => 'مرئي للمسافرين';
 
   @override
@@ -659,9 +662,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get searchStreetOrDestination => 'ابحث عن اسم الشارع أو الوجهة...';
-
-  @override
-  String get gpsServiceDisabled => 'يرجى تفعيل خدمة GPS أولاً.';
 
   @override
   String get failedGetGpsLocation => 'تعذر الحصول على موقع GPS';
@@ -847,6 +847,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String confirmDeleteDestination(Object name) {
     return 'هل أنت متأكد من حذف \"$name\" نهائياً؟ لا يمكن التراجع عن هذا الإجراء.';
   }
+
+  @override
+  String get gpsServiceDisabled => 'يرجى تفعيل خدمة GPS أولاً.';
 
   @override
   String get locationPermissionPermanentlyDenied =>
@@ -1161,13 +1164,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'سجّل الدخول لعرض تفاصيل الوجهات واستخدام ميزات مثل المفضلة.';
 
   @override
-  String get personalInfo => 'Informasi Pribadi';
+  String get personalInfo => 'المعلومات الشخصية';
 
   @override
-  String get contactInfo => ' Kontak';
+  String get contactInfo => 'معلومات الاتصال';
 
   @override
-  String get emailCannotChange => 'Email tidak dapat diubah';
+  String get emailCannotChange => 'لا يمكن تغيير البريد الإلكتروني';
 
   @override
   String get deleteContactTitle => 'حذف جهة الاتصال؟';
@@ -1231,4 +1234,442 @@ class AppLocalizationsAr extends AppLocalizations {
   String reviewsCountLabel(int count) {
     return '($count تقييم)';
   }
+
+  @override
+  String get navHome => 'الرئيسية';
+
+  @override
+  String get navExplore => 'استكشف';
+
+  @override
+  String get navPrayer => 'الصلاة';
+
+  @override
+  String get navFavorites => 'المفضلة';
+
+  @override
+  String get navProfile => 'الملف الشخصي';
+
+  @override
+  String get greetingMorning => 'صباح الخير';
+
+  @override
+  String get greetingAfternoon => 'طاب نهارك';
+
+  @override
+  String get greetingEvening => 'مساء الخير';
+
+  @override
+  String get greetingNight => 'تصبح على خير';
+
+  @override
+  String get travelerFallback => 'مسافر';
+
+  @override
+  String get searchInExplore => 'ابحث عن الوجهات';
+
+  @override
+  String get searchHotelsAction => 'ابحث عن الفنادق';
+
+  @override
+  String get clearSearchTooltip => 'مسح البحث';
+
+  @override
+  String get exploreFilterTooltip => 'تصفية الاستكشاف';
+
+  @override
+  String get allLabel => 'الكل';
+
+  @override
+  String favoritesAllCount(int count) {
+    return 'الكل ($count)';
+  }
+
+  @override
+  String favoritesDestinationsCount(int count) {
+    return 'الوجهات ($count)';
+  }
+
+  @override
+  String favoritesRestaurantsCount(int count) {
+    return 'المطاعم ($count)';
+  }
+
+  @override
+  String favoritesHotelsCount(int count) {
+    return 'الفنادق ($count)';
+  }
+
+  @override
+  String selectedItemsCount(int count) {
+    return 'تم تحديد $count';
+  }
+
+  @override
+  String menuCount(int count) {
+    return '$count قائمة';
+  }
+
+  @override
+  String get menuLabel => 'قائمة الطعام';
+
+  @override
+  String get countryIndonesia => 'إندونيسيا';
+
+  @override
+  String get womenPrayerArea => 'مصلى للنساء';
+
+  @override
+  String get ablutionFacility => 'مكان الوضوء';
+
+  @override
+  String destinationCopiedToClipboard(Object name) {
+    return 'تم نسخ $name';
+  }
+
+  @override
+  String get destinationInformationFacilities => 'المعلومات والمرافق';
+
+  @override
+  String get visitorPrayerAreaAvailable => 'تتوفر منطقة للصلاة للزوار المسلمين';
+
+  @override
+  String restaurantCopiedToClipboard(Object name) {
+    return 'تم نسخ $name';
+  }
+
+  @override
+  String get restaurantMenuTagline => 'أطباق حلال ومفضلة لدى الزوار';
+
+  @override
+  String get deviceLocationStatus => 'حالة موقع الجهاز:';
+
+  @override
+  String get refreshLocation => 'تحديث الموقع';
+
+  @override
+  String get checkingLocationPermission => 'جارٍ التحقق من إذن الموقع...';
+
+  @override
+  String get gpsServiceUnavailable => 'خدمة GPS متوقفة. يرجى تشغيلها.';
+
+  @override
+  String get locationPermissionDeniedByUser => 'تم رفض إذن الوصول إلى الموقع.';
+
+  @override
+  String locationCoordinates(Object latitude, Object longitude) {
+    return 'خط العرض: $latitude، خط الطول: $longitude';
+  }
+
+  @override
+  String get nextPrayerLabel => 'الصلاة القادمة';
+
+  @override
+  String get nextLabel => 'التالي';
+
+  @override
+  String get qiblaLabel => 'القبلة';
+
+  @override
+  String get offlinePrayerEstimate => 'تقدير دون اتصال';
+
+  @override
+  String get countryLabel => 'الدولة';
+
+  @override
+  String get timezoneLabel => 'المنطقة الزمنية';
+
+  @override
+  String get dateLabel => 'التاريخ';
+
+  @override
+  String get calculationMethodLabel => 'طريقة الحساب';
+
+  @override
+  String get prayerDataSource => 'مصدر البيانات';
+
+  @override
+  String get loginRequired => 'يرجى تسجيل الدخول أولاً.';
+
+  @override
+  String get mosqueAddressLookupFailed =>
+      'تعذر الحصول على العنوان تلقائياً، يرجى إدخاله يدوياً.';
+
+  @override
+  String get mosqueDescriptionOptional => 'الوصف (اختياري)';
+
+  @override
+  String get mosqueActiveVisible => 'نشط (مرئي للمستخدمين)';
+
+  @override
+  String get backAction => 'رجوع';
+
+  @override
+  String facilityUnavailable(Object facility) {
+    return '$facility (غير متاح)';
+  }
+
+  @override
+  String get mapsPageTitle => 'خريطة السياحة والمرافق';
+
+  @override
+  String get currentLocationLabel => 'الموقع الحالي';
+
+  @override
+  String get qiblaFromNorth => 'اتجاه القبلة من الشمال';
+
+  @override
+  String get qiblaAlignedMessage => 'أنت الآن تواجه القبلة';
+
+  @override
+  String get qiblaRotateDeviceMessage =>
+      'أدر جهازك حتى يشير رمز المسجد إلى الأعلى';
+
+  @override
+  String get qiblaCompassUnavailable =>
+      'مستشعر البوصلة غير متاح. اتبع اتجاه رمز المسجد من الشمال على الخريطة.';
+
+  @override
+  String get compassNorthShort => 'ش';
+
+  @override
+  String get compassSouthShort => 'ج';
+
+  @override
+  String get compassEastShort => 'ق';
+
+  @override
+  String get compassWestShort => 'غ';
+
+  @override
+  String searchResultsCount(int count) {
+    return 'نتائج البحث ($count)';
+  }
+
+  @override
+  String get closeAction => 'إغلاق';
+
+  @override
+  String get noFavoritesTitle => 'لا توجد عناصر مفضلة بعد';
+
+  @override
+  String get noFavoritesHint =>
+      'اضغط على أيقونة القلب في الوجهة أو المطعم أو الفندق لحفظه';
+
+  @override
+  String get halalGuarantee => 'ضمان الحلال';
+
+  @override
+  String get open24Hours => 'مفتوح على مدار 24 ساعة';
+
+  @override
+  String failedGetCoordinates(Object error) {
+    return 'تعذر الحصول على الإحداثيات: $error';
+  }
+
+  @override
+  String get manualMosqueInput => 'إدخال يدوي';
+
+  @override
+  String get searchNearestMosque => 'ابحث عن مسجد قريب من موقعي';
+
+  @override
+  String get mosqueSearchInstructions =>
+      'ابحث عن المساجد القريبة أو اكتب اسم المدينة.\nالبيانات من OpenStreetMap. اضغط + للإدخال اليدوي.';
+
+  @override
+  String get noNearbyMosques => 'لم يتم العثور على مساجد في هذه المنطقة.';
+
+  @override
+  String get automaticAddressFailed =>
+      'تعذر جلب العنوان تلقائياً. أدخله يدوياً.';
+
+  @override
+  String get mosqueCoordinatesMissing => 'لم يتم تحديد إحداثيات هذا المسجد.';
+
+  @override
+  String get deleteMosquesTitle => 'حذف المساجد؟';
+
+  @override
+  String deleteMosquesConfirmation(int count) {
+    return 'سيتم حذف $count من المساجد نهائياً.';
+  }
+
+  @override
+  String get manageMosques => 'إدارة المساجد';
+
+  @override
+  String get searchMosques => 'البحث عن المساجد';
+
+  @override
+  String get addMosque => 'إضافة مسجد';
+
+  @override
+  String get mosqueSearchHint => 'ابحث بالاسم أو المدينة...';
+
+  @override
+  String get loadMore => 'تحميل المزيد';
+
+  @override
+  String get noMosquesSaved => 'لا توجد مساجد محفوظة بعد.';
+
+  @override
+  String get editMosqueTitle => 'تعديل المسجد';
+
+  @override
+  String get mosqueName => 'اسم المسجد';
+
+  @override
+  String get mosqueNameIndonesian => 'الاسم (الإندونيسية) *';
+
+  @override
+  String get mosqueNameTranslationHint =>
+      'أدخل الاسم باللغة الإندونيسية فقط. ستتم ترجمته تلقائياً إلى الإنجليزية والعربية.';
+
+  @override
+  String get mosqueDescriptionTranslationHint =>
+      'ستتم ترجمة الوصف تلقائياً إلى الإنجليزية والعربية.';
+
+  @override
+  String get activeAndVisible => 'نشط (مرئي للمستخدمين)';
+
+  @override
+  String get selectedLocationPoint => 'تم تحديد الموقع';
+
+  @override
+  String get chooseMosquePoint => 'اختر نقطة على الخريطة';
+
+  @override
+  String get tapToChooseMosquePoint => 'اضغط لاختيار موقع المسجد على الخريطة';
+
+  @override
+  String get prayerScheduleDetailTitle => 'تفاصيل الجدول';
+
+  @override
+  String get prayerScheduleTitle => 'جدول الصلاة';
+
+  @override
+  String get managePrayerSchedules => 'إدارة جداول الصلاة';
+
+  @override
+  String get prayerTimesSection => 'أوقات الصلاة';
+
+  @override
+  String get addPrayerSchedule => 'إضافة جدول';
+
+  @override
+  String get locationAndDate => 'الموقع والتاريخ';
+
+  @override
+  String get dataSourceLabel => 'مصدر البيانات';
+
+  @override
+  String get methodLabel => 'الطريقة';
+
+  @override
+  String get sourceLabel => 'المصدر';
+
+  @override
+  String get manualSource => 'يدوي';
+
+  @override
+  String get signInRequiredForSchedule =>
+      'يرجى تسجيل الدخول لإضافة جدول الصلاة.';
+
+  @override
+  String prayerScheduleSaveFailed(Object error) {
+    return 'فشل الحفظ: $error';
+  }
+
+  @override
+  String prayerScheduleLoadFailed(Object error) {
+    return 'تعذر تحميل الجداول: $error';
+  }
+
+  @override
+  String prayerScheduleDeleteFailed(Object error) {
+    return 'تعذر حذف الجداول: $error';
+  }
+
+  @override
+  String get deletePrayerSchedulesTitle => 'حذف الجداول؟';
+
+  @override
+  String deletePrayerSchedulesConfirmation(int count) {
+    return 'سيتم حذف $count من الجداول نهائياً.';
+  }
+
+  @override
+  String get searchCityTitle => 'البحث عن مدينة';
+
+  @override
+  String get enterCityHint => 'أدخل اسم المدينة (مثال: بالي)';
+
+  @override
+  String get cityNotFound => 'لم يتم العثور على المدينة.';
+
+  @override
+  String get citySearchFailed => 'لم يتم العثور على المدينة أو تعذر التحميل.';
+
+  @override
+  String get searchCityHint => 'ابحث عن مدينة...';
+
+  @override
+  String get noPrayerSchedulesSaved => 'لا توجد جداول محفوظة بعد.';
+
+  @override
+  String get prayerFajr => 'الفجر';
+
+  @override
+  String get prayerSunrise => 'الشروق';
+
+  @override
+  String get prayerDhuhr => 'الظهر';
+
+  @override
+  String get prayerAsr => 'العصر';
+
+  @override
+  String get prayerMaghrib => 'المغرب';
+
+  @override
+  String get prayerIsha => 'العشاء';
+
+  @override
+  String get cachedPrayerScheduleUpdating => 'الجدول المحفوظ قيد التحديث...';
+
+  @override
+  String get estimatedOffline => 'تقدير دون اتصال';
+
+  @override
+  String sourceNameLabel(Object source) {
+    return 'المصدر: $source';
+  }
+
+  @override
+  String get locationFound => 'تم العثور على الموقع';
+
+  @override
+  String get locationUnavailable => 'تعذر الحصول على الموقع';
+
+  @override
+  String get lessThanMinute => 'باقي أقل من دقيقة';
+
+  @override
+  String timeRemainingHoursMinutes(int hours, int minutes) {
+    return 'باقي $hours ساعة و$minutes دقيقة';
+  }
+
+  @override
+  String timeRemainingMinutes(int minutes) {
+    return 'باقي $minutes دقيقة';
+  }
+
+  @override
+  String itemCountLabel(int count) {
+    return '$count عناصر';
+  }
+
+  @override
+  String get priceVaries => 'السعر متغير';
 }

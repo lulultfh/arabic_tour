@@ -9,6 +9,7 @@ import 'package:arabic_tour/data/models/mosque.dart';
 import 'package:arabic_tour/data/repositories/mosque_repository.dart';
 import 'package:arabic_tour/ui/mosque/mosque_detail_page.dart';
 import 'package:arabic_tour/ui/mosque/mosque_search_page.dart';
+import 'package:arabic_tour/l10n/app_localizations.dart';
 
 /// Halaman masjid untuk admin ("Kelola Masjid": tambah, pilih, hapus) dan
 /// user ("Cari Masjid": hanya melihat masjid aktif).
@@ -91,19 +92,23 @@ class _MosqueManageViewState extends State<_MosqueManageView> {
 
   Future<void> _deleteSelected() async {
     if (_selectedIds.isEmpty) return;
+    final l10n = AppLocalizations.of(context)!;
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Hapus Masjid?'),
-        content: Text('${_selectedIds.length} masjid akan dihapus permanen.'),
+        title: Text(l10n.deleteMosquesTitle),
+        content: Text(l10n.deleteMosquesConfirmation(_selectedIds.length)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Batal'),
+            child: Text(l10n.cancelAction),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Hapus', style: TextStyle(color: Colors.red)),
+            child: Text(
+              l10n.deleteAction,
+              style: const TextStyle(color: Colors.red),
+            ),
           ),
         ],
       ),
@@ -139,6 +144,7 @@ class _MosqueManageViewState extends State<_MosqueManageView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final bloc = context.read<MosqueBloc>();
     final visible = _visible;
     final showLoadMore = _query.isEmpty && _hasMore;
@@ -158,8 +164,10 @@ class _MosqueManageViewState extends State<_MosqueManageView> {
             elevation: 0,
             scrolledUnderElevation: 0,
             title: _isSelectionMode
-                ? Text('${_selectedIds.length} dipilih')
-                : Text(widget.isAdmin ? 'Kelola Masjid' : 'Cari Masjid'),
+                ? Text(l10n.selectedItemsCount(_selectedIds.length))
+                : Text(
+                    widget.isAdmin ? l10n.manageMosques : l10n.searchMosques,
+                  ),
             leading: _isSelectionMode
                 ? IconButton(
                     icon: const Icon(Icons.close),
@@ -169,7 +177,7 @@ class _MosqueManageViewState extends State<_MosqueManageView> {
             actions: [
               if (widget.isAdmin && !_isSelectionMode)
                 IconButton(
-                  tooltip: 'Tambah masjid',
+                  tooltip: l10n.addMosque,
                   icon: const Icon(Icons.add),
                   onPressed: () => Navigator.push(
                     context,
@@ -180,7 +188,7 @@ class _MosqueManageViewState extends State<_MosqueManageView> {
                 ),
               if (_isSelectionMode)
                 IconButton(
-                  tooltip: 'Hapus',
+                  tooltip: l10n.deleteAction,
                   icon: const Icon(Icons.delete_outline, color: Colors.white),
                   onPressed: _deleteSelected,
                 ),
@@ -194,7 +202,7 @@ class _MosqueManageViewState extends State<_MosqueManageView> {
                   controller: _searchController,
                   onChanged: (value) => setState(() => _query = value),
                   decoration: InputDecoration(
-                    hintText: 'Cari nama atau kota...',
+                    hintText: l10n.mosqueSearchHint,
                     prefixIcon: const Icon(Icons.search),
                     filled: true,
                     fillColor: Colors.white,
@@ -213,7 +221,7 @@ class _MosqueManageViewState extends State<_MosqueManageView> {
                             child: Text(
                               state is MosqueError
                                   ? state.message
-                                  : 'Belum ada masjid tersimpan.',
+                                  : l10n.noMosquesSaved,
                               textAlign: TextAlign.center,
                             ),
                           )
@@ -227,7 +235,7 @@ class _MosqueManageViewState extends State<_MosqueManageView> {
                                   padding: const EdgeInsets.only(bottom: 16),
                                   child: TextButton(
                                     onPressed: () => bloc.add(LoadMoreMosques()),
-                                    child: const Text('Muat lebih banyak'),
+                                    child: Text(l10n.loadMore),
                                   ),
                                 );
                               }

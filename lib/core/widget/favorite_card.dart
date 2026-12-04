@@ -1,7 +1,10 @@
 import 'package:arabic_tour/data/models/destination_model.dart';
 import 'package:arabic_tour/data/models/hotel_model.dart';
 import 'package:arabic_tour/data/models/restaurant_model.dart';
+import 'package:arabic_tour/core/helper/destination_display_helper.dart';
+import 'package:arabic_tour/core/helper/restaurant_display_helper.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
+import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 class FavoriteCard extends StatelessWidget {
@@ -34,18 +37,19 @@ class FavoriteCard extends StatelessWidget {
 
   factory FavoriteCard.destination({
     Key? key,
+    required AppLocalizations l10n,
     required DestinationModel destination,
     required VoidCallback onTap,
     required VoidCallback onRemoveFavorite,
   }) {
-    final (status, open) = _destinationOpeningInfo(destination);
+    final (status, open) = _destinationOpeningInfo(destination, l10n);
     return FavoriteCard(
       key: key,
       title: _destinationName(destination),
       location: _joinLocation(destination.city, destination.province),
       rating: destination.ratingAvg,
-      category: _destinationCategoryLabel(destination.destinationType),
-      price: _formatDestinationPrice(destination),
+      category: localizedDestinationType(l10n, destination.destinationType),
+      price: localizedDestinationPrice(l10n, destination),
       imageUrl: destination.primaryImageUrl,
       fallbackIcon: Icons.image_outlined,
       statusText: status,
@@ -58,6 +62,7 @@ class FavoriteCard extends StatelessWidget {
   factory FavoriteCard.restaurant({
     Key? key,
     required RestaurantModel restaurant,
+    required AppLocalizations l10n,
     required String languageCode,
     double rating = 0.0,
     required VoidCallback onTap,
@@ -68,8 +73,8 @@ class FavoriteCard extends StatelessWidget {
       title: restaurant.localizedName(languageCode),
       location: _joinLocation(restaurant.city, restaurant.province),
       rating: rating,
-      category: restaurant.halalLabel.trim(),
-      price: _formatRestaurantPriceRange(restaurant.priceRange),
+      category: localizedHalalLabel(restaurant, l10n),
+      price: _formatRestaurantPriceRange(restaurant.priceRange, l10n),
       imageUrl: restaurant.primaryImageUrl,
       fallbackIcon: Icons.restaurant_rounded,
       onTap: onTap,
@@ -80,6 +85,7 @@ class FavoriteCard extends StatelessWidget {
   factory FavoriteCard.hotel({
     Key? key,
     required HotelModel hotel,
+    required AppLocalizations l10n,
     required String languageCode,
     double rating = 0.0,
     required VoidCallback onTap,
@@ -100,7 +106,7 @@ class FavoriteCard extends StatelessWidget {
       ),
       rating: rating,
       category: formattedCategory,
-      price: _formatHotelPriceRange(hotel.priceRange),
+      price: _formatHotelPriceRange(hotel.priceRange, l10n),
       imageUrl: hotel.imageUrls.isNotEmpty ? hotel.imageUrls.first : null,
       fallbackIcon: Icons.hotel_rounded,
       onTap: onTap,
@@ -132,74 +138,52 @@ class FavoriteCard extends StatelessWidget {
     return fallback.trim();
   }
 
-  static String _destinationCategoryLabel(String destinationType) {
-    switch (destinationType.trim().toLowerCase()) {
-      case 'cultural':
-        return 'Budaya';
-      case 'culinary':
-        return 'Kuliner';
-      case 'nature':
-        return 'Alam';
-      case 'religious':
-        return 'Religi';
-      case 'shopping':
-        return 'Belanja';
-      case 'attraction':
-        return 'Wisata';
-      case 'destination':
-        return 'Destinasi';
-      default:
-        final raw = destinationType.replaceAll('_', ' ').trim();
-        if (raw.isEmpty) return '';
-        return raw[0].toUpperCase() + raw.substring(1);
-    }
-  }
-
-  static String _formatDestinationPrice(DestinationModel destination) {
-    if (destination.ticketPrice <= 0) return 'Gratis';
-    final amount = destination.ticketPrice.round().toString().replaceAllMapped(
-          RegExp(r'\B(?=(\d{3})+(?!\d))'),
-          (_) => '.',
-        );
-    final symbol = destination.currency == 'IDR'
-        ? 'Rp '
-        : '${destination.currency} ';
-    return '$symbol$amount';
-  }
-
-  static (String, bool) _destinationOpeningInfo(DestinationModel destination) {
+  static (String, bool) _destinationOpeningInfo(
+    DestinationModel destination,
+    AppLocalizations l10n,
+  ) {
     final hours = destination.openingHours;
     final rawStatus = hours['status']?.toString().trim() ?? '';
 
     if (rawStatus.isNotEmpty) {
       final lower = rawStatus.toLowerCase();
-      final isOpen = lower.contains('buka') || lower.contains('24 jam');
-      return (rawStatus, isOpen);
+      final isOpen = lower.contains('buka') ||
+          lower.contains('open') ||
+          lower.contains('24 jam') ||
+          lower.contains('24 hour');
+      if (isOpen) return (l10n.restaurantOpenShort, true);
+      if (lower.contains('tutup') || lower.contains('closed')) {
+        return (l10n.restaurantClosedShort, false);
+      }
+      return (rawStatus, false);
     }
-    return ('Buka', true);
+    return (l10n.restaurantOpenShort, true);
   }
 
-  static String _formatRestaurantPriceRange(String? raw) {
+  static String _formatRestaurantPriceRange(
+    String? raw,
+    AppLocalizations l10n,
+  ) {
     final value = (raw ?? '').trim();
-    if (value.isEmpty) return 'Harga bervariasi';
+    if (value.isEmpty) return l10n.priceVaries;
 
     switch (value) {
       case r'$':
-        return 'Terjangkau (< Rp 25rb)';
+        return l10n.priceTierBudget;
       case r'$$':
-        return 'Menengah (Rp 25rb - 75rb)';
+        return l10n.priceTierMid;
       case r'$$$':
-        return 'Premium (Rp 75rb - 150rb)';
+        return l10n.priceTierUpper;
       case r'$$$$':
-        return 'Fine Dining (> Rp 150rb)';
+        return l10n.priceTierLuxury;
       default:
         return _formatRupiahText(value);
     }
   }
 
-  static String _formatHotelPriceRange(String? raw) {
+  static String _formatHotelPriceRange(String? raw, AppLocalizations l10n) {
     final value = (raw ?? '').trim();
-    if (value.isEmpty) return 'Harga bervariasi';
+    if (value.isEmpty) return l10n.priceVaries;
     return _formatRupiahText(value);
   }
 

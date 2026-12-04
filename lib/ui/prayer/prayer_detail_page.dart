@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/data/models/prayer_schedule.dart';
+import 'package:arabic_tour/l10n/app_localizations.dart';
 
 class PrayerDetailPage extends StatelessWidget {
   final PrayerScheduleModel schedule;
@@ -18,6 +19,7 @@ class PrayerDetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.pageBackground,
       appBar: AppBar(
@@ -25,22 +27,22 @@ class PrayerDetailPage extends StatelessWidget {
         foregroundColor: AppColors.white,
         elevation: 0,
         scrolledUnderElevation: 0,
-        title: const Text('Detail Jadwal'),
+        title: Text(l10n.prayerScheduleDetailTitle),
       ),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
           _header(),
           const SizedBox(height: 20),
-          _sectionTitle('Waktu sholat'),
+          _sectionTitle(l10n.prayerTimesSection),
           const SizedBox(height: 12),
           _card([
-            _infoRow(Icons.nights_stay_outlined, 'Subuh', _valueOrDash(schedule.fajr)),
-            _infoRow(Icons.wb_twilight_outlined, 'Syuruq', _valueOrDash(schedule.sunrise)),
-            _infoRow(Icons.wb_sunny_outlined, 'Zuhur', _valueOrDash(schedule.dhuhr)),
-            _infoRow(Icons.sunny_snowing, 'Asar', _valueOrDash(schedule.asr)),
-            _infoRow(Icons.wb_twilight, 'Maghrib', _valueOrDash(schedule.maghrib)),
-            _infoRow(Icons.nightlight_outlined, 'Isya', _valueOrDash(schedule.isha)),
+            _infoRow(Icons.nights_stay_outlined, l10n.prayerFajr, _valueOrDash(schedule.fajr)),
+            _infoRow(Icons.wb_twilight_outlined, l10n.prayerSunrise, _valueOrDash(schedule.sunrise)),
+            _infoRow(Icons.wb_sunny_outlined, l10n.prayerDhuhr, _valueOrDash(schedule.dhuhr)),
+            _infoRow(Icons.sunny_snowing, l10n.prayerAsr, _valueOrDash(schedule.asr)),
+            _infoRow(Icons.wb_twilight, l10n.prayerMaghrib, _valueOrDash(schedule.maghrib)),
+            _infoRow(Icons.nightlight_outlined, l10n.prayerIsha, _valueOrDash(schedule.isha)),
           ]),
           const SizedBox(height: 12),
         ],

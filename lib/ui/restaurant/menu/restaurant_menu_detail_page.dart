@@ -4,6 +4,7 @@ import 'package:arabic_tour/bloc/restaurant/restaurant_bloc.dart';
 import 'package:arabic_tour/bloc/restaurant/restaurant_event.dart';
 import 'package:arabic_tour/bloc/restaurant/restaurant_state.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
+import 'package:arabic_tour/core/helper/restaurant_display_helper.dart';
 import 'package:arabic_tour/data/models/restaurant_menu_item_model.dart';
 import 'package:arabic_tour/data/models/restaurant_model.dart';
 import 'package:arabic_tour/data/models/restaurant_photo_item.dart';
@@ -55,7 +56,11 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
       if (role != null && role.isNotEmpty) return false;
     }
 
-    final metaRole = Supabase.instance.client.auth.currentUser
+    final metaRole = Supabase
+        .instance
+        .client
+        .auth
+        .currentUser
         ?.userMetadata?['role']
         ?.toString()
         .trim()
@@ -66,8 +71,9 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
   Future<void> _resolveAdminFromStorage() async {
     if (_isAdmin) return;
     const storage = FlutterSecureStorage();
-    final storedRole =
-        (await storage.read(key: 'user_role'))?.trim().toLowerCase();
+    final storedRole = (await storage.read(
+      key: 'user_role',
+    ))?.trim().toLowerCase();
     if (storedRole == 'admin' && mounted) {
       setState(() => _isAdmin = true);
     }
@@ -117,11 +123,8 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
         .toList();
 
     context.read<RestaurantBloc>().add(
-          UpdateRestaurant(
-            _restaurant,
-            photos: existingRemotePhotos,
-          ),
-        );
+      UpdateRestaurant(_restaurant, photos: existingRemotePhotos),
+    );
   }
 
   void _handleBackToRestaurant() {
@@ -174,14 +177,18 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
     final description = rawDesc.isNotEmpty
         ? rawDesc
         : l10n.defaultMenuDescription(restaurantName);
-    final availabilityLabel =
-        _menuItem.isAvailable ? l10n.menuAvailable : l10n.menuSoldOut;
-    final priceText =
-        _menuItem.price > 0 ? _menuItem.formattedPrice : l10n.freePrice;
+    final availabilityLabel = _menuItem.isAvailable
+        ? l10n.menuAvailable
+        : l10n.menuSoldOut;
+    final halalLabel = localizedHalalLabel(_restaurant, l10n);
+    final priceText = _menuItem.price > 0
+        ? _menuItem.formattedPrice
+        : l10n.freePrice;
 
     return BlocListener<RestaurantBloc, RestaurantState>(
       listener: (context, state) {
-        if (state is RestaurantLoaded && state.restaurant.id == _restaurant.id) {
+        if (state is RestaurantLoaded &&
+            state.restaurant.id == _restaurant.id) {
           final updatedItem = state.restaurant.menuItems
               .where((m) => m.id == _menuItem.id)
               .firstOrNull;
@@ -191,17 +198,17 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
           });
         } else if (state is RestaurantActionSuccess &&
             ModalRoute.of(context)?.isCurrent == true) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Menu berhasil diperbarui')),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(l10n.menuListUpdated)));
           context.read<RestaurantBloc>().add(
-                FetchRestaurantById(_restaurant.id),
-              );
+            FetchRestaurantById(_restaurant.id),
+          );
         } else if (state is RestaurantError &&
             ModalRoute.of(context)?.isCurrent == true) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.message)),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(state.message)));
         }
       },
       child: Scaffold(
@@ -252,7 +259,7 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
                                 if (_isAdmin)
                                   _CircleOverlayButton(
                                     icon: Icons.edit_outlined,
-                                    tooltip: 'Edit Menu',
+                                    tooltip: l10n.edit,
                                     onTap: _onEditMenu,
                                   ),
                               ],
@@ -360,9 +367,7 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
                                     ),
                                   ],
                                 ),
-                                if (_restaurant.halalLabel
-                                    .trim()
-                                    .isNotEmpty) ...[
+                                if (halalLabel.isNotEmpty) ...[
                                   const Text(
                                     '·',
                                     style: TextStyle(color: _textMuted),
@@ -377,7 +382,7 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
                                       borderRadius: BorderRadius.circular(999),
                                     ),
                                     child: Text(
-                                      _restaurant.halalLabel.trim(),
+                                      halalLabel,
                                       style: const TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w700,
@@ -534,12 +539,12 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
                                       activeTrackColor: _primaryGreen,
                                       onChanged: (newValue) {
                                         context.read<RestaurantBloc>().add(
-                                              ToggleMenuItemAvailability(
-                                                restaurantId: _restaurant.id,
-                                                menuItemId: _menuItem.id,
-                                                isAvailable: newValue,
-                                              ),
-                                            );
+                                          ToggleMenuItemAvailability(
+                                            restaurantId: _restaurant.id,
+                                            menuItemId: _menuItem.id,
+                                            isAvailable: newValue,
+                                          ),
+                                        );
                                       },
                                     ),
                                   ],

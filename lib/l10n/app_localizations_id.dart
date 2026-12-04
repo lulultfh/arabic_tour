@@ -592,6 +592,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get active => 'Aktif';
 
   @override
+  String get inactive => 'Nonaktif';
+
+  @override
   String get activeSubtitle => 'Terlihat oleh wisatawan';
 
   @override
@@ -666,9 +669,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get searchStreetOrDestination => 'Cari nama jalan / destinasi...';
-
-  @override
-  String get gpsServiceDisabled => 'Aktifkan layanan GPS terlebih dahulu.';
 
   @override
   String get failedGetGpsLocation => 'Gagal mendapatkan lokasi GPS';
@@ -855,6 +855,9 @@ class AppLocalizationsId extends AppLocalizations {
   String confirmDeleteDestination(Object name) {
     return 'Apakah Anda yakin ingin menghapus \"$name\" secara permanen? Tindakan ini tidak dapat dibatalkan.';
   }
+
+  @override
+  String get gpsServiceDisabled => 'Aktifkan layanan GPS terlebih dahulu.';
 
   @override
   String get locationPermissionPermanentlyDenied =>
@@ -1243,4 +1246,448 @@ class AppLocalizationsId extends AppLocalizations {
   String reviewsCountLabel(int count) {
     return '($count ulasan)';
   }
+
+  @override
+  String get navHome => 'Beranda';
+
+  @override
+  String get navExplore => 'Jelajah';
+
+  @override
+  String get navPrayer => 'Salat';
+
+  @override
+  String get navFavorites => 'Favorit';
+
+  @override
+  String get navProfile => 'Profil';
+
+  @override
+  String get greetingMorning => 'Selamat pagi';
+
+  @override
+  String get greetingAfternoon => 'Selamat siang';
+
+  @override
+  String get greetingEvening => 'Selamat sore';
+
+  @override
+  String get greetingNight => 'Selamat malam';
+
+  @override
+  String get travelerFallback => 'Pelancong';
+
+  @override
+  String get searchInExplore => 'Cari di Eksplorasi';
+
+  @override
+  String get searchHotelsAction => 'Cari Hotel';
+
+  @override
+  String get clearSearchTooltip => 'Hapus pencarian';
+
+  @override
+  String get exploreFilterTooltip => 'Filter destinasi';
+
+  @override
+  String get allLabel => 'Semua';
+
+  @override
+  String favoritesAllCount(int count) {
+    return 'Semua ($count)';
+  }
+
+  @override
+  String favoritesDestinationsCount(int count) {
+    return 'Destinasi ($count)';
+  }
+
+  @override
+  String favoritesRestaurantsCount(int count) {
+    return 'Restoran ($count)';
+  }
+
+  @override
+  String favoritesHotelsCount(int count) {
+    return 'Hotel ($count)';
+  }
+
+  @override
+  String selectedItemsCount(int count) {
+    return '$count dipilih';
+  }
+
+  @override
+  String menuCount(int count) {
+    return '$count menu';
+  }
+
+  @override
+  String get menuLabel => 'Menu';
+
+  @override
+  String get countryIndonesia => 'Indonesia';
+
+  @override
+  String get womenPrayerArea => 'Area salat wanita';
+
+  @override
+  String get ablutionFacility => 'Tempat wudhu';
+
+  @override
+  String destinationCopiedToClipboard(Object name) {
+    return '$name disalin ke clipboard';
+  }
+
+  @override
+  String get destinationInformationFacilities => 'Informasi & Fasilitas';
+
+  @override
+  String get visitorPrayerAreaAvailable =>
+      'Tersedia area ibadah untuk pengunjung muslim';
+
+  @override
+  String restaurantCopiedToClipboard(Object name) {
+    return '$name disalin ke clipboard';
+  }
+
+  @override
+  String get restaurantMenuTagline =>
+      'Pilihan hidangan halal & favorit pengunjung';
+
+  @override
+  String get deviceLocationStatus => 'Status lokasi perangkat:';
+
+  @override
+  String get refreshLocation => 'Perbarui lokasi';
+
+  @override
+  String get checkingLocationPermission => 'Memeriksa izin lokasi...';
+
+  @override
+  String get gpsServiceUnavailable =>
+      'Layanan GPS tidak aktif. Harap nyalakan GPS Anda.';
+
+  @override
+  String get locationPermissionDeniedByUser =>
+      'Izin akses lokasi ditolak oleh pengguna.';
+
+  @override
+  String locationCoordinates(Object latitude, Object longitude) {
+    return 'Lat: $latitude, Lng: $longitude';
+  }
+
+  @override
+  String get nextPrayerLabel => 'Salat berikutnya';
+
+  @override
+  String get nextLabel => 'Berikutnya';
+
+  @override
+  String get qiblaLabel => 'Kiblat';
+
+  @override
+  String get offlinePrayerEstimate => 'Perkiraan offline';
+
+  @override
+  String get countryLabel => 'Negara';
+
+  @override
+  String get timezoneLabel => 'Zona waktu';
+
+  @override
+  String get dateLabel => 'Tanggal';
+
+  @override
+  String get calculationMethodLabel => 'Metode kalkulasi';
+
+  @override
+  String get prayerDataSource => 'Sumber data';
+
+  @override
+  String get loginRequired => 'Silakan masuk terlebih dahulu.';
+
+  @override
+  String get mosqueAddressLookupFailed =>
+      'Alamat otomatis gagal diambil, lengkapi manual.';
+
+  @override
+  String get mosqueDescriptionOptional => 'Deskripsi (opsional)';
+
+  @override
+  String get mosqueActiveVisible => 'Aktif (tampil ke pengguna)';
+
+  @override
+  String get backAction => 'Kembali';
+
+  @override
+  String facilityUnavailable(Object facility) {
+    return '$facility (tidak tersedia)';
+  }
+
+  @override
+  String get mapsPageTitle => 'Peta Wisata & Fasilitas';
+
+  @override
+  String get currentLocationLabel => 'Lokasi saat ini';
+
+  @override
+  String get qiblaFromNorth => 'Arah kiblat dari utara';
+
+  @override
+  String get qiblaAlignedMessage => 'Anda sudah menghadap kiblat';
+
+  @override
+  String get qiblaRotateDeviceMessage =>
+      'Putar perangkat sampai ikon masjid berada di atas';
+
+  @override
+  String get qiblaCompassUnavailable =>
+      'Sensor kompas tidak tersedia. Ikuti arah ikon masjid dari arah utara peta.';
+
+  @override
+  String get compassNorthShort => 'U';
+
+  @override
+  String get compassSouthShort => 'S';
+
+  @override
+  String get compassEastShort => 'T';
+
+  @override
+  String get compassWestShort => 'B';
+
+  @override
+  String searchResultsCount(int count) {
+    return 'Hasil pencarian ($count)';
+  }
+
+  @override
+  String get closeAction => 'Tutup';
+
+  @override
+  String get noFavoritesTitle => 'Belum ada item favorit';
+
+  @override
+  String get noFavoritesHint =>
+      'Ketuk ikon hati pada destinasi, restoran, atau hotel untuk menyimpannya';
+
+  @override
+  String get halalGuarantee => 'Jaminan Halal';
+
+  @override
+  String get open24Hours => 'Buka 24 Jam';
+
+  @override
+  String failedGetCoordinates(Object error) {
+    return 'Gagal mendapatkan koordinat: $error';
+  }
+
+  @override
+  String get manualMosqueInput => 'Input manual';
+
+  @override
+  String get searchNearestMosque => 'Cari masjid terdekat dari lokasi saya';
+
+  @override
+  String get mosqueSearchInstructions =>
+      'Cari masjid terdekat dari lokasi Anda, atau ketik nama kota.\nData dari OpenStreetMap. Tekan + untuk input manual.';
+
+  @override
+  String get noNearbyMosques => 'Tidak ada masjid ditemukan di area ini.';
+
+  @override
+  String get automaticAddressFailed =>
+      'Alamat otomatis gagal diambil, lengkapi manual.';
+
+  @override
+  String get mosqueCoordinatesMissing => 'Koordinat masjid ini belum diatur.';
+
+  @override
+  String get deleteMosquesTitle => 'Hapus Masjid?';
+
+  @override
+  String deleteMosquesConfirmation(int count) {
+    return '$count masjid akan dihapus permanen.';
+  }
+
+  @override
+  String get manageMosques => 'Kelola Masjid';
+
+  @override
+  String get searchMosques => 'Cari Masjid';
+
+  @override
+  String get addMosque => 'Tambah Masjid';
+
+  @override
+  String get mosqueSearchHint => 'Cari nama atau kota...';
+
+  @override
+  String get loadMore => 'Muat lebih banyak';
+
+  @override
+  String get noMosquesSaved => 'Belum ada masjid tersimpan.';
+
+  @override
+  String get editMosqueTitle => 'Edit Masjid';
+
+  @override
+  String get mosqueName => 'Nama masjid';
+
+  @override
+  String get mosqueNameIndonesian => 'Nama (Indonesia) *';
+
+  @override
+  String get mosqueNameTranslationHint =>
+      'Cukup isi nama dalam bahasa Indonesia. Inggris dan Arab diterjemahkan otomatis.';
+
+  @override
+  String get mosqueDescriptionTranslationHint =>
+      'Deskripsi diterjemahkan otomatis ke Inggris dan Arab.';
+
+  @override
+  String get activeAndVisible => 'Aktif (tampil ke pengguna)';
+
+  @override
+  String get selectedLocationPoint => 'Titik lokasi dipilih';
+
+  @override
+  String get chooseMosquePoint => 'Pilih titik di peta';
+
+  @override
+  String get tapToChooseMosquePoint =>
+      'Tap untuk memilih lokasi masjid di peta';
+
+  @override
+  String get prayerScheduleDetailTitle => 'Detail Jadwal';
+
+  @override
+  String get prayerScheduleTitle => 'Jadwal salat';
+
+  @override
+  String get managePrayerSchedules => 'Kelola Jadwal Salat';
+
+  @override
+  String get prayerTimesSection => 'Waktu salat';
+
+  @override
+  String get addPrayerSchedule => 'Tambah jadwal';
+
+  @override
+  String get locationAndDate => 'Lokasi dan tanggal';
+
+  @override
+  String get dataSourceLabel => 'Sumber data';
+
+  @override
+  String get methodLabel => 'Metode';
+
+  @override
+  String get sourceLabel => 'Sumber';
+
+  @override
+  String get manualSource => 'Manual';
+
+  @override
+  String get signInRequiredForSchedule =>
+      'Silakan masuk untuk menambahkan jadwal salat.';
+
+  @override
+  String prayerScheduleSaveFailed(Object error) {
+    return 'Gagal menyimpan: $error';
+  }
+
+  @override
+  String prayerScheduleLoadFailed(Object error) {
+    return 'Gagal memuat jadwal: $error';
+  }
+
+  @override
+  String prayerScheduleDeleteFailed(Object error) {
+    return 'Gagal menghapus jadwal: $error';
+  }
+
+  @override
+  String get deletePrayerSchedulesTitle => 'Hapus Jadwal?';
+
+  @override
+  String deletePrayerSchedulesConfirmation(int count) {
+    return '$count jadwal akan dihapus permanen.';
+  }
+
+  @override
+  String get searchCityTitle => 'Cari Kota';
+
+  @override
+  String get enterCityHint => 'Masukkan nama kota (contoh: Bali)';
+
+  @override
+  String get cityNotFound => 'Kota tidak ditemukan.';
+
+  @override
+  String get citySearchFailed => 'Kota tidak ditemukan atau gagal memuat.';
+
+  @override
+  String get searchCityHint => 'Cari kota...';
+
+  @override
+  String get noPrayerSchedulesSaved => 'Belum ada jadwal tersimpan.';
+
+  @override
+  String get prayerFajr => 'Subuh';
+
+  @override
+  String get prayerSunrise => 'Syuruq';
+
+  @override
+  String get prayerDhuhr => 'Zuhur';
+
+  @override
+  String get prayerAsr => 'Asar';
+
+  @override
+  String get prayerMaghrib => 'Maghrib';
+
+  @override
+  String get prayerIsha => 'Isya';
+
+  @override
+  String get cachedPrayerScheduleUpdating =>
+      'Jadwal tersimpan, sedang diperbarui...';
+
+  @override
+  String get estimatedOffline => 'Perkiraan offline';
+
+  @override
+  String sourceNameLabel(Object source) {
+    return 'Sumber: $source';
+  }
+
+  @override
+  String get locationFound => 'Lokasi ditemukan';
+
+  @override
+  String get locationUnavailable => 'Gagal mendapatkan lokasi';
+
+  @override
+  String get lessThanMinute => 'Kurang dari 1 menit lagi';
+
+  @override
+  String timeRemainingHoursMinutes(int hours, int minutes) {
+    return 'Sisa $hours jam $minutes menit';
+  }
+
+  @override
+  String timeRemainingMinutes(int minutes) {
+    return 'Sisa $minutes menit';
+  }
+
+  @override
+  String itemCountLabel(int count) {
+    return '$count item';
+  }
+
+  @override
+  String get priceVaries => 'Harga bervariasi';
 }

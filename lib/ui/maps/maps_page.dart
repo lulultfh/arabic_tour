@@ -4,12 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:arabic_tour/core/theme/colors.dart'; 
+import 'package:arabic_tour/l10n/app_localizations.dart';
 
 class MapsPage extends StatelessWidget {
   const MapsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return BlocProvider(
       create: (context) => MapsBloc(
         mapsRepository: MapsRepository(),
@@ -19,9 +21,12 @@ class MapsPage extends StatelessWidget {
           backgroundColor: Colors.transparent,
           elevation: 0,
           scrolledUnderElevation: 0,
-          title: const Text(
-            'Peta Wisata & Fasilitas',
-            style: TextStyle(color: Colors.black87, fontWeight: FontWeight.bold),
+          title: Text(
+            l10n.mapsPageTitle,
+            style: const TextStyle(
+              color: Colors.black87,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           centerTitle: true,
         ),
@@ -73,7 +78,7 @@ class MapsPage extends StatelessWidget {
                           // Tombol coba lagi jika gagal
                           BlocProvider.of<MapsBloc>(context).add(const LoadMapsData());
                         },
-                        child: const Text('Coba Lagi'),
+                        child: Text(l10n.retry),
                       ),
                     ],
                   ),

@@ -6,6 +6,7 @@ import 'package:arabic_tour/bloc/qibla/qibla_state.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/core/theme/text.dart';
 import 'package:arabic_tour/core/widget/glass_container.dart';
+import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:arabic_tour/ui/prayer/prayer_form_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -54,6 +55,7 @@ class _QiblaPageState extends State<QiblaPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return BlocListener<MapsBloc, MapsState>(
       listenWhen: (_, current) => current is MapsLoadSuccess,
       listener: (context, state) => _fetch(state as MapsLoadSuccess),
@@ -66,7 +68,7 @@ class _QiblaPageState extends State<QiblaPage> {
           scrolledUnderElevation: 0,
           centerTitle: true,
           title: Text(
-            'Arah Kiblat',
+            l10n.qiblaDirectionTitle,
             style: AppTextStyles.titleMedium.copyWith(color: AppColors.darkOlive),
           ),
         ),
@@ -74,7 +76,7 @@ class _QiblaPageState extends State<QiblaPage> {
           builder: (context, mapsState) {
             return BlocBuilder<QiblaBloc, QiblaState>(
               builder: (context, qiblaState) =>
-                  _buildBody(mapsState, qiblaState),
+                  _buildBody(context, mapsState, qiblaState),
             );
           },
         ),
@@ -82,7 +84,12 @@ class _QiblaPageState extends State<QiblaPage> {
     );
   }
 
-  Widget _buildBody(MapsState mapsState, QiblaState qiblaState) {
+  Widget _buildBody(
+    BuildContext context,
+    MapsState mapsState,
+    QiblaState qiblaState,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
     if (mapsState is MapsLoadFailure) {
       return _Message(
         icon: Icons.location_off_outlined,
@@ -125,7 +132,7 @@ class _QiblaPageState extends State<QiblaPage> {
                     size: 16, color: AppColors.pageBackground),
                 const SizedBox(width: 8),
                 Text(
-                  city.isEmpty ? 'Lokasi saat ini' : city,
+                  city.isEmpty ? l10n.currentLocationLabel : city,
                   style: AppTextStyles.bodyLarge.copyWith(color: AppColors.white),
                 ),
               ],
@@ -152,7 +159,7 @@ class _QiblaPageState extends State<QiblaPage> {
               ),
               const SizedBox(height: 6),
               Text(
-                'Arah kiblat dari utara',
+                l10n.qiblaFromNorth,
                 style: AppTextStyles.bodyLarge.copyWith(color: AppColors.softKhaki),
               ),
             ],
@@ -161,7 +168,7 @@ class _QiblaPageState extends State<QiblaPage> {
         const SizedBox(height: 24),
         Center(
           child: Text(
-            'Sumber: Aladhan',
+            l10n.sourceNameLabel('Aladhan'),
             style: AppTextStyles.bodySmall.copyWith(color: AppColors.darkOlive),
           ),
         ),
@@ -179,6 +186,7 @@ class _QiblaCompass extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return StreamBuilder<CompassEvent>(
       stream: FlutterCompass.events,
       builder: (context, snapshot) {
@@ -213,24 +221,24 @@ class _QiblaCompass extends StatelessWidget {
                           ? AppColors.sageGreen
                           : AppColors.sageGreen.withValues(alpha: 0.85),
                       borderWidth: aligned ? 3 : 2,
-                      child: const Stack(
+                      child: Stack(
                         children: [
                           _CardinalLabel(
                             alignment: Alignment.topCenter,
-                            text: 'U',
+                            text: l10n.compassNorthShort,
                             strong: true,
                           ),
                           _CardinalLabel(
                             alignment: Alignment.bottomCenter,
-                            text: 'S',
+                            text: l10n.compassSouthShort,
                           ),
                           _CardinalLabel(
                             alignment: Alignment.centerLeft,
-                            text: 'B',
+                            text: l10n.compassWestShort,
                           ),
                           _CardinalLabel(
                             alignment: Alignment.centerRight,
-                            text: 'T',
+                            text: l10n.compassEastShort,
                           ),
                         ],
                       ),
@@ -280,10 +288,9 @@ class _QiblaCompass extends StatelessWidget {
             Text(
               hasSensor
                   ? (aligned
-                        ? 'Anda sudah menghadap kiblat'
-                        : 'Putar perangkat sampai ikon masjid berada di atas')
-                  : 'Sensor kompas tidak tersedia. Ikuti arah ikon masjid '
-                        'dari arah utara peta.',
+                        ? l10n.qiblaAlignedMessage
+                        : l10n.qiblaRotateDeviceMessage)
+                  : l10n.qiblaCompassUnavailable,
               textAlign: TextAlign.center,
               style: AppTextStyles.bodyLarge.copyWith(
                 color: AppColors.darkOlive,
@@ -340,6 +347,7 @@ class _Message extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -361,7 +369,7 @@ class _Message extends StatelessWidget {
                 shape: const StadiumBorder(),
               ),
               onPressed: onAction,
-              child: const Text('Coba lagi'),
+              child: Text(l10n.retry),
             ),
           ],
         ),

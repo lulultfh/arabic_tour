@@ -1180,6 +1180,12 @@ abstract class AppLocalizations {
   /// **'Aktif'**
   String get active;
 
+  /// No description provided for @inactive.
+  ///
+  /// In id, this message translates to:
+  /// **'Nonaktif'**
+  String get inactive;
+
   /// No description provided for @activeSubtitle.
   ///
   /// In id, this message translates to:
@@ -1317,12 +1323,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Cari nama jalan / destinasi...'**
   String get searchStreetOrDestination;
-
-  /// No description provided for @gpsServiceDisabled.
-  ///
-  /// In id, this message translates to:
-  /// **'Aktifkan layanan GPS terlebih dahulu.'**
-  String get gpsServiceDisabled;
 
   /// No description provided for @failedGetGpsLocation.
   ///
@@ -1665,6 +1665,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Apakah Anda yakin ingin menghapus \"{name}\" secara permanen? Tindakan ini tidak dapat dibatalkan.'**
   String confirmDeleteDestination(Object name);
+
+  /// No description provided for @gpsServiceDisabled.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktifkan layanan GPS terlebih dahulu.'**
+  String get gpsServiceDisabled;
 
   /// No description provided for @locationPermissionPermanentlyDenied.
   ///
@@ -2355,6 +2361,780 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'({count} ulasan)'**
   String reviewsCountLabel(int count);
+
+  /// No description provided for @navHome.
+  ///
+  /// In id, this message translates to:
+  /// **'Beranda'**
+  String get navHome;
+
+  /// No description provided for @navExplore.
+  ///
+  /// In id, this message translates to:
+  /// **'Jelajah'**
+  String get navExplore;
+
+  /// No description provided for @navPrayer.
+  ///
+  /// In id, this message translates to:
+  /// **'Salat'**
+  String get navPrayer;
+
+  /// No description provided for @navFavorites.
+  ///
+  /// In id, this message translates to:
+  /// **'Favorit'**
+  String get navFavorites;
+
+  /// No description provided for @navProfile.
+  ///
+  /// In id, this message translates to:
+  /// **'Profil'**
+  String get navProfile;
+
+  /// No description provided for @greetingMorning.
+  ///
+  /// In id, this message translates to:
+  /// **'Selamat pagi'**
+  String get greetingMorning;
+
+  /// No description provided for @greetingAfternoon.
+  ///
+  /// In id, this message translates to:
+  /// **'Selamat siang'**
+  String get greetingAfternoon;
+
+  /// No description provided for @greetingEvening.
+  ///
+  /// In id, this message translates to:
+  /// **'Selamat sore'**
+  String get greetingEvening;
+
+  /// No description provided for @greetingNight.
+  ///
+  /// In id, this message translates to:
+  /// **'Selamat malam'**
+  String get greetingNight;
+
+  /// No description provided for @travelerFallback.
+  ///
+  /// In id, this message translates to:
+  /// **'Pelancong'**
+  String get travelerFallback;
+
+  /// No description provided for @searchInExplore.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari di Eksplorasi'**
+  String get searchInExplore;
+
+  /// No description provided for @searchHotelsAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari Hotel'**
+  String get searchHotelsAction;
+
+  /// No description provided for @clearSearchTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus pencarian'**
+  String get clearSearchTooltip;
+
+  /// No description provided for @exploreFilterTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Filter destinasi'**
+  String get exploreFilterTooltip;
+
+  /// No description provided for @allLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua'**
+  String get allLabel;
+
+  /// No description provided for @favoritesAllCount.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua ({count})'**
+  String favoritesAllCount(int count);
+
+  /// No description provided for @favoritesDestinationsCount.
+  ///
+  /// In id, this message translates to:
+  /// **'Destinasi ({count})'**
+  String favoritesDestinationsCount(int count);
+
+  /// No description provided for @favoritesRestaurantsCount.
+  ///
+  /// In id, this message translates to:
+  /// **'Restoran ({count})'**
+  String favoritesRestaurantsCount(int count);
+
+  /// No description provided for @favoritesHotelsCount.
+  ///
+  /// In id, this message translates to:
+  /// **'Hotel ({count})'**
+  String favoritesHotelsCount(int count);
+
+  /// No description provided for @selectedItemsCount.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} dipilih'**
+  String selectedItemsCount(int count);
+
+  /// No description provided for @menuCount.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} menu'**
+  String menuCount(int count);
+
+  /// No description provided for @menuLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Menu'**
+  String get menuLabel;
+
+  /// No description provided for @countryIndonesia.
+  ///
+  /// In id, this message translates to:
+  /// **'Indonesia'**
+  String get countryIndonesia;
+
+  /// No description provided for @womenPrayerArea.
+  ///
+  /// In id, this message translates to:
+  /// **'Area salat wanita'**
+  String get womenPrayerArea;
+
+  /// No description provided for @ablutionFacility.
+  ///
+  /// In id, this message translates to:
+  /// **'Tempat wudhu'**
+  String get ablutionFacility;
+
+  /// No description provided for @destinationCopiedToClipboard.
+  ///
+  /// In id, this message translates to:
+  /// **'{name} disalin ke clipboard'**
+  String destinationCopiedToClipboard(Object name);
+
+  /// No description provided for @destinationInformationFacilities.
+  ///
+  /// In id, this message translates to:
+  /// **'Informasi & Fasilitas'**
+  String get destinationInformationFacilities;
+
+  /// No description provided for @visitorPrayerAreaAvailable.
+  ///
+  /// In id, this message translates to:
+  /// **'Tersedia area ibadah untuk pengunjung muslim'**
+  String get visitorPrayerAreaAvailable;
+
+  /// No description provided for @restaurantCopiedToClipboard.
+  ///
+  /// In id, this message translates to:
+  /// **'{name} disalin ke clipboard'**
+  String restaurantCopiedToClipboard(Object name);
+
+  /// No description provided for @restaurantMenuTagline.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilihan hidangan halal & favorit pengunjung'**
+  String get restaurantMenuTagline;
+
+  /// No description provided for @deviceLocationStatus.
+  ///
+  /// In id, this message translates to:
+  /// **'Status lokasi perangkat:'**
+  String get deviceLocationStatus;
+
+  /// No description provided for @refreshLocation.
+  ///
+  /// In id, this message translates to:
+  /// **'Perbarui lokasi'**
+  String get refreshLocation;
+
+  /// No description provided for @checkingLocationPermission.
+  ///
+  /// In id, this message translates to:
+  /// **'Memeriksa izin lokasi...'**
+  String get checkingLocationPermission;
+
+  /// No description provided for @gpsServiceUnavailable.
+  ///
+  /// In id, this message translates to:
+  /// **'Layanan GPS tidak aktif. Harap nyalakan GPS Anda.'**
+  String get gpsServiceUnavailable;
+
+  /// No description provided for @locationPermissionDeniedByUser.
+  ///
+  /// In id, this message translates to:
+  /// **'Izin akses lokasi ditolak oleh pengguna.'**
+  String get locationPermissionDeniedByUser;
+
+  /// No description provided for @locationCoordinates.
+  ///
+  /// In id, this message translates to:
+  /// **'Lat: {latitude}, Lng: {longitude}'**
+  String locationCoordinates(Object latitude, Object longitude);
+
+  /// No description provided for @nextPrayerLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Salat berikutnya'**
+  String get nextPrayerLabel;
+
+  /// No description provided for @nextLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Berikutnya'**
+  String get nextLabel;
+
+  /// No description provided for @qiblaLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Kiblat'**
+  String get qiblaLabel;
+
+  /// No description provided for @offlinePrayerEstimate.
+  ///
+  /// In id, this message translates to:
+  /// **'Perkiraan offline'**
+  String get offlinePrayerEstimate;
+
+  /// No description provided for @countryLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Negara'**
+  String get countryLabel;
+
+  /// No description provided for @timezoneLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Zona waktu'**
+  String get timezoneLabel;
+
+  /// No description provided for @dateLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanggal'**
+  String get dateLabel;
+
+  /// No description provided for @calculationMethodLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Metode kalkulasi'**
+  String get calculationMethodLabel;
+
+  /// No description provided for @prayerDataSource.
+  ///
+  /// In id, this message translates to:
+  /// **'Sumber data'**
+  String get prayerDataSource;
+
+  /// No description provided for @loginRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Silakan masuk terlebih dahulu.'**
+  String get loginRequired;
+
+  /// No description provided for @mosqueAddressLookupFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Alamat otomatis gagal diambil, lengkapi manual.'**
+  String get mosqueAddressLookupFailed;
+
+  /// No description provided for @mosqueDescriptionOptional.
+  ///
+  /// In id, this message translates to:
+  /// **'Deskripsi (opsional)'**
+  String get mosqueDescriptionOptional;
+
+  /// No description provided for @mosqueActiveVisible.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktif (tampil ke pengguna)'**
+  String get mosqueActiveVisible;
+
+  /// No description provided for @backAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Kembali'**
+  String get backAction;
+
+  /// No description provided for @facilityUnavailable.
+  ///
+  /// In id, this message translates to:
+  /// **'{facility} (tidak tersedia)'**
+  String facilityUnavailable(Object facility);
+
+  /// No description provided for @mapsPageTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Peta Wisata & Fasilitas'**
+  String get mapsPageTitle;
+
+  /// No description provided for @currentLocationLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Lokasi saat ini'**
+  String get currentLocationLabel;
+
+  /// No description provided for @qiblaFromNorth.
+  ///
+  /// In id, this message translates to:
+  /// **'Arah kiblat dari utara'**
+  String get qiblaFromNorth;
+
+  /// No description provided for @qiblaAlignedMessage.
+  ///
+  /// In id, this message translates to:
+  /// **'Anda sudah menghadap kiblat'**
+  String get qiblaAlignedMessage;
+
+  /// No description provided for @qiblaRotateDeviceMessage.
+  ///
+  /// In id, this message translates to:
+  /// **'Putar perangkat sampai ikon masjid berada di atas'**
+  String get qiblaRotateDeviceMessage;
+
+  /// No description provided for @qiblaCompassUnavailable.
+  ///
+  /// In id, this message translates to:
+  /// **'Sensor kompas tidak tersedia. Ikuti arah ikon masjid dari arah utara peta.'**
+  String get qiblaCompassUnavailable;
+
+  /// No description provided for @compassNorthShort.
+  ///
+  /// In id, this message translates to:
+  /// **'U'**
+  String get compassNorthShort;
+
+  /// No description provided for @compassSouthShort.
+  ///
+  /// In id, this message translates to:
+  /// **'S'**
+  String get compassSouthShort;
+
+  /// No description provided for @compassEastShort.
+  ///
+  /// In id, this message translates to:
+  /// **'T'**
+  String get compassEastShort;
+
+  /// No description provided for @compassWestShort.
+  ///
+  /// In id, this message translates to:
+  /// **'B'**
+  String get compassWestShort;
+
+  /// No description provided for @searchResultsCount.
+  ///
+  /// In id, this message translates to:
+  /// **'Hasil pencarian ({count})'**
+  String searchResultsCount(int count);
+
+  /// No description provided for @closeAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup'**
+  String get closeAction;
+
+  /// No description provided for @noFavoritesTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada item favorit'**
+  String get noFavoritesTitle;
+
+  /// No description provided for @noFavoritesHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Ketuk ikon hati pada destinasi, restoran, atau hotel untuk menyimpannya'**
+  String get noFavoritesHint;
+
+  /// No description provided for @halalGuarantee.
+  ///
+  /// In id, this message translates to:
+  /// **'Jaminan Halal'**
+  String get halalGuarantee;
+
+  /// No description provided for @open24Hours.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka 24 Jam'**
+  String get open24Hours;
+
+  /// No description provided for @failedGetCoordinates.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal mendapatkan koordinat: {error}'**
+  String failedGetCoordinates(Object error);
+
+  /// No description provided for @manualMosqueInput.
+  ///
+  /// In id, this message translates to:
+  /// **'Input manual'**
+  String get manualMosqueInput;
+
+  /// No description provided for @searchNearestMosque.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari masjid terdekat dari lokasi saya'**
+  String get searchNearestMosque;
+
+  /// No description provided for @mosqueSearchInstructions.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari masjid terdekat dari lokasi Anda, atau ketik nama kota.\nData dari OpenStreetMap. Tekan + untuk input manual.'**
+  String get mosqueSearchInstructions;
+
+  /// No description provided for @noNearbyMosques.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada masjid ditemukan di area ini.'**
+  String get noNearbyMosques;
+
+  /// No description provided for @automaticAddressFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Alamat otomatis gagal diambil, lengkapi manual.'**
+  String get automaticAddressFailed;
+
+  /// No description provided for @mosqueCoordinatesMissing.
+  ///
+  /// In id, this message translates to:
+  /// **'Koordinat masjid ini belum diatur.'**
+  String get mosqueCoordinatesMissing;
+
+  /// No description provided for @deleteMosquesTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus Masjid?'**
+  String get deleteMosquesTitle;
+
+  /// No description provided for @deleteMosquesConfirmation.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} masjid akan dihapus permanen.'**
+  String deleteMosquesConfirmation(int count);
+
+  /// No description provided for @manageMosques.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelola Masjid'**
+  String get manageMosques;
+
+  /// No description provided for @searchMosques.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari Masjid'**
+  String get searchMosques;
+
+  /// No description provided for @addMosque.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah Masjid'**
+  String get addMosque;
+
+  /// No description provided for @mosqueSearchHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari nama atau kota...'**
+  String get mosqueSearchHint;
+
+  /// No description provided for @loadMore.
+  ///
+  /// In id, this message translates to:
+  /// **'Muat lebih banyak'**
+  String get loadMore;
+
+  /// No description provided for @noMosquesSaved.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada masjid tersimpan.'**
+  String get noMosquesSaved;
+
+  /// No description provided for @editMosqueTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Edit Masjid'**
+  String get editMosqueTitle;
+
+  /// No description provided for @mosqueName.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama masjid'**
+  String get mosqueName;
+
+  /// No description provided for @mosqueNameIndonesian.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama (Indonesia) *'**
+  String get mosqueNameIndonesian;
+
+  /// No description provided for @mosqueNameTranslationHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Cukup isi nama dalam bahasa Indonesia. Inggris dan Arab diterjemahkan otomatis.'**
+  String get mosqueNameTranslationHint;
+
+  /// No description provided for @mosqueDescriptionTranslationHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Deskripsi diterjemahkan otomatis ke Inggris dan Arab.'**
+  String get mosqueDescriptionTranslationHint;
+
+  /// No description provided for @activeAndVisible.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktif (tampil ke pengguna)'**
+  String get activeAndVisible;
+
+  /// No description provided for @selectedLocationPoint.
+  ///
+  /// In id, this message translates to:
+  /// **'Titik lokasi dipilih'**
+  String get selectedLocationPoint;
+
+  /// No description provided for @chooseMosquePoint.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih titik di peta'**
+  String get chooseMosquePoint;
+
+  /// No description provided for @tapToChooseMosquePoint.
+  ///
+  /// In id, this message translates to:
+  /// **'Tap untuk memilih lokasi masjid di peta'**
+  String get tapToChooseMosquePoint;
+
+  /// No description provided for @prayerScheduleDetailTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Detail Jadwal'**
+  String get prayerScheduleDetailTitle;
+
+  /// No description provided for @prayerScheduleTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Jadwal salat'**
+  String get prayerScheduleTitle;
+
+  /// No description provided for @managePrayerSchedules.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelola Jadwal Salat'**
+  String get managePrayerSchedules;
+
+  /// No description provided for @prayerTimesSection.
+  ///
+  /// In id, this message translates to:
+  /// **'Waktu salat'**
+  String get prayerTimesSection;
+
+  /// No description provided for @addPrayerSchedule.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah jadwal'**
+  String get addPrayerSchedule;
+
+  /// No description provided for @locationAndDate.
+  ///
+  /// In id, this message translates to:
+  /// **'Lokasi dan tanggal'**
+  String get locationAndDate;
+
+  /// No description provided for @dataSourceLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Sumber data'**
+  String get dataSourceLabel;
+
+  /// No description provided for @methodLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Metode'**
+  String get methodLabel;
+
+  /// No description provided for @sourceLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Sumber'**
+  String get sourceLabel;
+
+  /// No description provided for @manualSource.
+  ///
+  /// In id, this message translates to:
+  /// **'Manual'**
+  String get manualSource;
+
+  /// No description provided for @signInRequiredForSchedule.
+  ///
+  /// In id, this message translates to:
+  /// **'Silakan masuk untuk menambahkan jadwal salat.'**
+  String get signInRequiredForSchedule;
+
+  /// No description provided for @prayerScheduleSaveFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal menyimpan: {error}'**
+  String prayerScheduleSaveFailed(Object error);
+
+  /// No description provided for @prayerScheduleLoadFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat jadwal: {error}'**
+  String prayerScheduleLoadFailed(Object error);
+
+  /// No description provided for @prayerScheduleDeleteFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal menghapus jadwal: {error}'**
+  String prayerScheduleDeleteFailed(Object error);
+
+  /// No description provided for @deletePrayerSchedulesTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus Jadwal?'**
+  String get deletePrayerSchedulesTitle;
+
+  /// No description provided for @deletePrayerSchedulesConfirmation.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} jadwal akan dihapus permanen.'**
+  String deletePrayerSchedulesConfirmation(int count);
+
+  /// No description provided for @searchCityTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari Kota'**
+  String get searchCityTitle;
+
+  /// No description provided for @enterCityHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan nama kota (contoh: Bali)'**
+  String get enterCityHint;
+
+  /// No description provided for @cityNotFound.
+  ///
+  /// In id, this message translates to:
+  /// **'Kota tidak ditemukan.'**
+  String get cityNotFound;
+
+  /// No description provided for @citySearchFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Kota tidak ditemukan atau gagal memuat.'**
+  String get citySearchFailed;
+
+  /// No description provided for @searchCityHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari kota...'**
+  String get searchCityHint;
+
+  /// No description provided for @noPrayerSchedulesSaved.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada jadwal tersimpan.'**
+  String get noPrayerSchedulesSaved;
+
+  /// No description provided for @prayerFajr.
+  ///
+  /// In id, this message translates to:
+  /// **'Subuh'**
+  String get prayerFajr;
+
+  /// No description provided for @prayerSunrise.
+  ///
+  /// In id, this message translates to:
+  /// **'Syuruq'**
+  String get prayerSunrise;
+
+  /// No description provided for @prayerDhuhr.
+  ///
+  /// In id, this message translates to:
+  /// **'Zuhur'**
+  String get prayerDhuhr;
+
+  /// No description provided for @prayerAsr.
+  ///
+  /// In id, this message translates to:
+  /// **'Asar'**
+  String get prayerAsr;
+
+  /// No description provided for @prayerMaghrib.
+  ///
+  /// In id, this message translates to:
+  /// **'Maghrib'**
+  String get prayerMaghrib;
+
+  /// No description provided for @prayerIsha.
+  ///
+  /// In id, this message translates to:
+  /// **'Isya'**
+  String get prayerIsha;
+
+  /// No description provided for @cachedPrayerScheduleUpdating.
+  ///
+  /// In id, this message translates to:
+  /// **'Jadwal tersimpan, sedang diperbarui...'**
+  String get cachedPrayerScheduleUpdating;
+
+  /// No description provided for @estimatedOffline.
+  ///
+  /// In id, this message translates to:
+  /// **'Perkiraan offline'**
+  String get estimatedOffline;
+
+  /// No description provided for @sourceNameLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Sumber: {source}'**
+  String sourceNameLabel(Object source);
+
+  /// No description provided for @locationFound.
+  ///
+  /// In id, this message translates to:
+  /// **'Lokasi ditemukan'**
+  String get locationFound;
+
+  /// No description provided for @locationUnavailable.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal mendapatkan lokasi'**
+  String get locationUnavailable;
+
+  /// No description provided for @lessThanMinute.
+  ///
+  /// In id, this message translates to:
+  /// **'Kurang dari 1 menit lagi'**
+  String get lessThanMinute;
+
+  /// No description provided for @timeRemainingHoursMinutes.
+  ///
+  /// In id, this message translates to:
+  /// **'Sisa {hours} jam {minutes} menit'**
+  String timeRemainingHoursMinutes(int hours, int minutes);
+
+  /// No description provided for @timeRemainingMinutes.
+  ///
+  /// In id, this message translates to:
+  /// **'Sisa {minutes} menit'**
+  String timeRemainingMinutes(int minutes);
+
+  /// No description provided for @itemCountLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} item'**
+  String itemCountLabel(int count);
+
+  /// No description provided for @priceVaries.
+  ///
+  /// In id, this message translates to:
+  /// **'Harga bervariasi'**
+  String get priceVaries;
 }
 
 class _AppLocalizationsDelegate

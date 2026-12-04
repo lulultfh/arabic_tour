@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/data/models/prayer_schedule.dart';
+import 'package:arabic_tour/l10n/app_localizations.dart';
 
 class PrayerScheduleCard extends StatelessWidget {
   final PrayerScheduleModel schedule;
@@ -18,6 +19,7 @@ class PrayerScheduleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       elevation: 0,
@@ -59,7 +61,7 @@ class PrayerScheduleCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Subuh ${schedule.fajr} • Zuhur ${schedule.dhuhr} • Asar ${schedule.asr}',
+                      '${l10n.prayerFajr} ${schedule.fajr} • ${l10n.prayerDhuhr} ${schedule.dhuhr} • ${l10n.prayerAsr} ${schedule.asr}',
                       style: const TextStyle(fontSize: 12, color: Colors.black87),
                     ),
                   ],

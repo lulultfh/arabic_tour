@@ -6,8 +6,10 @@ import 'package:arabic_tour/bloc/prayer_today/prayer_today_bloc.dart';
 import 'package:arabic_tour/bloc/prayer_today/prayer_today_event.dart';
 import 'package:arabic_tour/bloc/prayer_today/prayer_today_state.dart';
 import 'package:arabic_tour/core/helper/prayer_time_resolver.dart';
+import 'package:arabic_tour/core/helper/prayer_display_helper.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/core/theme/text.dart';
+import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:arabic_tour/core/widget/next_prayer_card.dart';
 import 'package:arabic_tour/data/repositories/mosque_repository.dart';
 import 'package:arabic_tour/ui/prayer/prayer_form_page.dart';
@@ -66,6 +68,7 @@ class _PrayerPageState extends State<PrayerPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return BlocListener<MapsBloc, MapsState>(
       listenWhen: (previous, current) => current is MapsLoadSuccess,
       listener: (context, state) => _resolvePlace(state as MapsLoadSuccess),
@@ -82,7 +85,7 @@ class _PrayerPageState extends State<PrayerPage> {
                   scrolledUnderElevation: 0,
                   actions: [
                     IconButton(
-                      tooltip: 'Tambah jadwal',
+                      tooltip: l10n.addPrayerSchedule,
                       onPressed: () => Navigator.push(
                         context,
                         MaterialPageRoute(
@@ -92,7 +95,7 @@ class _PrayerPageState extends State<PrayerPage> {
                       icon: const Icon(Icons.add),
                     ),
                     IconButton(
-                      tooltip: 'Muat ulang lokasi',
+                      tooltip: l10n.refreshLocation,
                       onPressed: () =>
                           context.read<MapsBloc>().add(const LoadMapsData()),
                       icon: const Icon(Icons.refresh),
@@ -133,6 +136,7 @@ class _ScheduleContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final schedule = switch (todayState) {
       PrayerTodayLoaded s => s.schedule,
       PrayerTodayLoading s => s.previous,
@@ -151,8 +155,7 @@ class _ScheduleContent extends StatelessWidget {
 
     final loading = todayState is PrayerTodayLoading;
     final notice = switch (todayState) {
-      PrayerTodayLoaded s when s.fromCache =>
-        'Jadwal tersimpan, sedang diperbarui...',
+      PrayerTodayLoaded s when s.fromCache => l10n.cachedPrayerScheduleUpdating,
       PrayerTodayError s => s.message,
       _ => null,
     };
@@ -163,7 +166,7 @@ class _ScheduleContent extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 80),
       children: [
         Text(
-          'Jadwal sholat',
+          l10n.prayerScheduleTitle,
           style: AppTextStyles.displayLarge.copyWith(fontSize: 32, height: 1.2, color: AppColors.darkOlive,),
         ),
         const SizedBox(height: 8),
@@ -181,7 +184,7 @@ class _ScheduleContent extends StatelessWidget {
             Expanded(
               child: _DarkButton(
                 icon: Icons.explore_outlined,
-                label: 'Qibla',
+                label: l10n.qiblaLabel,
                 onPressed: () => Navigator.push(
                   context,
                   MaterialPageRoute(builder: (_) => const QiblaPage()),
@@ -192,7 +195,7 @@ class _ScheduleContent extends StatelessWidget {
             Expanded(
               child: _DarkButton(
                 icon: Icons.mosque_outlined,
-                label: isAdmin ? 'Kelola masjid' : 'Cari masjid',
+                label: isAdmin ? l10n.manageMosques : l10n.searchMosques,
                 onPressed: () => Navigator.push(
                   context,
                   MaterialPageRoute(
@@ -219,8 +222,8 @@ class _ScheduleContent extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           schedule == null
-              ? 'Perkiraan offline'
-              : 'Sumber: ${schedule.source ?? 'Aladhan'}'
+              ? l10n.offlinePrayerEstimate
+              : '${l10n.sourceNameLabel(schedule.source ?? 'Aladhan')}'
                     '${schedule.calculationMethod == null ? '' : ' • ${schedule.calculationMethod}'}',
           textAlign: TextAlign.center,
           style: AppTextStyles.bodySmall.copyWith(color: AppColors.oliveGreen),
@@ -243,16 +246,17 @@ class _LocationLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final String label;
     if (resolving ||
         mapsState is MapsInitial ||
         mapsState is MapsLoadInProgress) {
-      label = 'Mencari lokasi...';
+      label = l10n.searchingLocation;
     } else if (mapsState is MapsLoadSuccess) {
       label =
-          '${place?.city ?? 'Lokasi ditemukan'} • ${_formatDate(DateTime.now())}';
+          '${place?.city ?? l10n.locationFound} • ${_formatDate(DateTime.now())}';
     } else {
-      label = 'Gagal mendapatkan lokasi';
+      label = l10n.locationUnavailable;
     }
 
     return Row(
@@ -344,6 +348,7 @@ class _PrayerRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final color = active ? AppColors.white : AppColors.softKhaki;
 
     return Container(
@@ -359,7 +364,7 @@ class _PrayerRow extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              name,
+              localizedPrayerName(name, l10n),
               style: AppTextStyles.buttonText.copyWith(
                 color: color,
                 fontWeight: active ? FontWeight.w700 : FontWeight.w500,
@@ -374,7 +379,7 @@ class _PrayerRow extends StatelessWidget {
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Text(
-                'Berikutnya',
+                l10n.nextLabel,
                 style: AppTextStyles.bodySmall.copyWith(color: AppColors.white),
               ),
             ),

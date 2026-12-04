@@ -8,6 +8,7 @@ import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/core/widget/custom_button.dart';
 import 'package:arabic_tour/core/widget/custom_textfield.dart';
 import 'package:arabic_tour/data/models/mosque.dart';
+import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:arabic_tour/ui/destination/location_picker_page.dart';
 import 'package:latlong2/latlong.dart';
 
@@ -232,6 +233,7 @@ class _MosqueFormPageState extends State<MosqueFormPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return BlocListener<MosqueBloc, MosqueState>(
       listener: (context, state) {
         if (!_isSaving) return;
@@ -250,70 +252,85 @@ class _MosqueFormPageState extends State<MosqueFormPage> {
           foregroundColor: AppColors.white,
           elevation: 0,
           scrolledUnderElevation: 0,
-          title: Text(_isEditing ? 'Edit Masjid' : 'Simpan Masjid'),
+          title: Text(_isEditing ? l10n.editMosqueTitle : l10n.addMosque),
         ),
         body: Form(
           key: _formKey,
           child: ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              _sectionTitle('Nama masjid'),
+              _sectionTitle(l10n.mosqueName),
               const SizedBox(height: 12),
-              _field(_nameIdController, 'Nama (Indonesia) *', Icons.mosque_outlined,
-                  validator: _required),
+              _field(
+                _nameIdController,
+                l10n.mosqueNameIndonesian,
+                Icons.mosque_outlined,
+                validator: (value) => _required(value, l10n),
+              ),
               Padding(
                 padding: const EdgeInsets.only(left: 4, bottom: 14),
                 child: Text(
-                  'Cukup isi nama dalam bahasa Indonesia. '
-                  'Inggris dan Arab diterjemahkan otomatis.',
+                  l10n.mosqueNameTranslationHint,
                   style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
                 ),
               ),
               const SizedBox(height: 10),
-              _sectionTitle('Lokasi'),
+              _sectionTitle(l10n.location),
               const SizedBox(height: 12),
-              _field(_addressController, 'Alamat *', Icons.place_outlined,
-                  validator: _required),
-              _field(_cityController, 'Kota *', Icons.location_city_outlined,
-                  validator: _required),
-              _field(_provinceController, 'Provinsi', Icons.map_outlined),
-              _field(_countryController, 'Negara *', Icons.public_outlined,
-                  validator: _required),
-              _buildLocationPicker(),
+              _field(
+                _addressController,
+                '${l10n.address} *',
+                Icons.place_outlined,
+                validator: (value) => _required(value, l10n),
+              ),
+              _field(
+                _cityController,
+                '${l10n.city} *',
+                Icons.location_city_outlined,
+                validator: (value) => _required(value, l10n),
+              ),
+              _field(_provinceController, l10n.province, Icons.map_outlined),
+              _field(
+                _countryController,
+                '${l10n.countryLabel} *',
+                Icons.public_outlined,
+                validator: (value) => _required(value, l10n),
+              ),
+              _buildLocationPicker(l10n),
               const SizedBox(height: 10),
-              _sectionTitle('Keterangan'),
+              _sectionTitle(l10n.description),
               const SizedBox(height: 12),
-              _field(_descriptionIdController, 'Deskripsi (opsional)',
+              _field(_descriptionIdController, l10n.mosqueDescriptionOptional,
                   Icons.notes_outlined,
                   maxLines: 3, minLines: 1),
               Padding(
                 padding: const EdgeInsets.only(left: 4, bottom: 14),
                 child: Text(
-                  'Deskripsi diterjemahkan otomatis ke Inggris dan Arab.',
+                  l10n.mosqueDescriptionTranslationHint,
                   style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
                 ),
               ),
               const SizedBox(height: 10),
-              _sectionTitle('Fasilitas'),
+              _sectionTitle(l10n.facilities),
               const SizedBox(height: 12),
               _switchTile(
-                'Area sholat wanita',
+                l10n.womenPrayerArea,
                 _womenPrayerArea,
                 (v) => setState(() => _womenPrayerArea = v),
               ),
               _switchTile(
-                'Tempat wudhu',
+                l10n.ablutionFacility,
                 _ablutionFacility,
                 (v) => setState(() => _ablutionFacility = v),
               ),
               _switchTile(
-                'Aktif (tampil ke pengguna)',
+                l10n.mosqueActiveVisible,
                 _isActive,
                 (v) => setState(() => _isActive = v),
               ),
               const SizedBox(height: 14),
               PrimaryButton(
-                text: _isEditing ? 'Simpan Perubahan' : 'Tambah Masjid',
+                text: _isEditing ? l10n.saveChanges : l10n.addMosque,
                 icon: Icons.check,
                 isLoading: _isSaving,
                 backgroundColor: AppColors.darkOlive,
@@ -350,7 +367,7 @@ class _MosqueFormPageState extends State<MosqueFormPage> {
     );
   }
 
-  Widget _buildLocationPicker() {
+  Widget _buildLocationPicker(AppLocalizations l10n) {
     final hasPoint = _point != null;
 
     return Padding(
@@ -384,7 +401,9 @@ class _MosqueFormPageState extends State<MosqueFormPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      hasPoint ? 'Titik lokasi dipilih' : 'Pilih titik di peta',
+                      hasPoint
+                          ? l10n.selectedLocationPoint
+                          : l10n.chooseMosquePoint,
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -396,7 +415,7 @@ class _MosqueFormPageState extends State<MosqueFormPage> {
                       hasPoint
                           ? '${_point!.latitude.toStringAsFixed(5)}, '
                               '${_point!.longitude.toStringAsFixed(5)}'
-                          : 'Tap untuk memilih lokasi masjid di peta',
+                          : l10n.tapToChooseMosquePoint,
                       style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
                     ),
                   ],
@@ -428,8 +447,8 @@ class _MosqueFormPageState extends State<MosqueFormPage> {
     );
   }
 
-  String? _required(String? value) {
-    if (value == null || value.trim().isEmpty) return 'Bagian ini wajib diisi';
+  String? _required(String? value, AppLocalizations l10n) {
+    if (value == null || value.trim().isEmpty) return l10n.fieldRequired;
     return null;
   }
 

@@ -11,6 +11,7 @@ import 'package:arabic_tour/bloc/favorite/favorite_state.dart';
 import 'package:arabic_tour/bloc/language/language_bloc.dart';
 import 'package:arabic_tour/bloc/maps/maps_bloc.dart';
 import 'package:arabic_tour/core/helper/error_helper.dart';
+import 'package:arabic_tour/core/helper/destination_display_helper.dart';
 import 'package:arabic_tour/core/helper/format_currency.dart';
 import 'package:arabic_tour/core/services/app_history_service.dart';
 import 'package:arabic_tour/core/services/osm_routing_service.dart';
@@ -164,28 +165,8 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
     return null;
   }
 
-  String _formatCategoryLabel(String rawType) {
-    switch (rawType.trim().toLowerCase()) {
-      case 'destination':
-        return 'Destinasi Umum';
-      case 'attraction':
-        return 'Wisata / Attraction';
-      case 'cultural':
-        return 'Budaya & Sejarah';
-      case 'nature':
-        return 'Alam / Nature';
-      case 'religious':
-        return 'Religi / Religious';
-      case 'shopping':
-        return 'Belanja / Shopping';
-      case 'culinary':
-        return 'Kuliner / Culinary';
-      default:
-        return rawType;
-    }
-  }
-
   void _shareDestination(BuildContext context, String destName) {
+    final l10n = AppLocalizations.of(context)!;
     final location = [
       _destination.city,
       _destination.country,
@@ -197,7 +178,7 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
       ..showSnackBar(
         SnackBar(
           backgroundColor: AppColors.forestGreen,
-          content: Text('$destName disalin ke clipboard'),
+          content: Text(l10n.destinationCopiedToClipboard(destName)),
         ),
       );
   }
@@ -279,14 +260,17 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
     final totalPhotos = photos.isNotEmpty ? photos.length : 1;
     final destName = _getLocalizedName(_destination, lang);
     final descriptionText = _getLocalizedDescription(_destination, lang);
-    final categoryLabel = _formatCategoryLabel(_destination.destinationType);
+    final categoryLabel = localizedDestinationType(
+      l10n,
+      _destination.destinationType,
+    );
     final openingStatus =
         (_destination.openingHours['status'] ?? '').toString().trim().isNotEmpty
         ? _destination.openingHours['status'].toString().trim()
         : l10n.openNowStatus;
     final priceBadgeText = _destination.ticketPrice > 0
         ? CurrencyHelper.formatRupiah(_destination.ticketPrice)
-        : 'Gratis';
+        : l10n.freePrice;
 
     return MultiBlocListener(
       listeners: [
@@ -718,9 +702,9 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
                                     const SizedBox(height: 22),
 
                                     // Section: Informasi & Fasilitas (2x2 Grid)
-                                    const Text(
-                                      'Informasi & Fasilitas',
-                                      style: TextStyle(
+                                    Text(
+                                      l10n.destinationInformationFacilities,
+                                      style: const TextStyle(
                                         fontSize: 17,
                                         fontWeight: FontWeight.w800,
                                         color: _textDark,
@@ -734,7 +718,7 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
                                         Expanded(
                                           child: _FacilityCard(
                                             icon: Icons.access_time_rounded,
-                                            title: 'Jam Operasional',
+                                            title: l10n.openingHours,
                                             subtitle: openingStatus,
                                           ),
                                         ),
@@ -742,7 +726,7 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
                                         Expanded(
                                           child: _FacilityCard(
                                             icon: Icons.category_outlined,
-                                            title: 'Kategori Wisata',
+                                            title: l10n.category,
                                             subtitle: categoryLabel,
                                           ),
                                         ),

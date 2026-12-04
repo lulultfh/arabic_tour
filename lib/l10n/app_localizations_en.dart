@@ -586,6 +586,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get active => 'Active';
 
   @override
+  String get inactive => 'Inactive';
+
+  @override
   String get activeSubtitle => 'Visible to travelers';
 
   @override
@@ -661,9 +664,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchStreetOrDestination => 'Search street or destination...';
-
-  @override
-  String get gpsServiceDisabled => 'Please enable GPS service first.';
 
   @override
   String get failedGetGpsLocation => 'Failed to get GPS location';
@@ -851,6 +851,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String confirmDeleteDestination(Object name) {
     return 'Are you sure you want to permanently delete \"$name\"? This action cannot be undone.';
   }
+
+  @override
+  String get gpsServiceDisabled => 'Please enable GPS service first.';
 
   @override
   String get locationPermissionPermanentlyDenied =>
@@ -1237,4 +1240,445 @@ class AppLocalizationsEn extends AppLocalizations {
   String reviewsCountLabel(int count) {
     return '($count reviews)';
   }
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navExplore => 'Explore';
+
+  @override
+  String get navPrayer => 'Prayer';
+
+  @override
+  String get navFavorites => 'Favorites';
+
+  @override
+  String get navProfile => 'Profile';
+
+  @override
+  String get greetingMorning => 'Good morning';
+
+  @override
+  String get greetingAfternoon => 'Good afternoon';
+
+  @override
+  String get greetingEvening => 'Good evening';
+
+  @override
+  String get greetingNight => 'Good night';
+
+  @override
+  String get travelerFallback => 'Traveler';
+
+  @override
+  String get searchInExplore => 'Search destinations';
+
+  @override
+  String get searchHotelsAction => 'Search hotels';
+
+  @override
+  String get clearSearchTooltip => 'Clear search';
+
+  @override
+  String get exploreFilterTooltip => 'Explore filters';
+
+  @override
+  String get allLabel => 'All';
+
+  @override
+  String favoritesAllCount(int count) {
+    return 'All ($count)';
+  }
+
+  @override
+  String favoritesDestinationsCount(int count) {
+    return 'Destinations ($count)';
+  }
+
+  @override
+  String favoritesRestaurantsCount(int count) {
+    return 'Restaurants ($count)';
+  }
+
+  @override
+  String favoritesHotelsCount(int count) {
+    return 'Hotels ($count)';
+  }
+
+  @override
+  String selectedItemsCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String menuCount(int count) {
+    return '$count menus';
+  }
+
+  @override
+  String get menuLabel => 'Menu';
+
+  @override
+  String get countryIndonesia => 'Indonesia';
+
+  @override
+  String get womenPrayerArea => 'Women\'s prayer area';
+
+  @override
+  String get ablutionFacility => 'Ablution facility';
+
+  @override
+  String destinationCopiedToClipboard(Object name) {
+    return '$name copied to clipboard';
+  }
+
+  @override
+  String get destinationInformationFacilities => 'Information & Facilities';
+
+  @override
+  String get visitorPrayerAreaAvailable =>
+      'A prayer area is available for Muslim visitors';
+
+  @override
+  String restaurantCopiedToClipboard(Object name) {
+    return '$name copied to clipboard';
+  }
+
+  @override
+  String get restaurantMenuTagline => 'Halal dishes and guest favorites';
+
+  @override
+  String get deviceLocationStatus => 'Device location status:';
+
+  @override
+  String get refreshLocation => 'Refresh location';
+
+  @override
+  String get checkingLocationPermission => 'Checking location permission...';
+
+  @override
+  String get gpsServiceUnavailable => 'GPS service is off. Please turn on GPS.';
+
+  @override
+  String get locationPermissionDeniedByUser => 'Location access was denied.';
+
+  @override
+  String locationCoordinates(Object latitude, Object longitude) {
+    return 'Lat: $latitude, Lng: $longitude';
+  }
+
+  @override
+  String get nextPrayerLabel => 'Next prayer';
+
+  @override
+  String get nextLabel => 'Next';
+
+  @override
+  String get qiblaLabel => 'Qibla';
+
+  @override
+  String get offlinePrayerEstimate => 'Offline estimate';
+
+  @override
+  String get countryLabel => 'Country';
+
+  @override
+  String get timezoneLabel => 'Time zone';
+
+  @override
+  String get dateLabel => 'Date';
+
+  @override
+  String get calculationMethodLabel => 'Calculation method';
+
+  @override
+  String get prayerDataSource => 'Data source';
+
+  @override
+  String get loginRequired => 'Please log in first.';
+
+  @override
+  String get mosqueAddressLookupFailed =>
+      'Could not retrieve the address automatically. Enter it manually.';
+
+  @override
+  String get mosqueDescriptionOptional => 'Description (optional)';
+
+  @override
+  String get mosqueActiveVisible => 'Active (visible to users)';
+
+  @override
+  String get backAction => 'Back';
+
+  @override
+  String facilityUnavailable(Object facility) {
+    return '$facility (unavailable)';
+  }
+
+  @override
+  String get mapsPageTitle => 'Tourism & Facilities Map';
+
+  @override
+  String get currentLocationLabel => 'Current location';
+
+  @override
+  String get qiblaFromNorth => 'Qibla direction from north';
+
+  @override
+  String get qiblaAlignedMessage => 'You are facing the Qibla';
+
+  @override
+  String get qiblaRotateDeviceMessage =>
+      'Rotate your device until the mosque icon points upward';
+
+  @override
+  String get qiblaCompassUnavailable =>
+      'The compass sensor is unavailable. Follow the mosque icon from the map\'s north direction.';
+
+  @override
+  String get compassNorthShort => 'N';
+
+  @override
+  String get compassSouthShort => 'S';
+
+  @override
+  String get compassEastShort => 'E';
+
+  @override
+  String get compassWestShort => 'W';
+
+  @override
+  String searchResultsCount(int count) {
+    return 'Search results ($count)';
+  }
+
+  @override
+  String get closeAction => 'Close';
+
+  @override
+  String get noFavoritesTitle => 'No favorite items yet';
+
+  @override
+  String get noFavoritesHint =>
+      'Tap the heart icon on a destination, restaurant, or hotel to save it';
+
+  @override
+  String get halalGuarantee => 'Halal assurance';
+
+  @override
+  String get open24Hours => 'Open 24 hours';
+
+  @override
+  String failedGetCoordinates(Object error) {
+    return 'Failed to get coordinates: $error';
+  }
+
+  @override
+  String get manualMosqueInput => 'Enter manually';
+
+  @override
+  String get searchNearestMosque => 'Find mosques near my location';
+
+  @override
+  String get mosqueSearchInstructions =>
+      'Find nearby mosques or enter a city name.\nData from OpenStreetMap. Tap + to add a mosque manually.';
+
+  @override
+  String get noNearbyMosques => 'No mosques found in this area.';
+
+  @override
+  String get automaticAddressFailed =>
+      'Could not get the address automatically. Enter it manually.';
+
+  @override
+  String get mosqueCoordinatesMissing =>
+      'Coordinates for this mosque have not been set.';
+
+  @override
+  String get deleteMosquesTitle => 'Delete mosques?';
+
+  @override
+  String deleteMosquesConfirmation(int count) {
+    return '$count mosques will be permanently deleted.';
+  }
+
+  @override
+  String get manageMosques => 'Manage Mosques';
+
+  @override
+  String get searchMosques => 'Search Mosques';
+
+  @override
+  String get addMosque => 'Add Mosque';
+
+  @override
+  String get mosqueSearchHint => 'Search by name or city...';
+
+  @override
+  String get loadMore => 'Load more';
+
+  @override
+  String get noMosquesSaved => 'No mosques saved yet.';
+
+  @override
+  String get editMosqueTitle => 'Edit Mosque';
+
+  @override
+  String get mosqueName => 'Mosque name';
+
+  @override
+  String get mosqueNameIndonesian => 'Name (Indonesian) *';
+
+  @override
+  String get mosqueNameTranslationHint =>
+      'Enter the name in Indonesian only. English and Arabic are translated automatically.';
+
+  @override
+  String get mosqueDescriptionTranslationHint =>
+      'The description is translated automatically into English and Arabic.';
+
+  @override
+  String get activeAndVisible => 'Active (visible to users)';
+
+  @override
+  String get selectedLocationPoint => 'Location point selected';
+
+  @override
+  String get chooseMosquePoint => 'Choose a point on the map';
+
+  @override
+  String get tapToChooseMosquePoint =>
+      'Tap to choose the mosque\'s location on the map';
+
+  @override
+  String get prayerScheduleDetailTitle => 'Schedule Details';
+
+  @override
+  String get prayerScheduleTitle => 'Prayer Schedule';
+
+  @override
+  String get managePrayerSchedules => 'Manage Prayer Schedules';
+
+  @override
+  String get prayerTimesSection => 'Prayer Times';
+
+  @override
+  String get addPrayerSchedule => 'Add schedule';
+
+  @override
+  String get locationAndDate => 'Location and date';
+
+  @override
+  String get dataSourceLabel => 'Data source';
+
+  @override
+  String get methodLabel => 'Method';
+
+  @override
+  String get sourceLabel => 'Source';
+
+  @override
+  String get manualSource => 'Manual';
+
+  @override
+  String get signInRequiredForSchedule =>
+      'Please sign in to add a prayer schedule.';
+
+  @override
+  String prayerScheduleSaveFailed(Object error) {
+    return 'Failed to save: $error';
+  }
+
+  @override
+  String prayerScheduleLoadFailed(Object error) {
+    return 'Failed to load schedules: $error';
+  }
+
+  @override
+  String prayerScheduleDeleteFailed(Object error) {
+    return 'Failed to delete schedules: $error';
+  }
+
+  @override
+  String get deletePrayerSchedulesTitle => 'Delete schedules?';
+
+  @override
+  String deletePrayerSchedulesConfirmation(int count) {
+    return '$count schedules will be permanently deleted.';
+  }
+
+  @override
+  String get searchCityTitle => 'Search City';
+
+  @override
+  String get enterCityHint => 'Enter a city name (e.g. Bali)';
+
+  @override
+  String get cityNotFound => 'City not found.';
+
+  @override
+  String get citySearchFailed => 'City not found or failed to load.';
+
+  @override
+  String get searchCityHint => 'Search city...';
+
+  @override
+  String get noPrayerSchedulesSaved => 'No saved schedules yet.';
+
+  @override
+  String get prayerFajr => 'Fajr';
+
+  @override
+  String get prayerSunrise => 'Sunrise';
+
+  @override
+  String get prayerDhuhr => 'Dhuhr';
+
+  @override
+  String get prayerAsr => 'Asr';
+
+  @override
+  String get prayerMaghrib => 'Maghrib';
+
+  @override
+  String get prayerIsha => 'Isha';
+
+  @override
+  String get cachedPrayerScheduleUpdating => 'Saved schedule; updating...';
+
+  @override
+  String get estimatedOffline => 'Offline estimate';
+
+  @override
+  String sourceNameLabel(Object source) {
+    return 'Source: $source';
+  }
+
+  @override
+  String get locationFound => 'Location found';
+
+  @override
+  String get locationUnavailable => 'Could not get location';
+
+  @override
+  String get lessThanMinute => 'Less than 1 minute away';
+
+  @override
+  String timeRemainingHoursMinutes(int hours, int minutes) {
+    return '$hours hr $minutes min remaining';
+  }
+
+  @override
+  String timeRemainingMinutes(int minutes) {
+    return '$minutes min remaining';
+  }
+
+  @override
+  String itemCountLabel(int count) {
+    return '$count items';
+  }
+
+  @override
+  String get priceVaries => 'Price varies';
 }

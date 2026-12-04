@@ -62,6 +62,7 @@ class _FavoritePageState extends State<FavoritePage> {
   }
 
   void _removeWithUndo(Object target) {
+    final l10n = AppLocalizations.of(context)!;
     final favBloc = context.read<FavoriteBloc>();
     favBloc.add(ToggleFavorite(target));
 
@@ -74,9 +75,9 @@ class _FavoritePageState extends State<FavoritePage> {
       ..showSnackBar(
         SnackBar(
           duration: const Duration(seconds: 2),
-          content: const Text('Dihapus dari favorit'),
+          content: Text(l10n.removeFromFavorites),
           action: SnackBarAction(
-            label: 'Batal',
+            label: l10n.cancelAction,
             textColor: AppColors.warmOrange,
             onPressed: () {
               favBloc.add(ToggleFavorite(target));
@@ -155,9 +156,9 @@ class _FavoritePageState extends State<FavoritePage> {
                       crossAxisAlignment: CrossAxisAlignment.baseline,
                       textBaseline: TextBaseline.alphabetic,
                       children: [
-                        const Text(
-                          'Favorit',
-                          style: TextStyle(
+                        Text(
+                          l10n.favourites,
+                          style: const TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.bold,
                             color: _textDark,
@@ -165,7 +166,7 @@ class _FavoritePageState extends State<FavoritePage> {
                         ),
                         const Spacer(),
                         Text(
-                          '${visibleItems.length} item',
+                          l10n.itemCountLabel(visibleItems.length),
                           style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
@@ -183,22 +184,26 @@ class _FavoritePageState extends State<FavoritePage> {
                       child: Row(
                         children: [
                           _buildFilterChip(
-                            label: 'Semua (${allItems.length})',
+                            label: l10n.favoritesAllCount(allItems.length),
                             filter: _FavoriteFilter.all,
                           ),
                           const SizedBox(width: 8),
                           _buildFilterChip(
-                            label: 'Destinasi ($destinationCount)',
+                            label: l10n.favoritesDestinationsCount(
+                              destinationCount,
+                            ),
                             filter: _FavoriteFilter.destination,
                           ),
                           const SizedBox(width: 8),
                           _buildFilterChip(
-                            label: 'Restoran ($restaurantCount)',
+                            label: l10n.favoritesRestaurantsCount(
+                              restaurantCount,
+                            ),
                             filter: _FavoriteFilter.restaurant,
                           ),
                           const SizedBox(width: 8),
                           _buildFilterChip(
-                            label: 'Hotel ($hotelCount)',
+                            label: l10n.favoritesHotelsCount(hotelCount),
                             filter: _FavoriteFilter.hotel,
                           ),
                         ],
@@ -213,7 +218,7 @@ class _FavoritePageState extends State<FavoritePage> {
                             ),
                           )
                         : visibleItems.isEmpty
-                            ? _buildEmptyState()
+                            ? _buildEmptyState(l10n)
                             : RefreshIndicator(
                                 color: _accentColor,
                                 onRefresh: _onRefresh,
@@ -235,6 +240,7 @@ class _FavoritePageState extends State<FavoritePage> {
                                     if (item.destination != null) {
                                       final dest = item.destination!;
                                       return FavoriteCard.destination(
+                                        l10n: l10n,
                                         destination: dest,
                                         onTap: () {
                                           Navigator.push(
@@ -256,6 +262,7 @@ class _FavoritePageState extends State<FavoritePage> {
                                       final resto = item.restaurant!;
                                       return FavoriteCard.restaurant(
                                         restaurant: resto,
+                                        l10n: l10n,
                                         languageCode: langCode,
                                         rating: item.rating,
                                         onTap: () {
@@ -283,6 +290,7 @@ class _FavoritePageState extends State<FavoritePage> {
 
                                     return FavoriteCard.hotel(
                                       hotel: hotel,
+                                      l10n: l10n,
                                       languageCode: langCode,
                                       rating: item.rating,
                                       onTap: () async {
@@ -346,13 +354,13 @@ class _FavoritePageState extends State<FavoritePage> {
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(AppLocalizations l10n) {
     return RefreshIndicator(
       color: _accentColor,
       onRefresh: _onRefresh,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        children: const [
+        children: [
           SizedBox(height: 150),
           Icon(
             Icons.favorite_border_rounded,
@@ -362,8 +370,8 @@ class _FavoritePageState extends State<FavoritePage> {
           SizedBox(height: 12),
           Center(
             child: Text(
-              'Belum ada item favorit',
-              style: TextStyle(
+              l10n.noFavoritesTitle,
+              style: const TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
                 color: AppColors.landingInk,
@@ -375,9 +383,9 @@ class _FavoritePageState extends State<FavoritePage> {
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: 32),
               child: Text(
-                'Ketuk ikon hati pada destinasi, restoran, atau hotel untuk menyimpannya',
+                l10n.noFavoritesHint,
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 12.5,
                   color: _textMuted,
                 ),

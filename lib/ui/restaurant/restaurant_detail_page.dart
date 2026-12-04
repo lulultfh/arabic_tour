@@ -11,6 +11,7 @@ import 'package:arabic_tour/bloc/restaurant/restaurant_bloc.dart';
 import 'package:arabic_tour/bloc/restaurant/restaurant_event.dart';
 import 'package:arabic_tour/bloc/restaurant/restaurant_state.dart';
 import 'package:arabic_tour/core/helper/error_helper.dart';
+import 'package:arabic_tour/core/helper/restaurant_display_helper.dart';
 import 'package:arabic_tour/core/services/app_history_service.dart';
 import 'package:arabic_tour/core/services/osm_routing_service.dart';
 import 'package:arabic_tour/core/services/rating_service.dart';
@@ -155,12 +156,13 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
   }
 
   void _shareRestaurant(BuildContext context, String restoName) {
+    final l10n = AppLocalizations.of(context)!;
+    final halalLabel = localizedHalalLabel(_restaurant, l10n);
+    final hoursText = localizedRestaurantHours(_restaurant, l10n);
     final details = [
       restoName,
-      if (_restaurant.halalLabel.trim().isNotEmpty)
-        _restaurant.halalLabel.trim(),
-      if (_restaurant.todayHoursText.trim().isNotEmpty)
-        _restaurant.todayHoursText.trim(),
+      if (halalLabel.isNotEmpty) halalLabel,
+      if (hoursText.isNotEmpty) hoursText,
     ].join(' · ');
 
     Clipboard.setData(ClipboardData(text: details));
@@ -169,7 +171,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
       ..showSnackBar(
         SnackBar(
           backgroundColor: _primaryGreen,
-          content: Text('$restoName disalin ke clipboard'),
+          content: Text(l10n.restaurantCopiedToClipboard(restoName)),
         ),
       );
   }
@@ -198,11 +200,11 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
       return;
     }
 
+    final halalLabel = localizedHalalLabel(_restaurant, l10n);
+    final hoursText = localizedRestaurantHours(_restaurant, l10n);
     final subtitle = [
-      if (_restaurant.halalLabel.trim().isNotEmpty)
-        _restaurant.halalLabel.trim(),
-      if (_restaurant.todayHoursText.trim().isNotEmpty)
-        _restaurant.todayHoursText.trim(),
+      if (halalLabel.isNotEmpty) halalLabel,
+      if (hoursText.isNotEmpty) hoursText,
     ].join(' · ');
 
     Navigator.of(context).push(
@@ -280,12 +282,11 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
     final totalPhotos = photos.isNotEmpty ? photos.length : 1;
     final restoName = _restaurant.localizedName(langCode);
     final descriptionText = _restaurant.localizedDescription(langCode).trim();
-    final halalText = _restaurant.halalLabel.trim().isNotEmpty
-        ? _restaurant.halalLabel.trim()
-        : 'Kuliner Halal';
-    final hoursText = _restaurant.todayHoursText.trim().isNotEmpty
-        ? _restaurant.todayHoursText.trim()
-        : '-';
+    final localizedHalal = localizedHalalLabel(_restaurant, l10n);
+    final halalText = localizedHalal.isNotEmpty
+        ? localizedHalal
+        : l10n.halalChip;
+    final hoursText = localizedRestaurantHours(_restaurant, l10n);
     final menuItems = _restaurant.menuItems;
 
     return MultiBlocListener(
@@ -579,7 +580,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
                                 Expanded(
                                   child: _InfoHighlightCard(
                                     icon: Icons.access_time_rounded,
-                                    title: 'Jam Operasional',
+                                    title: l10n.openingHours,
                                     subtitle: hoursText,
                                   ),
                                 ),
@@ -589,7 +590,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
                                     icon: _restaurant.isCertifiedHalal
                                         ? Icons.verified_outlined
                                         : Icons.restaurant_menu_outlined,
-                                    title: 'Jaminan Halal',
+                                    title: l10n.halalGuarantee,
                                     subtitle: halalText,
                                   ),
                                 ),
