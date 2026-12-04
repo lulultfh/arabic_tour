@@ -1,4 +1,5 @@
 import 'package:arabic_tour/bloc/language/language_bloc.dart';
+import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/data/models/restaurant_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -21,8 +22,8 @@ class RestaurantCard extends StatelessWidget {
     required this.onTap,
     this.isFavorite = false,
     this.onFavoriteTap,
-    this.fallbackColor = const Color(0xFF7A4341),
-    this.accentColor = const Color(0xFF7A4341),
+    this.fallbackColor = AppColors.forestGreen,
+    this.accentColor = AppColors.warmOrange,
   });
 
   @override
@@ -94,7 +95,7 @@ class RestaurantCard extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: restaurant.isCertifiedHalal
-                            ? const Color(0xFF1E8E3E)
+                            ? AppColors.leafGreen
                             : Colors.black.withOpacity(0.65),
                         borderRadius: BorderRadius.circular(_smallRadius),
                       ),
@@ -118,7 +119,7 @@ class RestaurantCard extends StatelessWidget {
                     children: [
                       const Icon(
                         Icons.star_rounded,
-                        color: Color(0xFFFFC83D),
+                        color: AppColors.warmOrange,
                         size: 12,
                       ),
                       const SizedBox(width: 3),
@@ -152,7 +153,7 @@ class RestaurantCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w500,
-                    color: Color(0xFF111111),
+                    color: AppColors.landingInk,
                   ),
                 ),
               ),
@@ -176,7 +177,7 @@ class RestaurantCard extends StatelessWidget {
           style: const TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF111111),
+            color: AppColors.landingInk,
           ),
         ),
         const SizedBox(height: 3),
@@ -188,8 +189,8 @@ class RestaurantCard extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: isOpen
-                    ? const Color(0xFF22C55E)
-                    : const Color(0xFF9A9A9A),
+                    ? AppColors.leafGreen
+                    : AppColors.mutedText,
               ),
             ),
             const SizedBox(width: 5),
@@ -202,8 +203,8 @@ class RestaurantCard extends StatelessWidget {
                   fontSize: 11,
                   fontWeight: FontWeight.w500,
                   color: isOpen
-                      ? const Color(0xFF1E8E3E)
-                      : const Color(0xFF9A9A9A),
+                      ? AppColors.leafGreen
+                      : AppColors.mutedText,
                 ),
               ),
             ),
@@ -221,7 +222,7 @@ class RestaurantCard extends StatelessWidget {
                     vertical: 7,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF0F0F0),
+                    color: AppColors.mistChip,
                     borderRadius: BorderRadius.circular(_smallRadius + 2),
                   ),
                   child: FittedBox(
@@ -232,7 +233,7 @@ class RestaurantCard extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF111111),
+                        color: AppColors.landingInk,
                       ),
                     ),
                   ),
@@ -243,7 +244,7 @@ class RestaurantCard extends StatelessWidget {
             Material(
               color: isFavorite
                   ? accentColor.withOpacity(0.12)
-                  : const Color(0xFFF0F0F0),
+                  : AppColors.mistChip,
               borderRadius: BorderRadius.circular(_smallRadius + 2),
               child: InkWell(
                 borderRadius: BorderRadius.circular(_smallRadius + 2),
@@ -255,7 +256,7 @@ class RestaurantCard extends StatelessWidget {
                     isFavorite
                         ? Icons.favorite_rounded
                         : Icons.favorite_border_rounded,
-                    color: isFavorite ? accentColor : const Color(0xFF555555),
+                    color: isFavorite ? accentColor : AppColors.mutedText,
                     size: 16,
                   ),
                 ),

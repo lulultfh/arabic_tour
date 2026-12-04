@@ -60,7 +60,7 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
   late TextEditingController _priceController;
 
   static const int _maxPhotos = 8;
-  static const Color _softBorder = Color(0xFFD6CEC8);
+  static const Color _softBorder = AppColors.softBorder;
 
   static final List<DestinationTypeOption> _destinationTypes = [
     DestinationTypeOption(
@@ -485,7 +485,7 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
               const Icon(
                 Icons.add_photo_alternate_outlined,
                 size: 36,
-                color: AppColors.darkRed,
+                color: AppColors.error,
               ),
               const SizedBox(height: 8),
               Text(
@@ -547,7 +547,7 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
           children: [
             const Icon(
               Icons.add_photo_alternate_outlined,
-              color: AppColors.darkRed,
+              color: AppColors.error,
             ),
             const SizedBox(height: 4),
             Text(
@@ -575,7 +575,7 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isCover ? AppColors.mediumBrown : _softBorder,
+            color: isCover ? AppColors.forestGreen : _softBorder,
             width: isCover ? 2 : 1,
           ),
         ),
@@ -602,7 +602,7 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
                       vertical: 2,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.mediumBrown,
+                      color: AppColors.forestGreen,
                       borderRadius: BorderRadius.circular(5),
                     ),
                     child: Text(
@@ -657,7 +657,7 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
               selected: selected,
               showCheckmark: false,
               onSelected: (_) => setState(() => _selectedType = t.value),
-              selectedColor: AppColors.mediumBrown,
+              selectedColor: AppColors.forestGreen,
               backgroundColor: Colors.white,
               labelStyle: AppTextStyles.bodyLarge.copyWith(
                 fontSize: 13,
@@ -668,7 +668,7 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(9),
                 side: BorderSide(
-                  color: selected ? AppColors.mediumBrown : _softBorder,
+                  color: selected ? AppColors.forestGreen : _softBorder,
                 ),
               ),
             );
@@ -694,7 +694,7 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
               color: Colors.white,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: hasCoordinates ? AppColors.mediumBrown : _softBorder,
+                color: hasCoordinates ? AppColors.forestGreen : _softBorder,
                 width: hasCoordinates ? 1.5 : 1,
               ),
             ),
@@ -703,12 +703,12 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: AppColors.darkRed.withValues(alpha: 0.1),
+                    color: AppColors.error.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Icon(
                     Icons.map_outlined,
-                    color: AppColors.darkRed,
+                    color: AppColors.error,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -735,14 +735,14 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
                             : l10n.tapMapToFillAddressHint,
                         style: AppTextStyles.bodySmall.copyWith(
                           color: hasCoordinates
-                              ? AppColors.mediumBrown
+                              ? AppColors.forestGreen
                               : Colors.black54,
                         ),
                       ),
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right, color: AppColors.darkOlive),
+                const Icon(Icons.chevron_right, color: AppColors.forestGreen),
               ],
             ),
           ),
@@ -799,7 +799,11 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
         children: [
           Row(
             children: [
-              const Icon(Icons.access_time, color: AppColors.darkRed, size: 20),
+              const Icon(
+                Icons.access_time,
+                color: AppColors.forestGreen,
+                size: 20,
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -812,7 +816,7 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
               ),
               Switch(
                 value: _is24Hours,
-                activeTrackColor: AppColors.mediumBrown,
+                activeTrackColor: AppColors.forestGreen,
                 onChanged: (val) => setState(() => _is24Hours = val),
               ),
               Text(
@@ -836,7 +840,7 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
               decoration: InputDecoration(
                 labelText: l10n.operationalDays,
                 labelStyle: AppTextStyles.bodySmall.copyWith(
-                  color: AppColors.darkOlive,
+                  color: AppColors.forestGreen,
                 ),
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 14,
@@ -969,7 +973,7 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
               style: AppTextStyles.bodySmall.copyWith(color: Colors.black54),
             ),
             value: _isActive,
-            activeTrackColor: AppColors.mediumBrown,
+            activeTrackColor: AppColors.forestGreen,
             onChanged: (v) => setState(() => _isActive = v),
           ),
           const Divider(height: 1),
@@ -986,7 +990,7 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
               style: AppTextStyles.bodySmall.copyWith(color: Colors.black54),
             ),
             value: _isFeatured,
-            activeTrackColor: AppColors.mediumBrown,
+            activeTrackColor: AppColors.forestGreen,
             onChanged: (v) => setState(() => _isFeatured = v),
           ),
         ],
@@ -998,7 +1002,7 @@ class _DestinationFormPageState extends State<DestinationFormPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      backgroundColor: const Color(0xFFEBE5E3),
+      backgroundColor: AppColors.pageBackground,
       appBar: AppBar(
         title: Text(
           isEditMode ? l10n.editDestination : l10n.addDestination,

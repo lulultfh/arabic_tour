@@ -1,3 +1,4 @@
+import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/core/widget/glass_container.dart';
 import 'package:flutter/material.dart';
 
@@ -29,7 +30,7 @@ class GlassCategoryChips extends StatelessWidget {
     required this.items,
     this.padding = const EdgeInsets.symmetric(horizontal: 16),
     this.lightSurface = true,
-    this.defaultActiveColor = const Color(0xFF7A4341),
+    this.defaultActiveColor = AppColors.forestGreen,
     this.height = 38,
   });
 
@@ -48,7 +49,7 @@ class GlassCategoryChips extends StatelessWidget {
           final activeColor = item.activeColor ?? defaultActiveColor;
           final textColor = item.isSelected
               ? Colors.white
-              : (lightSurface ? const Color(0xFF2E2725) : Colors.white);
+              : (lightSurface ? AppColors.landingInk : AppColors.white);
 
           return GlassPill(
             height: height,

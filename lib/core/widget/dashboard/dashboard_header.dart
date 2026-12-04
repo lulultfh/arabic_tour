@@ -2,13 +2,14 @@ import 'package:arabic_tour/bloc/auth/auth_bloc.dart';
 import 'package:arabic_tour/bloc/auth/auth_state.dart';
 import 'package:arabic_tour/bloc/language/language_bloc.dart';
 import 'package:arabic_tour/bloc/maps/maps_bloc.dart';
+import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 
 class DashboardHeader extends StatelessWidget {
-  static const Color _primaryBrown = Color(0xFF7A4341);
+  static const Color _primaryBrown = AppColors.forestGreen;
 
   const DashboardHeader({super.key});
 
@@ -83,7 +84,7 @@ class DashboardHeader extends StatelessWidget {
                         '${_greetingText(langCode)},',
                         style: const TextStyle(
                           fontSize: 12.5,
-                          color: Color(0xFF777777),
+                          color: AppColors.mutedText,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -95,7 +96,7 @@ class DashboardHeader extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w800,
-                          color: Color(0xFF1A1A1A),
+                          color: AppColors.landingInk,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -115,7 +116,7 @@ class DashboardHeader extends StatelessWidget {
                               style: const TextStyle(
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w600,
-                                color: Color(0xFF5C4B49),
+                                color: AppColors.mutedText,
                               ),
                             ),
                           ),
@@ -136,7 +137,7 @@ class DashboardHeader extends StatelessWidget {
 }
 
 class _LanguageChip extends StatelessWidget {
-  static const Color _primaryBrown = Color(0xFF7A4341);
+  static const Color _primaryBrown = AppColors.forestGreen;
 
   const _LanguageChip();
 
@@ -188,7 +189,7 @@ class _LanguageChip extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: const Color(0xFFE4DCD8)),
+          border: Border.all(color: AppColors.softBorder),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -200,7 +201,7 @@ class _LanguageChip extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF2B2B2B),
+                color: AppColors.landingInk,
               ),
             ),
           ],
@@ -211,45 +212,153 @@ class _LanguageChip extends StatelessWidget {
 }
 
 class DashboardSearchShortcut extends StatelessWidget {
-  static const Color _primaryBrown = Color(0xFF7A4341);
+  static const Color _primaryBrown = AppColors.forestGreen;
 
   final VoidCallback? onTap;
+  final TextEditingController? controller;
+  final FocusNode? focusNode;
+  final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
+  final VoidCallback? onSearchTap;
+  final VoidCallback? onClear;
+  final VoidCallback? onFilterTap;
 
-  const DashboardSearchShortcut({super.key, this.onTap});
+  const DashboardSearchShortcut({
+    super.key,
+    this.onTap,
+    this.controller,
+    this.focusNode,
+    this.onChanged,
+    this.onSubmitted,
+    this.onSearchTap,
+    this.onClear,
+    this.onFilterTap,
+  });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isInteractive = controller != null || onChanged != null;
 
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
+    if (!isInteractive) {
+      return Material(
+        color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Container(
-          height: 50,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE6DEDB)),
-          ),
-          child: Row(
-            children: [
-              const Icon(Icons.search_rounded, color: _primaryBrown, size: 22),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  l10n.searchHotelOrCity,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Color(0xFF8C827E), fontSize: 13.5),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: onTap,
+          child: Container(
+            height: 50,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.softBorder),
+            ),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.search_rounded,
+                  color: _primaryBrown,
+                  size: 22,
                 ),
-              ),
-              const Icon(Icons.tune_rounded, color: Color(0xFF9C8F8B), size: 19),
-            ],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    l10n.searchHotelOrCity,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.mutedText,
+                      fontSize: 13.5,
+                    ),
+                  ),
+                ),
+                const Icon(
+                  Icons.tune_rounded,
+                  color: AppColors.mutedText,
+                  size: 19,
+                ),
+              ],
+            ),
           ),
         ),
+      );
+    }
+
+    return Container(
+      height: 50,
+      padding: const EdgeInsets.only(left: 8, right: 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.softBorder),
+      ),
+      child: Row(
+        children: [
+          IconButton(
+            tooltip: l10n.searchDestination,
+            visualDensity: VisualDensity.compact,
+            onPressed: onSearchTap,
+            icon: const Icon(
+              Icons.search_rounded,
+              color: _primaryBrown,
+              size: 22,
+            ),
+          ),
+          const SizedBox(width: 4),
+          Expanded(
+            child: TextField(
+              controller: controller,
+              focusNode: focusNode,
+              onChanged: onChanged,
+              onSubmitted: onSubmitted,
+              textInputAction: TextInputAction.search,
+              style: const TextStyle(
+                color: AppColors.landingInk,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w500,
+              ),
+              decoration: InputDecoration(
+                hintText: l10n.searchDestination,
+                hintStyle: const TextStyle(
+                  color: AppColors.mutedText,
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w400,
+                ),
+                border: InputBorder.none,
+                isDense: true,
+                contentPadding: EdgeInsets.zero,
+              ),
+            ),
+          ),
+          if (controller != null)
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: controller!,
+              builder: (_, value, _) {
+                if (value.text.isEmpty) return const SizedBox.shrink();
+                return IconButton(
+                  tooltip: 'Hapus',
+                  visualDensity: VisualDensity.compact,
+                  onPressed: onClear,
+                  icon: const Icon(
+                    Icons.close_rounded,
+                    color: AppColors.mutedText,
+                    size: 19,
+                  ),
+                );
+              },
+            ),
+          IconButton(
+            tooltip: 'Eksplorasi',
+            visualDensity: VisualDensity.compact,
+            onPressed: onFilterTap ?? onTap,
+            icon: const Icon(
+              Icons.tune_rounded,
+              color: AppColors.mutedText,
+              size: 19,
+            ),
+          ),
+        ],
       ),
     );
   }

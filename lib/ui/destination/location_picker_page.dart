@@ -281,7 +281,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
           l10n.pickLocationOnMap,
           style: const TextStyle(color: Colors.black87),
         ),
-        backgroundColor: const Color(0xFFEBE5E3),
+        backgroundColor: AppColors.pageBackground,
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.black87),
       ),
@@ -310,7 +310,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                     height: 48,
                     child: const Icon(
                       Icons.location_pin,
-                      color: AppColors.darkRed,
+                      color: AppColors.forestGreen,
                       size: 46,
                     ),
                   ),
@@ -338,7 +338,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                   : IconButton(
                       icon: const Icon(
                         Icons.arrow_forward,
-                        color: AppColors.mediumBrown,
+                        color: AppColors.forestGreen,
                       ),
                       onPressed: _searchLocation,
                     ),
@@ -357,7 +357,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                       height: 18,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Icon(Icons.my_location, color: AppColors.darkRed),
+                  : const Icon(Icons.my_location, color: AppColors.forestGreen),
             ),
           ),
           Positioned(
@@ -388,14 +388,14 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                         const Icon(
                           Icons.pin_drop_outlined,
                           size: 16,
-                          color: AppColors.darkOlive,
+                          color: AppColors.forestGreen,
                         ),
                         const SizedBox(width: 6),
                         Text(
                           '${_selectedPoint.latitude.toStringAsFixed(6)}, ${_selectedPoint.longitude.toStringAsFixed(6)}',
                           style: const TextStyle(
                             fontSize: 12,
-                            color: AppColors.darkOlive,
+                            color: AppColors.forestGreen,
                             fontWeight: FontWeight.w600,
                           ),
                         ),

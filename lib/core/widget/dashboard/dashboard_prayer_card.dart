@@ -3,9 +3,9 @@ import 'package:arabic_tour/bloc/maps/maps_bloc.dart';
 import 'package:arabic_tour/bloc/prayer_today/prayer_today_bloc.dart';
 import 'package:arabic_tour/bloc/prayer_today/prayer_today_state.dart';
 import 'package:arabic_tour/core/helper/prayer_time_resolver.dart';
+import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 
 class DashboardPrayerCard extends StatefulWidget {
   final VoidCallback? onOpenPrayer;
@@ -18,9 +18,6 @@ class DashboardPrayerCard extends StatefulWidget {
 }
 
 class _DashboardPrayerCardState extends State<DashboardPrayerCard> {
-  static const Color _primaryBrown = Color(0xFF7A4341);
-  static const Color _darkBrown = Color(0xFF4E2A28);
-
   Timer? _countdownTimer;
   DateTime _now = DateTime.now();
 
@@ -56,11 +53,11 @@ class _DashboardPrayerCardState extends State<DashboardPrayerCard> {
         };
 
         final times = PrayerTimeResolver.resolveTimes(
-        schedule: schedule,
-        date: _now,
-        location: fallbackLoc,
-      );
-      final nextPrayer = PrayerTimeResolver.nextPrayer(times, _now);
+          schedule: schedule,
+          date: _now,
+          location: fallbackLoc,
+        );
+        final nextPrayer = PrayerTimeResolver.nextPrayer(times, _now);
 
         final h = nextPrayer.remaining.inHours.toString().padLeft(2, '0');
         final m = (nextPrayer.remaining.inMinutes % 60).toString().padLeft(
@@ -83,13 +80,13 @@ class _DashboardPrayerCardState extends State<DashboardPrayerCard> {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(22),
                 gradient: const LinearGradient(
-                  colors: [_darkBrown, _primaryBrown],
+                  colors: [AppColors.landingForest, AppColors.landingMoss],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: _primaryBrown.withValues(alpha: 0.25),
+                    color: AppColors.landingForest.withValues(alpha: 0.25),
                     blurRadius: 16,
                     offset: const Offset(0, 8),
                   ),
@@ -107,8 +104,8 @@ class _DashboardPrayerCardState extends State<DashboardPrayerCard> {
                           children: [
                             Text(
                               'Sholat Berikutnya • ${nextPrayer.timeStr}',
-                              style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.8),
+                              style: const TextStyle(
+                                color: AppColors.lightSage,
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -121,7 +118,7 @@ class _DashboardPrayerCardState extends State<DashboardPrayerCard> {
                                 Text(
                                   nextPrayer.name,
                                   style: const TextStyle(
-                                    color: Colors.white,
+                                    color: AppColors.white,
                                     fontSize: 22,
                                     fontWeight: FontWeight.w800,
                                   ),
@@ -133,13 +130,21 @@ class _DashboardPrayerCardState extends State<DashboardPrayerCard> {
                                     vertical: 3,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.16),
+                                    color: AppColors.landingInk.withValues(
+                                      alpha: 0.38,
+                                    ),
                                     borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                      color: AppColors.lightSage.withValues(
+                                        alpha: 0.35,
+                                      ),
+                                      width: 0.6,
+                                    ),
                                   ),
                                   child: Text(
                                     '-$h:$m:$s',
                                     style: const TextStyle(
-                                      color: Colors.white,
+                                      color: AppColors.white,
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w700,
                                       fontFeatures: [
@@ -154,7 +159,7 @@ class _DashboardPrayerCardState extends State<DashboardPrayerCard> {
                         ),
                       ),
                       Material(
-                        color: Colors.white.withValues(alpha: 0.16),
+                        color: AppColors.landingInk,
                         borderRadius: BorderRadius.circular(14),
                         child: InkWell(
                           borderRadius: BorderRadius.circular(14),
@@ -169,14 +174,14 @@ class _DashboardPrayerCardState extends State<DashboardPrayerCard> {
                               children: [
                                 Icon(
                                   Icons.explore_outlined,
-                                  color: Colors.white,
+                                  color: AppColors.white,
                                   size: 18,
                                 ),
                                 SizedBox(width: 5),
                                 Text(
                                   'Kiblat',
                                   style: TextStyle(
-                                    color: Colors.white,
+                                    color: AppColors.white,
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -191,7 +196,7 @@ class _DashboardPrayerCardState extends State<DashboardPrayerCard> {
                   const SizedBox(height: 16),
                   Container(
                     height: 1,
-                    color: Colors.white.withValues(alpha: 0.14),
+                    color: AppColors.lightSage.withValues(alpha: 0.22),
                   ),
                   const SizedBox(height: 12),
                   Row(
@@ -204,9 +209,17 @@ class _DashboardPrayerCardState extends State<DashboardPrayerCard> {
                           padding: const EdgeInsets.symmetric(vertical: 6),
                           decoration: BoxDecoration(
                             color: isNext
-                                ? Colors.white.withValues(alpha: 0.2)
+                                ? AppColors.white.withValues(alpha: 0.16)
                                 : Colors.transparent,
                             borderRadius: BorderRadius.circular(10),
+                            border: isNext
+                                ? Border.all(
+                                    color: AppColors.lightSage.withValues(
+                                      alpha: 0.45,
+                                    ),
+                                    width: 0.7,
+                                  )
+                                : null,
                           ),
                           child: Column(
                             children: [
@@ -218,8 +231,8 @@ class _DashboardPrayerCardState extends State<DashboardPrayerCard> {
                                       ? FontWeight.w700
                                       : FontWeight.w500,
                                   color: isNext
-                                      ? Colors.white
-                                      : Colors.white.withValues(alpha: 0.72),
+                                      ? AppColors.white
+                                      : AppColors.softKhaki,
                                 ),
                               ),
                               const SizedBox(height: 3),
@@ -230,7 +243,9 @@ class _DashboardPrayerCardState extends State<DashboardPrayerCard> {
                                   fontWeight: isNext
                                       ? FontWeight.w800
                                       : FontWeight.w600,
-                                  color: Colors.white,
+                                  color: isNext
+                                      ? AppColors.white
+                                      : AppColors.lightSage,
                                 ),
                               ),
                             ],

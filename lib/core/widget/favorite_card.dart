@@ -1,6 +1,7 @@
 import 'package:arabic_tour/data/models/destination_model.dart';
 import 'package:arabic_tour/data/models/hotel_model.dart';
 import 'package:arabic_tour/data/models/restaurant_model.dart';
+import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:flutter/material.dart';
 
 class FavoriteCard extends StatelessWidget {
@@ -263,7 +264,7 @@ class FavoriteCard extends StatelessWidget {
                             style: const TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF111111),
+                              color: AppColors.landingInk,
                             ),
                           ),
                         ),
@@ -276,7 +277,7 @@ class FavoriteCard extends StatelessWidget {
                             child: Icon(
                               Icons.favorite_rounded,
                               size: 20,
-                              color: Color(0xFF7A4341),
+                              color: AppColors.warmOrange,
                             ),
                           ),
                         ),
@@ -290,7 +291,7 @@ class FavoriteCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 12,
-                          color: Color(0xFF888888),
+                          color: AppColors.mutedText,
                         ),
                       ),
                     ],
@@ -300,7 +301,7 @@ class FavoriteCard extends StatelessWidget {
                         const Icon(
                           Icons.star_rounded,
                           size: 14,
-                          color: Color(0xFFF59E0B),
+                          color: AppColors.warmOrange,
                         ),
                         const SizedBox(width: 3),
                         Text(
@@ -308,7 +309,7 @@ class FavoriteCard extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF444444),
+                            color: AppColors.landingInk,
                           ),
                         ),
                         if (category.isNotEmpty) ...[
@@ -316,7 +317,7 @@ class FavoriteCard extends StatelessWidget {
                             '  •  ',
                             style: TextStyle(
                               fontSize: 12,
-                              color: Color(0xFF9A9A9A),
+                              color: AppColors.mutedText,
                             ),
                           ),
                           Flexible(
@@ -326,7 +327,7 @@ class FavoriteCard extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 fontSize: 12,
-                                color: Color(0xFF666666),
+                                color: AppColors.mutedText,
                               ),
                             ),
                           ),
@@ -344,7 +345,7 @@ class FavoriteCard extends StatelessWidget {
                             style: const TextStyle(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF111111),
+                              color: AppColors.landingInk,
                             ),
                           ),
                         ),
@@ -356,8 +357,8 @@ class FavoriteCard extends StatelessWidget {
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               color: isOpen
-                                  ? const Color(0xFF22C55E)
-                                  : const Color(0xFF9A9A9A),
+                                  ? AppColors.leafGreen
+                                  : AppColors.mutedText,
                             ),
                           ),
                           const SizedBox(width: 5),
@@ -370,8 +371,8 @@ class FavoriteCard extends StatelessWidget {
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                                 color: isOpen
-                                    ? const Color(0xFF16A34A)
-                                    : const Color(0xFF777777),
+                                    ? AppColors.leafGreen
+                                    : AppColors.mutedText,
                               ),
                             ),
                           ),
@@ -390,10 +391,10 @@ class FavoriteCard extends StatelessWidget {
 
   Widget _fallbackThumbnail() {
     return Container(
-      color: const Color(0xFF7A4341).withOpacity(0.15),
+      color: AppColors.forestGreen.withValues(alpha: 0.15),
       child: Icon(
         fallbackIcon,
-        color: const Color(0xFF7A4341),
+        color: AppColors.forestGreen,
         size: 28,
       ),
     );

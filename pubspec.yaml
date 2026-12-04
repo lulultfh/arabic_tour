@@ -58,6 +58,12 @@ dependencies:
   url_launcher: ^6.3.2
   google_sign_in: ^7.2.0
   dotenv: ^4.2.0
+  flutter_launcher_icons: ^0.14.4
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/dalili.png"
 
 dev_dependencies:
   flutter_test:
@@ -87,7 +93,9 @@ flutter:
     - .env
     - assets/images/onboarding_discover.png
     - assets/images/onboarding_halal.png
-  #   - images/a_dot_ham.jpeg
+    - assets/logo.svg
+    - assets/logo.png
+    - assets/dalili.png
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

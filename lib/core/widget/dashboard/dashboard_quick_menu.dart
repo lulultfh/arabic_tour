@@ -1,8 +1,9 @@
 import 'package:arabic_tour/l10n/app_localizations.dart';
+import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:flutter/material.dart';
 
 class DashboardQuickMenu extends StatelessWidget {
-  static const Color _primaryBrown = Color(0xFF7A4341);
+  static const Color _primaryBrown = AppColors.forestGreen;
 
   final VoidCallback? onOpenDestination;
   final VoidCallback? onOpenRestaurant;
@@ -69,7 +70,7 @@ class DashboardQuickMenu extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFFE6DEDB)),
+                      border: Border.all(color: AppColors.softBorder),
                     ),
                     child: Icon(item.icon, color: _primaryBrown, size: 24),
                   ),
@@ -82,7 +83,7 @@ class DashboardQuickMenu extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF3A3230),
+                      color: AppColors.landingInk,
                     ),
                   ),
                 ],

@@ -12,7 +12,7 @@ import 'package:arabic_tour/ui/restaurant/menu/restaurant_menu_form_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 
 class RestaurantMenuDetailPage extends StatefulWidget {
   final RestaurantModel restaurant;
@@ -34,10 +34,18 @@ class RestaurantMenuDetailPage extends StatefulWidget {
 }
 
 class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
+  static const Color _bgColor = AppColors.pageBackground;
+  static const Color _primaryGreen = AppColors.landingForest;
+  static const Color _darkOliveHeader = AppColors.landingMoss;
+  static const Color _darkButton = AppColors.landingInk;
+  static const Color _softIconBg = AppColors.mistChip;
+  static const Color _textDark = AppColors.landingInk;
+  static const Color _textMuted = AppColors.mutedText;
+
   late RestaurantModel _restaurant;
   late RestaurantMenuItemModel _menuItem;
   late bool _isAdmin;
-  int _portionCount = 1;
+  bool _isDescriptionExpanded = false;
 
   bool _checkSyncAdmin() {
     final authState = context.read<AuthBloc>().state;
@@ -116,17 +124,12 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
         );
   }
 
-  String _formattedTotalPrice(AppLocalizations l10n) {
-    if (_menuItem.price <= 0) return l10n.freePrice;
-    final total = (_menuItem.price * _portionCount).round();
-    final formatted = total.toString().replaceAllMapped(
-          RegExp(r'\B(?=(\d{3})+(?!\d))'),
-          (_) => '.',
-        );
-    final symbol = _menuItem.currency.trim() == 'IDR'
-        ? 'Rp '
-        : '${_menuItem.currency.trim()} ';
-    return '$symbol$formatted';
+  void _handleBackToRestaurant() {
+    if (widget.onBackToRestaurant != null) {
+      widget.onBackToRestaurant!();
+    } else {
+      Navigator.pop(context);
+    }
   }
 
   void _showPhotoPreview(String imageUrl) {
@@ -165,10 +168,16 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
     final l10n = AppLocalizations.of(context)!;
     final langCode = l10n.localeName;
     final imageUrl = _menuItem.resolvedImageUrl;
-    final description = _menuItem.localizedDescription(langCode);
+    final hasImage = imageUrl != null && imageUrl.isNotEmpty;
+    final rawDesc = _menuItem.localizedDescription(langCode).trim();
     final restaurantName = _restaurant.localizedName(langCode);
+    final description = rawDesc.isNotEmpty
+        ? rawDesc
+        : l10n.defaultMenuDescription(restaurantName);
     final availabilityLabel =
         _menuItem.isAvailable ? l10n.menuAvailable : l10n.menuSoldOut;
+    final priceText =
+        _menuItem.price > 0 ? _menuItem.formattedPrice : l10n.freePrice;
 
     return BlocListener<RestaurantBloc, RestaurantState>(
       listener: (context, state) {
@@ -196,335 +205,333 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
         }
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFFF5F1EF),
+        backgroundColor: _bgColor,
         body: Column(
           children: [
-            SafeArea(
-              bottom: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 20, 20),
+            Expanded(
+              child: SingleChildScrollView(
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        IconButton(
-                          icon: const Icon(
-                            Icons.arrow_back_rounded,
-                            color: Color(0xFF7A4341),
-                            size: 26,
-                          ),
-                          onPressed: () => Navigator.pop(context),
-                        ),
-                        Expanded(
-                          child: Text(
-                            restaurantName,
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF7A4341),
-                            ),
-                          ),
-                        ),
-                        if (_isAdmin)
-                          IconButton(
-                            tooltip: 'Edit Menu',
-                            icon: const Icon(
-                              Icons.edit_outlined,
-                              color: Color(0xFF7A4341),
-                              size: 23,
-                            ),
-                            onPressed: _onEditMenu,
-                          )
-                        else
-                          const SizedBox(width: 48),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    GestureDetector(
-                      onTap: imageUrl != null
-                          ? () => _showPhotoPreview(imageUrl)
-                          : null,
-                      child: Container(
-                        width: 220,
-                        height: 220,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Colors.white,
-                          border: Border.all(
-                            color: Colors.white,
-                            width: 5,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFF7A4341)
-                                  .withValues(alpha: 0.18),
-                              blurRadius: 24,
-                              offset: const Offset(0, 12),
-                            ),
-                          ],
-                        ),
-                        child: ClipOval(
-                          child: (imageUrl != null && imageUrl.isNotEmpty)
-                              ? Image.network(
-                                  imageUrl,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, _, _) => _dishFallback(),
-                                )
-                              : _dishFallback(),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 22),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
+                    // Full-Bleed Hero Image (matching HotelDetailScreen)
+                    SizedBox(
+                      height: 310,
+                      width: double.infinity,
+                      child: Stack(
                         children: [
-                          Expanded(
-                            child: Text(
-                              _menuItem.localizedName(langCode),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 24,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF2B1817),
-                                height: 1.2,
-                              ),
+                          Positioned.fill(
+                            child: GestureDetector(
+                              onTap: hasImage
+                                  ? () => _showPhotoPreview(imageUrl)
+                                  : null,
+                              child: hasImage
+                                  ? Image.network(
+                                      imageUrl,
+                                      width: double.infinity,
+                                      height: 310,
+                                      fit: BoxFit.cover,
+                                      errorBuilder: (_, _, _) =>
+                                          _heroFallbackBanner(),
+                                    )
+                                  : _heroFallbackBanner(),
                             ),
                           ),
-                          const SizedBox(width: 12),
-                          Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: _restaurant.isCertifiedHalal
-                                  ? const Color(0xFF1E8E3E)
-                                      .withValues(alpha: 0.12)
-                                  : const Color(0xFF7A4341)
-                                      .withValues(alpha: 0.1),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              _restaurant.isCertifiedHalal
-                                  ? Icons.verified_rounded
-                                  : Icons.restaurant_menu_rounded,
-                              color: _restaurant.isCertifiedHalal
-                                  ? const Color(0xFF1E8E3E)
-                                  : const Color(0xFF7A4341),
-                              size: 22,
+
+                          // Top Overlay Controls
+                          Positioned(
+                            top: MediaQuery.of(context).padding.top + 10,
+                            left: 16,
+                            right: 16,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                _CircleOverlayButton(
+                                  icon: Icons.arrow_back,
+                                  onTap: () => Navigator.of(context).maybePop(),
+                                ),
+                                if (_isAdmin)
+                                  _CircleOverlayButton(
+                                    icon: Icons.edit_outlined,
+                                    tooltip: 'Edit Menu',
+                                    onTap: _onEditMenu,
+                                  ),
+                              ],
                             ),
                           ),
                         ],
                       ),
                     ),
-                  ],
-                ),
-              ),
-            ),
-            Expanded(
-              child: Container(
-                width: double.infinity,
-                decoration: const BoxDecoration(
-                  color: Color(0xFF7A4341),
-                  borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(28),
-                  ),
-                ),
-                child: SafeArea(
-                  top: false,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
+
+                    // Overlapping Rounded Content Sheet
+                    Transform.translate(
+                      offset: const Offset(0, -20),
+                      child: Container(
+                        width: double.infinity,
+                        decoration: const BoxDecoration(
+                          color: _bgColor,
+                          borderRadius: BorderRadius.vertical(
+                            top: Radius.circular(24),
+                          ),
+                        ),
+                        padding: const EdgeInsets.fromLTRB(18, 22, 18, 16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Container(
-                              width: 8,
-                              height: 8,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: _menuItem.isAvailable
-                                    ? const Color(0xFF4ADE80)
-                                    : const Color(0xFFF87171),
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.16),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(
-                                _menuItem.categoryLabel(langCode),
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
+                            // Title + Price Pill Badge (matching HotelDetailScreen)
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    _menuItem.localizedName(langCode),
+                                    style: const TextStyle(
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.w800,
+                                      color: _textDark,
+                                      letterSpacing: -0.5,
+                                      height: 1.2,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Text(
-                              availabilityLabel,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            if (_restaurant.halalLabel.isNotEmpty) ...[
-                              const Text(
-                                '  •  ',
-                                style: TextStyle(
-                                  color: Colors.white54,
-                                  fontSize: 13,
+                                const SizedBox(width: 10),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 13,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: _primaryGreen,
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
+                                  child: Text(
+                                    priceText,
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.white,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                              Flexible(
-                                child: Text(
-                                  _restaurant.halalLabel,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+
+                            // Compact Metadata Line (Category · Status · Halal)
+                            Wrap(
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: [
+                                Text(
+                                  _menuItem.categoryLabel(langCode),
                                   style: const TextStyle(
-                                    color: Colors.white70,
                                     fontSize: 13,
+                                    color: _textMuted,
                                     fontWeight: FontWeight.w500,
                                   ),
                                 ),
-                              ),
-                            ],
-                            const SizedBox(width: 12),
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.access_time_rounded,
-                                  size: 14,
-                                  color: Color(0xFFFFD700),
+                                const Text(
+                                  '·',
+                                  style: TextStyle(color: _textMuted),
                                 ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  _restaurant.isOpenNow
-                                      ? l10n.restaurantOpenShort
-                                      : l10n.restaurantClosedShort,
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Container(
+                                      width: 7,
+                                      height: 7,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: _menuItem.isAvailable
+                                            ? AppColors.leafGreen
+                                            : AppColors.error,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      availabilityLabel,
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w700,
+                                        color: _menuItem.isAvailable
+                                            ? _primaryGreen
+                                            : AppColors.error,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                if (_restaurant.halalLabel
+                                    .trim()
+                                    .isNotEmpty) ...[
+                                  const Text(
+                                    '·',
+                                    style: TextStyle(color: _textMuted),
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 9,
+                                      vertical: 3,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: _softIconBg,
+                                      borderRadius: BorderRadius.circular(999),
+                                    ),
+                                    child: Text(
+                                      _restaurant.halalLabel.trim(),
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color: _primaryGreen,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                            const SizedBox(height: 22),
+
+                            // Description Section
+                            Text(
+                              l10n.description,
+                              style: const TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w800,
+                                color: _textDark,
+                                letterSpacing: -0.3,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              description,
+                              maxLines: _isDescriptionExpanded ? null : 4,
+                              overflow: _isDescriptionExpanded
+                                  ? TextOverflow.visible
+                                  : TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                color: _textMuted,
+                                height: 1.45,
+                              ),
+                            ),
+                            if (description.length > 130) ...[
+                              const SizedBox(height: 4),
+                              GestureDetector(
+                                onTap: () {
+                                  setState(
+                                    () => _isDescriptionExpanded =
+                                        !_isDescriptionExpanded,
+                                  );
+                                },
+                                child: Text(
+                                  _isDescriptionExpanded
+                                      ? l10n.showLess
+                                      : l10n.readMore,
                                   style: const TextStyle(
-                                    color: Color(0xFFFFD700),
                                     fontSize: 13,
-                                    fontWeight: FontWeight.bold,
+                                    fontWeight: FontWeight.w700,
+                                    color: _textDark,
                                   ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                        Divider(
-                          color: Colors.white.withValues(alpha: 0.18),
-                          height: 24,
-                        ),
-                        Expanded(
-                          child: SingleChildScrollView(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  description.isNotEmpty
-                                      ? description
-                                      : l10n.defaultMenuDescription(
-                                          restaurantName,
-                                        ),
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 15,
-                                    height: 1.5,
-                                  ),
-                                ),
-                                const SizedBox(height: 14),
-                                Text(
-                                  [
-                                    l10n.servedAtRestaurant(restaurantName),
-                                    if ((_restaurant.address ?? '')
-                                        .trim()
-                                        .isNotEmpty)
-                                      _restaurant.address!.trim(),
-                                    _restaurant.todayHoursText,
-                                  ].join(' • '),
-                                  style: const TextStyle(
-                                    color: Colors.white70,
-                                    fontSize: 12.5,
-                                    height: 1.45,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              if (!_isAdmin &&
-                                  _portionCount > 1 &&
-                                  _menuItem.price > 0)
-                                Text(
-                                  l10n.portionTimesPrice(
-                                    _portionCount,
-                                    _menuItem.formattedPrice,
-                                  ),
-                                  style: const TextStyle(
-                                    color: Colors.white70,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              Text(
-                                _formattedTotalPrice(l10n),
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 28,
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: 0.3,
                                 ),
                               ),
                             ],
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Row(
-                          children: [
-                            if (_isAdmin)
+                            const SizedBox(height: 22),
+
+                            // Restaurant Card (matching Location Card in HotelDetailScreen)
+                            Material(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(18),
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(18),
+                                onTap: _handleBackToRestaurant,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(14),
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        width: 40,
+                                        height: 40,
+                                        decoration: const BoxDecoration(
+                                          color: _softIconBg,
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: const Icon(
+                                          Icons.storefront_outlined,
+                                          size: 20,
+                                          color: _primaryGreen,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              restaurantName,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.w700,
+                                                color: _textDark,
+                                              ),
+                                            ),
+                                            if ((_restaurant.address ?? '')
+                                                .trim()
+                                                .isNotEmpty) ...[
+                                              const SizedBox(height: 2),
+                                              Text(
+                                                _restaurant.address!.trim(),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(
+                                                  fontSize: 12.5,
+                                                  fontWeight: FontWeight.w500,
+                                                  color: _textMuted,
+                                                ),
+                                              ),
+                                            ],
+                                          ],
+                                        ),
+                                      ),
+                                      const Icon(
+                                        Icons.chevron_right_rounded,
+                                        color: _textMuted,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+
+                            // Admin Availability Toggle
+                            if (_isAdmin) ...[
+                              const SizedBox(height: 12),
                               Container(
-                                height: 48,
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 14,
+                                  vertical: 6,
                                 ),
                                 decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(24),
-                                  border: Border.all(color: Colors.white54),
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(18),
                                 ),
                                 child: Row(
-                                  mainAxisSize: MainAxisSize.min,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
                                       availabilityLabel,
                                       style: const TextStyle(
-                                        color: Colors.white,
                                         fontSize: 13.5,
-                                        fontWeight: FontWeight.w600,
+                                        fontWeight: FontWeight.w700,
+                                        color: _textDark,
                                       ),
                                     ),
-                                    const SizedBox(width: 6),
                                     Switch(
                                       value: _menuItem.isAvailable,
-                                      activeTrackColor: AppColors.mediumBrown,
+                                      activeThumbColor: Colors.white,
+                                      activeTrackColor: _primaryGreen,
                                       onChanged: (newValue) {
                                         context.read<RestaurantBloc>().add(
                                               ToggleMenuItemAvailability(
@@ -537,94 +544,45 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
                                     ),
                                   ],
                                 ),
-                              )
-                            else
-                              Container(
-                                height: 48,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                ),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(24),
-                                  border: Border.all(
-                                    color: Colors.white.withValues(alpha: 0.55),
-                                    width: 1.2,
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    IconButton(
-                                      visualDensity: VisualDensity.compact,
-                                      icon: const Icon(
-                                        Icons.remove_rounded,
-                                        color: Colors.white,
-                                        size: 18,
-                                      ),
-                                      onPressed: _portionCount > 1
-                                          ? () =>
-                                              setState(() => _portionCount--)
-                                          : null,
-                                    ),
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 8,
-                                      ),
-                                      child: Text(
-                                        '$_portionCount',
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                    ),
-                                    IconButton(
-                                      visualDensity: VisualDensity.compact,
-                                      icon: const Icon(
-                                        Icons.add_rounded,
-                                        color: Colors.white,
-                                        size: 18,
-                                      ),
-                                      onPressed: () =>
-                                          setState(() => _portionCount++),
-                                    ),
-                                  ],
-                                ),
                               ),
-                            const SizedBox(width: 14),
-                            Expanded(
-                              child: SizedBox(
-                                height: 48,
-                                child: ElevatedButton(
-                                  onPressed: () {
-                                    if (widget.onBackToRestaurant != null) {
-                                      widget.onBackToRestaurant!();
-                                    } else {
-                                      Navigator.pop(context);
-                                    }
-                                  },
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(0xFFF9A8A6),
-                                    foregroundColor: Colors.white,
-                                    elevation: 0,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(24),
-                                    ),
-                                  ),
-                                  child: Text(
-                                    l10n.viewRestaurant,
-                                    style: const TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
+                            ],
                           ],
                         ),
-                      ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // Bottom Action Bar (matching HotelDetailScreen)
+            Container(
+              padding: EdgeInsets.fromLTRB(
+                18,
+                10,
+                18,
+                MediaQuery.of(context).padding.bottom + 14,
+              ),
+              color: _bgColor,
+              child: SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: ElevatedButton.icon(
+                  onPressed: _handleBackToRestaurant,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: _darkButton,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                  ),
+                  icon: const Icon(Icons.storefront_outlined, size: 19),
+                  label: Text(
+                    l10n.viewRestaurant,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -636,14 +594,51 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
     );
   }
 
-  Widget _dishFallback() {
+  Widget _heroFallbackBanner() {
     return Container(
-      color: const Color(0xFF7A4341).withValues(alpha: 0.12),
+      width: double.infinity,
+      height: 310,
+      color: _darkOliveHeader,
+      alignment: Alignment.center,
       child: const Icon(
-        Icons.fastfood_rounded,
-        size: 72,
-        color: Color(0xFF7A4341),
+        Icons.restaurant_menu_rounded,
+        size: 64,
+        color: Colors.white54,
       ),
     );
+  }
+}
+
+class _CircleOverlayButton extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback onTap;
+  final String? tooltip;
+
+  const _CircleOverlayButton({
+    required this.icon,
+    required this.onTap,
+    this.tooltip,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final button = Material(
+      color: Colors.black.withValues(alpha: 0.28),
+      shape: const CircleBorder(),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onTap,
+        child: SizedBox(
+          width: 40,
+          height: 40,
+          child: Icon(icon, color: Colors.white, size: 20),
+        ),
+      ),
+    );
+
+    if (tooltip != null) {
+      return Tooltip(message: tooltip!, child: button);
+    }
+    return button;
   }
 }

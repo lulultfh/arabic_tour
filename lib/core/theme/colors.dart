@@ -21,7 +21,9 @@ class AppColors {
   static const Color success = Color(0xFF4CAF50);
   static const Color warning = Color(0xFFFF9800);
   static const Color error = Color(0xFFF44336);
+  static const Color lightError = Color(0xFFFFB4A9);
   static const Color info = Color(0xFF2196F3);
+  static const Color softShadow = Color(0x40000000);
 
   // Onboarding / landing (hijau gelap). Warna teks krem memakai lightSage.
   static const Color landingInk = Color(0xFF0F1F17);
@@ -35,8 +37,12 @@ class AppColors {
     colors: [landingInk, landingForest],
   );
   static const Color pageBackground = Color(0xFFF4F8F3);
-static const Color mistChip = Color(0xFFE8F0E6);
-static const Color mutedText = Color(0xFF5B6B61);
-static const Color softBorder = Color(0xFFD5DDD3);
-static const Color landingText = Color(0xFFF4F1EA);
+  static const Color mistChip = Color(0xFFE8F0E6);
+  static const Color mutedText = Color(0xFF5B6B61);
+  static const Color softBorder = Color(0xFFD5DDD3);
+  static const Color landingText = Color(0xFFF4F1EA);
+
+  static const Color forestGreen = Color(0xFF40513B);
+  static const Color leafGreen = Color(0xFF628141);
+  static const Color warmOrange = Color(0xFFE67E22);
 }
