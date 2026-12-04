@@ -40,6 +40,7 @@ class DashboardPage extends StatefulWidget {
   final VoidCallback? onOpenQibla;
   final VoidCallback? onOpenPrayer;
   final void Function(HotelModel hotel)? onOpenHotelDetail;
+  final VoidCallback? onRestrictedAction;
 
   const DashboardPage({
     super.key,
@@ -51,6 +52,7 @@ class DashboardPage extends StatefulWidget {
     this.onOpenQibla,
     this.onOpenPrayer,
     this.onOpenHotelDetail,
+    this.onRestrictedAction,
   });
 
   @override
@@ -153,6 +155,7 @@ class _DashboardPageState extends State<DashboardPage> {
   }
 
   void _handleOpenDestination({String? category, bool openSearch = false}) {
+    if (_requireLogin()) return;
     if (widget.onOpenExplore != null) {
       widget.onOpenExplore!(category: category, openSearch: openSearch);
       return;
@@ -167,6 +170,7 @@ class _DashboardPageState extends State<DashboardPage> {
   }
 
   void _handleOpenPrayer() {
+    if (_requireLogin()) return;
     if (widget.onOpenPrayer != null) {
       widget.onOpenPrayer!();
       return;
@@ -178,6 +182,7 @@ class _DashboardPageState extends State<DashboardPage> {
   }
 
   void _handleOpenQibla() {
+    if (_requireLogin()) return;
     if (widget.onOpenQibla != null) {
       widget.onOpenQibla!();
       return;
@@ -189,6 +194,7 @@ class _DashboardPageState extends State<DashboardPage> {
   }
 
   void _handleOpenRestaurant() {
+    if (_requireLogin()) return;
     if (widget.onOpenRestaurant != null) {
       widget.onOpenRestaurant!();
       return;
@@ -219,6 +225,7 @@ class _DashboardPageState extends State<DashboardPage> {
   }
 
   Future<void> _handleOpenHotels() async {
+    if (_requireLogin()) return;
     if (widget.onOpenHotels != null) {
       widget.onOpenHotels!();
       return;
@@ -272,6 +279,7 @@ class _DashboardPageState extends State<DashboardPage> {
   }
 
   void _handleOpenMasjid() {
+    if (_requireLogin()) return;
     if (widget.onOpenMasjid != null) {
       widget.onOpenMasjid!();
       return;
@@ -465,6 +473,7 @@ class _DashboardPageState extends State<DashboardPage> {
   }
 
   void _openDetail(DestinationModel destination) {
+    if (_requireLogin()) return;
     _searchFocusNode.unfocus();
     Navigator.push(
       context,
@@ -475,6 +484,13 @@ class _DashboardPageState extends State<DashboardPage> {
         ),
       ),
     );
+  }
+
+  bool _requireLogin() {
+    final onRestrictedAction = widget.onRestrictedAction;
+    if (onRestrictedAction == null) return false;
+    onRestrictedAction();
+    return true;
   }
 
   @override
@@ -840,6 +856,7 @@ class _DashboardPageState extends State<DashboardPage> {
                   destination: dest,
                   title: _localizedName(dest, langCode),
                   onTap: () => _openDetail(dest),
+                  onFavoriteTap: widget.onRestrictedAction,
                 );
               },
             ),
@@ -899,6 +916,7 @@ class _DashboardPageState extends State<DashboardPage> {
                   title: _localizedName(item.destination, langCode),
                   distanceMeters: item.distanceMeters,
                   onTap: () => _openDetail(item.destination),
+                  onFavoriteTap: widget.onRestrictedAction,
                 );
               },
             ),

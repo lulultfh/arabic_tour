@@ -498,6 +498,7 @@
   "roleAdmin": "Admin",
   "guestName": "Tamu",
   "guestProfileDesc": "Masuk untuk menyimpan favorit dan mengelola profilmu.",
+  "guestAccessPrompt": "Masuk untuk melihat detail destinasi dan menggunakan fitur favorit.",
   "personalInfo": "Informasi Pribadi",
   "contactInfo": " Kontak",
   "emailCannotChange": "Email tidak dapat diubah",

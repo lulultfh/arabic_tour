@@ -1130,6 +1130,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Masuk untuk menyimpan favorit dan mengelola profilmu.';
 
   @override
+  String get guestAccessPrompt =>
+      'Masuk untuk melihat detail destinasi dan menggunakan fitur favorit.';
+
+  @override
   String get personalInfo => 'Informasi Pribadi';
 
   @override

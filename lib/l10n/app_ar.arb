@@ -496,6 +496,7 @@
   "roleAdmin": "مشرف",
   "guestName": "زائر",
   "guestProfileDesc": "سجّل الدخول لحفظ المفضلة وإدارة ملفك الشخصي.",
+  "guestAccessPrompt": "سجّل الدخول لعرض تفاصيل الوجهات واستخدام ميزات مثل المفضلة.",
   "deleteContactTitle": "حذف جهة الاتصال؟",
   "confirmDeleteContactContent": "سيتم حذف {name} ({phone}).",
   "@confirmDeleteContactContent": {

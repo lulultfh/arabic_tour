@@ -40,11 +40,11 @@ class WelcomePage extends StatefulWidget {
 class _WelcomePageState extends State<WelcomePage> {
   static const _last = 2;
   static const _nextBarHeight = 56.0;
-  static const _authBarHeight = 224.0; 
+  static const _authBarHeight = 162.0;
 
   final _controller = PageController();
   int _index = 0;
-  bool _loading = false; 
+  bool _loading = false;
   @override
   void dispose() {
     _controller.dispose();
@@ -193,8 +193,14 @@ class _WelcomePageState extends State<WelcomePage> {
                         key: const ValueKey('auth'),
                         loading: _loading,
                         onGoogle: () => _login(GoogleLoginRequested()),
-                        onApple: () => _login(AppleLoginRequested()),
-                        onGuest: () => Navigator.pushNamed(context, '/dashboard'),
+                        onGuest: () => Navigator.pushAndRemoveUntil(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                const MainNavigationScreen(isGuest: true),
+                          ),
+                          (route) => false,
+                        ),
                         onEmail: () => Navigator.pushNamed(context, '/login'),
                       ),
               ),
@@ -288,7 +294,6 @@ class _Dots extends StatelessWidget {
 class _AuthBar extends StatelessWidget {
   final bool loading;
   final VoidCallback onGoogle;
-  final VoidCallback onApple;
   final VoidCallback onEmail;
   final VoidCallback onGuest;
 
@@ -296,7 +301,6 @@ class _AuthBar extends StatelessWidget {
     super.key,
     required this.loading,
     required this.onGoogle,
-    required this.onApple,
     required this.onEmail,
     required this.onGuest,
   });
@@ -315,12 +319,6 @@ class _AuthBar extends StatelessWidget {
           textColor: AppColors.landingInk,
           borderRadius: 25,
           onPressed: onGoogle,
-        ),
-        const SizedBox(height: 10),
-        GlassButton(
-          label: l10n.continueWithApple,
-          icon: Icons.apple,
-          onPressed: loading ? null : onApple,
         ),
         const SizedBox(height: 10),
         GlassButton(
