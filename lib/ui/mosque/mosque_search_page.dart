@@ -49,14 +49,21 @@ class _MosqueSearchViewState extends State<_MosqueSearchView> {
     super.dispose();
   }
 
+  // Pencarian terakhir, dipakai tombol "Coba lagi" saat gagal
+  VoidCallback? _lastSearch;
+
   void _searchCity() {
     final query = _controller.text.trim();
     if (query.isEmpty) return;
-    context.read<MapsBloc>().add(SearchOsmMosques(city: query));
+    _lastSearch = () =>
+        context.read<MapsBloc>().add(SearchOsmMosques(city: query));
+    _lastSearch!();
   }
 
   void _searchNearby() {
-    context.read<MapsBloc>().add(const SearchNearbyOsmMosques());
+    _lastSearch =
+        () => context.read<MapsBloc>().add(const SearchNearbyOsmMosques());
+    _lastSearch!();
   }
 
   /// Buka form dengan data dari OSM. Alamat, kota, provinsi, negara yang
@@ -160,15 +167,46 @@ class _MosqueSearchViewState extends State<_MosqueSearchView> {
                 child: BlocBuilder<MapsBloc, MapsState>(
                   builder: (context, state) {
                     if (state is MapsLoadInProgress) {
-                      return const Center(child: CircularProgressIndicator());
+                      return const Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            CircularProgressIndicator(),
+                            SizedBox(height: 12),
+                            Text(
+                              'Sedang mencari masjid, mohon tunggu...',
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                        ),
+                      );
                     }
 
                     if (state is MapsLoadFailure) {
-                      return Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Text(
-                          state.errorMessage,
-                          style: const TextStyle(color: AppColors.error),
+                      return Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.cloud_off,
+                                  size: 48, color: AppColors.error),
+                              const SizedBox(height: 12),
+                              Text(
+                                state.errorMessage,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(color: AppColors.error),
+                              ),
+                              const SizedBox(height: 16),
+                              OutlinedButton.icon(
+                                onPressed: _lastSearch == null
+                                    ? null
+                                    : () => _lastSearch!(),
+                                icon: const Icon(Icons.refresh),
+                                label: const Text('Coba lagi'),
+                              ),
+                            ],
+                          ),
                         ),
                       );
                     }
