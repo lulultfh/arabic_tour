@@ -64,7 +64,7 @@ class GlassContainer extends StatelessWidget {
         borderRadius: radius,
         boxShadow: const [
           BoxShadow(
-            color: Color(0x40000000),
+            color: AppColors.softShadow,
             blurRadius: 24,
             offset: Offset(0, 8),
           ),
@@ -124,7 +124,7 @@ class GlassPill extends StatelessWidget {
     final radius = BorderRadius.circular(height / 2);
 
     if (lightSurface) {
-      final activeBg = selectedColor ?? const Color(0xFF7A4341);
+      final activeBg = selectedColor ?? AppColors.forestGreen;
       return ClipRRect(
         borderRadius: radius,
         child: BackdropFilter(
@@ -140,7 +140,7 @@ class GlassPill extends StatelessWidget {
               border: Border.all(
                 color: isSelected
                     ? activeBg
-                    : const Color(0xFFD6CEC8).withOpacity(0.85),
+                    : AppColors.softBorder.withOpacity(0.85),
                 width: 1,
               ),
               boxShadow: [
@@ -179,7 +179,7 @@ class GlassPill extends StatelessWidget {
           : null,
       child: Material(
         color: isSelected
-            ? (selectedColor ?? AppColors.mediumBrown).withOpacity(0.35)
+            ? (selectedColor ?? AppColors.forestGreen).withOpacity(0.35)
             : Colors.transparent,
         child: InkWell(
           onTap: onTap,

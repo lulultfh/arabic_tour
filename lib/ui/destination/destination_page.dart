@@ -178,7 +178,7 @@ class _DestinationPageState extends State<DestinationPage> {
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w500,
-                    color: Color(0xFF333333),
+                    color: AppColors.landingInk,
                   ),
                 ),
               ),
@@ -226,7 +226,7 @@ class _DestinationPageState extends State<DestinationPage> {
                     if (state is DestinationLoading) {
                       return const Center(
                         child: CircularProgressIndicator(
-                          color: Color(0xFF7A4341),
+                          color: AppColors.forestGreen,
                         ),
                       );
                     } else if (state is DestinationError) {
@@ -251,7 +251,7 @@ class _DestinationPageState extends State<DestinationPage> {
                       }
 
                       return RefreshIndicator(
-                        color: const Color(0xFF7A4341),
+                        color: AppColors.forestGreen,
                         onRefresh: () async {
                           context.read<DestinationBloc>().add(
                                 FetchDestinations(

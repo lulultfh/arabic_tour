@@ -5,6 +5,7 @@ import 'package:arabic_tour/bloc/auth/auth_state.dart';
 import 'package:arabic_tour/bloc/restaurant/restaurant_bloc.dart';
 import 'package:arabic_tour/bloc/restaurant/restaurant_event.dart';
 import 'package:arabic_tour/bloc/restaurant/restaurant_state.dart';
+import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/core/widget/custom_filter_dropdown.dart';
 import 'package:arabic_tour/core/widget/search_bar.dart';
 import 'package:arabic_tour/data/models/restaurant_menu_item_model.dart';
@@ -225,8 +226,8 @@ class _RestaurantMenuListPageState extends State<RestaurantMenuListPage> {
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.redAccent,
-              foregroundColor: Colors.white,
+              backgroundColor: AppColors.error,
+              foregroundColor: AppColors.white,
               elevation: 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
@@ -314,7 +315,7 @@ class _RestaurantMenuListPageState extends State<RestaurantMenuListPage> {
               ModalRoute.of(context)?.isCurrent == true;
 
           return Scaffold(
-            backgroundColor: const Color(0xFFEBE5E3),
+            backgroundColor: AppColors.pageBackground,
             appBar: AppBar(
               backgroundColor: Colors.transparent,
               elevation: 0,
@@ -351,7 +352,7 @@ class _RestaurantMenuListPageState extends State<RestaurantMenuListPage> {
             floatingActionButton: _canManage
                 ? FloatingActionButton(
                     onPressed: isSaving ? null : () => _openMenuForm(),
-                    backgroundColor: const Color(0xFF7A4341),
+                    backgroundColor: AppColors.forestGreen,
                     foregroundColor: Colors.white,
                     child: const Icon(Icons.add, size: 28),
                   )
@@ -402,7 +403,7 @@ class _RestaurantMenuListPageState extends State<RestaurantMenuListPage> {
                                     Icon(
                                       Icons.restaurant_menu_rounded,
                                       size: 52,
-                                      color: const Color(0xFF7A4341)
+                                      color: AppColors.forestGreen
                                           .withValues(alpha: 0.45),
                                     ),
                                     const SizedBox(height: 12),
@@ -464,10 +465,10 @@ class _RestaurantMenuListPageState extends State<RestaurantMenuListPage> {
                 ),
                 if (isSaving)
                   Container(
-                    color: Colors.black26,
+                    color: AppColors.black.withValues(alpha: 0.26),
                     child: const Center(
                       child: CircularProgressIndicator(
-                        color: Color(0xFF7A4341),
+                        color: AppColors.forestGreen,
                       ),
                     ),
                   ),
@@ -570,7 +571,7 @@ class RestaurantMenuHorizontalCard extends StatelessWidget {
                             style: const TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF111111),
+                              color: AppColors.landingInk,
                             ),
                           ),
                         ),
@@ -589,7 +590,7 @@ class RestaurantMenuHorizontalCard extends StatelessWidget {
                             icon: const Icon(
                               Icons.more_vert_rounded,
                               size: 20,
-                              color: Color(0xFF7A4341),
+                              color: AppColors.forestGreen,
                             ),
                             onSelected: (action) {
                               if (action == 'edit') {
@@ -608,7 +609,7 @@ class RestaurantMenuHorizontalCard extends StatelessWidget {
                                       const Icon(
                                         Icons.edit_outlined,
                                         size: 18,
-                                        color: Color(0xFF7A4341),
+                                        color: AppColors.forestGreen,
                                       ),
                                       const SizedBox(width: 10),
                                       Text(
@@ -627,14 +628,14 @@ class RestaurantMenuHorizontalCard extends StatelessWidget {
                                       const Icon(
                                         Icons.delete_outline,
                                         size: 18,
-                                        color: Colors.redAccent,
+                                        color: AppColors.error,
                                       ),
                                       const SizedBox(width: 10),
                                       Text(
                                         l10n.deleteMenuTitle,
                                         style: const TextStyle(
                                           fontSize: 13.5,
-                                          color: Colors.redAccent,
+                                          color: AppColors.error,
                                         ),
                                       ),
                                     ],
@@ -646,7 +647,7 @@ class RestaurantMenuHorizontalCard extends StatelessWidget {
                           const Icon(
                             Icons.chevron_right_rounded,
                             size: 20,
-                            color: Color(0xFF7A4341),
+                            color: AppColors.forestGreen,
                           ),
                       ],
                     ),
@@ -658,7 +659,7 @@ class RestaurantMenuHorizontalCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 12,
-                          color: Color(0xFF888888),
+                          color: AppColors.mutedText,
                         ),
                       ),
                     ],
@@ -668,7 +669,7 @@ class RestaurantMenuHorizontalCard extends StatelessWidget {
                         const Icon(
                           Icons.restaurant_menu_rounded,
                           size: 13,
-                          color: Color(0xFF7A4341),
+                          color: AppColors.forestGreen,
                         ),
                         const SizedBox(width: 4),
                         Text(
@@ -676,7 +677,7 @@ class RestaurantMenuHorizontalCard extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF7A4341),
+                            color: AppColors.forestGreen,
                           ),
                         ),
                         if (restaurant.halalLabel.isNotEmpty) ...[
@@ -684,7 +685,7 @@ class RestaurantMenuHorizontalCard extends StatelessWidget {
                             '  •  ',
                             style: TextStyle(
                               fontSize: 12,
-                              color: Color(0xFF9A9A9A),
+                              color: AppColors.mutedText,
                             ),
                           ),
                           Flexible(
@@ -694,7 +695,7 @@ class RestaurantMenuHorizontalCard extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 fontSize: 12,
-                                color: Color(0xFF1E8E3E),
+                                color: AppColors.leafGreen,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -713,7 +714,7 @@ class RestaurantMenuHorizontalCard extends StatelessWidget {
                             style: const TextStyle(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF111111),
+                              color: AppColors.landingInk,
                             ),
                           ),
                         ),
@@ -724,8 +725,8 @@ class RestaurantMenuHorizontalCard extends StatelessWidget {
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: isAvailable
-                                ? const Color(0xFF22C55E)
-                                : const Color(0xFF9A9A9A),
+                                ? AppColors.leafGreen
+                                : AppColors.mutedText,
                           ),
                         ),
                         const SizedBox(width: 5),
@@ -735,8 +736,8 @@ class RestaurantMenuHorizontalCard extends StatelessWidget {
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: isAvailable
-                                ? const Color(0xFF16A34A)
-                                : const Color(0xFF777777),
+                                ? AppColors.leafGreen
+                                : AppColors.mutedText,
                           ),
                         ),
                       ],
@@ -753,10 +754,10 @@ class RestaurantMenuHorizontalCard extends StatelessWidget {
 
   Widget _fallbackThumbnail() {
     return Container(
-      color: const Color(0xFF7A4341).withValues(alpha: 0.15),
+      color: AppColors.forestGreen.withValues(alpha: 0.15),
       child: const Icon(
         Icons.fastfood_rounded,
-        color: Color(0xFF7A4341),
+        color: AppColors.forestGreen,
         size: 28,
       ),
     );

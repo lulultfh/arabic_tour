@@ -34,9 +34,9 @@ class FavoritePage extends StatefulWidget {
 }
 
 class _FavoritePageState extends State<FavoritePage> {
-  static const Color _accentColor = Color(0xFF7A4341);
-  static const Color _textDark = Color(0xFF111111);
-  static const Color _textMuted = Color(0xFF777777);
+  static const Color _accentColor = AppColors.forestGreen;
+  static const Color _textDark = AppColors.landingInk;
+  static const Color _textMuted = AppColors.mutedText;
 
   _FavoriteFilter _selectedFilter = _FavoriteFilter.all;
 
@@ -77,7 +77,7 @@ class _FavoritePageState extends State<FavoritePage> {
           content: const Text('Dihapus dari favorit'),
           action: SnackBarAction(
             label: 'Batal',
-            textColor: const Color(0xFFF9A8A6),
+            textColor: AppColors.warmOrange,
             onPressed: () {
               favBloc.add(ToggleFavorite(target));
               if (target is HotelModel && _effectiveProfileId != null) {
@@ -334,12 +334,12 @@ class _FavoritePageState extends State<FavoritePage> {
       labelStyle: TextStyle(
         fontSize: 12.5,
         fontWeight: FontWeight.w600,
-        color: isSelected ? Colors.white : _textDark,
+        color: isSelected ? AppColors.white : _textDark,
       ),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),
         side: BorderSide(
-          color: isSelected ? _accentColor : const Color(0xFFD6CEC8),
+          color: isSelected ? _accentColor : AppColors.softBorder,
         ),
       ),
       onSelected: (_) => setState(() => _selectedFilter = filter),
@@ -357,7 +357,7 @@ class _FavoritePageState extends State<FavoritePage> {
           Icon(
             Icons.favorite_border_rounded,
             size: 54,
-            color: Color(0xFF9A9A9A),
+            color: AppColors.mutedText,
           ),
           SizedBox(height: 12),
           Center(
@@ -366,7 +366,7 @@ class _FavoritePageState extends State<FavoritePage> {
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF444444),
+                color: AppColors.landingInk,
               ),
             ),
           ),

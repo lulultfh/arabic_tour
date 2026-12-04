@@ -1,3 +1,4 @@
+import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:flutter/material.dart';
 
 class PrimaryButton extends StatelessWidget {
@@ -15,8 +16,8 @@ class PrimaryButton extends StatelessWidget {
     required this.text,
     required this.onPressed,
     this.isLoading = false,
-    this.backgroundColor = const Color(0xFF7F4F24), 
-    this.textColor = const Color(0xFFF4F1EA), 
+    this.backgroundColor = AppColors.forestGreen,
+    this.textColor = AppColors.white,
     this.icon,
     this.borderRadius = 12,
     this.borderColor,
@@ -31,7 +32,7 @@ class PrimaryButton extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           backgroundColor: backgroundColor,
           foregroundColor: textColor,
-          disabledBackgroundColor: const Color(0xFF414833).withOpacity(0.5), 
+          disabledBackgroundColor: AppColors.forestGreen.withValues(alpha: 0.5),
           elevation: 0,
           side: borderColor == null
               ? null

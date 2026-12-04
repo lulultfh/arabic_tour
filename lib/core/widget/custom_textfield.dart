@@ -34,7 +34,7 @@ class CustomTextField extends StatelessWidget {
     this.inputFormatters,
     this.minLines = 1,
     this.maxLines = 1,
-    this.borderColor = AppColors.darkOlive,
+    this.borderColor = AppColors.forestGreen,
     this.glass = false,
   });
 
@@ -47,7 +47,7 @@ class CustomTextField extends StatelessWidget {
           borderSide: BorderSide(color: color, width: width),
         );
 
-    final errorColor = glass ? const Color(0xFFFFB4A9) : AppColors.error;
+    final errorColor = glass ? AppColors.lightError : AppColors.error;
 
     return TextFormField(
       controller: controller,
@@ -62,7 +62,7 @@ class CustomTextField extends StatelessWidget {
       autovalidateMode: AutovalidateMode.onUserInteraction,
       cursorColor: glass ? AppColors.lightSage : null,
       style: TextStyle(
-        color: glass ? AppColors.lightSage : Colors.black87,
+        color: glass ? AppColors.lightSage : AppColors.landingInk,
         fontSize: glass ? 16 : 15,
         fontWeight: glass ? FontWeight.normal : FontWeight.w500,
       ),
@@ -71,20 +71,20 @@ class CustomTextField extends StatelessWidget {
         hintStyle: TextStyle(
           color: glass
               ? AppColors.lightSage.withOpacity(0.78)
-              : AppColors.darkOlive.withOpacity(0.55),
+              : AppColors.mutedText.withOpacity(0.55),
           fontSize: glass ? 15 : 14,
           fontWeight: FontWeight.normal,
         ),
         prefixIcon: prefixIcon != null
             ? Icon(
                 prefixIcon,
-                color: glass ? AppColors.lightSage : AppColors.darkRed,
+                color: glass ? AppColors.lightSage : AppColors.forestGreen,
                 size: glass ? 22 : 20,
               )
             : null,
         prefixText: prefixText,
         prefixStyle: TextStyle(
-          color: glass ? AppColors.lightSage : Colors.black87,
+          color: glass ? AppColors.lightSage : AppColors.landingInk,
           fontSize: 15,
           fontWeight: FontWeight.w600,
         ),
@@ -108,7 +108,7 @@ class CustomTextField extends StatelessWidget {
           1,
         ),
         focusedBorder: border(
-          glass ? AppColors.lightSage : AppColors.mediumBrown,
+          glass ? AppColors.lightSage : AppColors.forestGreen,
           glass ? 1.5 : 1.8,
         ),
         errorBorder: border(errorColor, 1),

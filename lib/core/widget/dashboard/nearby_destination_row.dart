@@ -1,5 +1,6 @@
 import 'package:arabic_tour/bloc/favorite/favorite_bloc.dart';
 import 'package:arabic_tour/bloc/favorite/favorite_event.dart';
+import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/data/models/destination_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -118,7 +119,7 @@ class NearbyDestinationRow extends StatelessWidget {
                             style: const TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF111111),
+                              color: AppColors.landingInk,
                             ),
                           ),
                         ),
@@ -136,8 +137,8 @@ class NearbyDestinationRow extends StatelessWidget {
                                 : Icons.favorite_border_rounded,
                             size: 20,
                             color: isFavorite
-                                ? const Color(0xFF7A4341)
-                                : const Color(0xFF999999),
+                                ? AppColors.warmOrange
+                                : AppColors.mutedText,
                           ),
                         ),
                       ],
@@ -150,7 +151,7 @@ class NearbyDestinationRow extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 12,
-                          color: Color(0xFF888888),
+                          color: AppColors.mutedText,
                         ),
                       ),
                     ],
@@ -160,7 +161,7 @@ class NearbyDestinationRow extends StatelessWidget {
                         const Icon(
                           Icons.star_rounded,
                           size: 14,
-                          color: Color(0xFFF59E0B),
+                          color: AppColors.warmOrange,
                         ),
                         const SizedBox(width: 3),
                         Text(
@@ -168,7 +169,7 @@ class NearbyDestinationRow extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF444444),
+                            color: AppColors.landingInk,
                           ),
                         ),
                         if (_categoryLabel.isNotEmpty) ...[
@@ -176,7 +177,7 @@ class NearbyDestinationRow extends StatelessWidget {
                             '  •  ',
                             style: TextStyle(
                               fontSize: 12,
-                              color: Color(0xFF9A9A9A),
+                              color: AppColors.mutedText,
                             ),
                           ),
                           Flexible(
@@ -186,7 +187,7 @@ class NearbyDestinationRow extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 fontSize: 12,
-                                color: Color(0xFF666666),
+                                color: AppColors.mutedText,
                               ),
                             ),
                           ),
@@ -204,7 +205,7 @@ class NearbyDestinationRow extends StatelessWidget {
                             style: const TextStyle(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF111111),
+                              color: AppColors.landingInk,
                             ),
                           ),
                         ),
@@ -214,9 +215,7 @@ class NearbyDestinationRow extends StatelessWidget {
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(
-                              0xFF7A4341,
-                            ).withValues(alpha: 0.1),
+                            color: AppColors.forestGreen.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Row(
@@ -225,7 +224,7 @@ class NearbyDestinationRow extends StatelessWidget {
                               const Icon(
                                 Icons.near_me_rounded,
                                 size: 12,
-                                color: Color(0xFF7A4341),
+                                color: AppColors.forestGreen,
                               ),
                               const SizedBox(width: 4),
                               Text(
@@ -233,7 +232,7 @@ class NearbyDestinationRow extends StatelessWidget {
                                 style: const TextStyle(
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFF7A4341),
+                                  color: AppColors.forestGreen,
                                 ),
                               ),
                             ],
@@ -253,10 +252,10 @@ class NearbyDestinationRow extends StatelessWidget {
 
   Widget _fallbackThumbnail() {
     return Container(
-      color: const Color(0xFF7A4341).withValues(alpha: 0.15),
+      color: AppColors.forestGreen.withValues(alpha: 0.15),
       child: const Icon(
         Icons.image_outlined,
-        color: Color(0xFF7A4341),
+        color: AppColors.forestGreen,
         size: 28,
       ),
     );

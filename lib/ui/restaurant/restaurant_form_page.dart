@@ -71,23 +71,23 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
   late TextEditingController _countryController;
 
   static const int _maxPhotos = 8;
-  static const Color _softBorder = Color(0xFFD6CEC8);
+  static const Color _softBorder = AppColors.softBorder;
 
   static final List<HalalStatusOption> _halalOptions = [
     HalalStatusOption(
       value: 'certified',
       labelBuilder: (l10n) => l10n.halalCertified,
-      activeColor: const Color(0xFF1E8E3E),
+      activeColor: AppColors.leafGreen,
     ),
     HalalStatusOption(
       value: 'self_claimed',
       labelBuilder: (l10n) => l10n.halalSelfClaimed,
-      activeColor: AppColors.mediumBrown,
+      activeColor: AppColors.forestGreen,
     ),
     HalalStatusOption(
       value: 'unknown',
       labelBuilder: (l10n) => l10n.halalUnknown,
-      activeColor: const Color(0xFF6B625E),
+      activeColor: AppColors.mutedText,
     ),
   ];
 
@@ -552,7 +552,7 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
               const Icon(
                 Icons.add_photo_alternate_outlined,
                 size: 36,
-                color: AppColors.darkRed,
+                color: AppColors.error,
               ),
               const SizedBox(height: 8),
               Text(
@@ -614,7 +614,7 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
           children: [
             const Icon(
               Icons.add_photo_alternate_outlined,
-              color: AppColors.darkRed,
+              color: AppColors.error,
             ),
             const SizedBox(height: 4),
             Text(
@@ -639,7 +639,7 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isCover ? AppColors.mediumBrown : _softBorder,
+            color: isCover ? AppColors.forestGreen : _softBorder,
             width: isCover ? 2 : 1,
           ),
         ),
@@ -666,7 +666,7 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
                       vertical: 2,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.mediumBrown,
+                      color: AppColors.forestGreen,
                       borderRadius: BorderRadius.circular(5),
                     ),
                     child: Text(
@@ -740,7 +740,7 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
                 (opt) => GlassChipItem(
                   label: opt.labelBuilder(l10n),
                   isSelected: _selectedPriceRange == opt.value,
-                  activeColor: AppColors.mediumBrown,
+                  activeColor: AppColors.forestGreen,
                   onTap: () {
                     setState(() {
                       _selectedPriceRange =
@@ -775,7 +775,7 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
               color: Colors.white,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: hasMenus ? AppColors.mediumBrown : _softBorder,
+                color: hasMenus ? AppColors.forestGreen : _softBorder,
                 width: hasMenus ? 1.5 : 1,
               ),
             ),
@@ -784,12 +784,12 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: AppColors.darkRed.withValues(alpha: 0.1),
+                    color: AppColors.error.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Icon(
                     Icons.restaurant_menu_rounded,
-                    color: AppColors.darkRed,
+                    color: AppColors.error,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -815,14 +815,14 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
                         style: TextStyle(
                           fontSize: 12,
                           color: hasMenus
-                              ? AppColors.mediumBrown
+                              ? AppColors.forestGreen
                               : Colors.black54,
                         ),
                       ),
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right, color: AppColors.darkOlive),
+                const Icon(Icons.chevron_right, color: AppColors.forestGreen),
               ],
             ),
           ),
@@ -847,7 +847,7 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
               color: Colors.white,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: hasCoordinates ? AppColors.mediumBrown : _softBorder,
+                color: hasCoordinates ? AppColors.forestGreen : _softBorder,
                 width: hasCoordinates ? 1.5 : 1,
               ),
             ),
@@ -856,12 +856,12 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: AppColors.darkRed.withValues(alpha: 0.1),
+                    color: AppColors.error.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Icon(
                     Icons.map_outlined,
-                    color: AppColors.darkRed,
+                    color: AppColors.error,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -890,14 +890,14 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
                         style: TextStyle(
                           fontSize: 12,
                           color: hasCoordinates
-                              ? AppColors.mediumBrown
+                              ? AppColors.forestGreen
                               : Colors.black54,
                         ),
                       ),
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right, color: AppColors.darkOlive),
+                const Icon(Icons.chevron_right, color: AppColors.forestGreen),
               ],
             ),
           ),
@@ -954,7 +954,11 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
         children: [
           Row(
             children: [
-              const Icon(Icons.access_time, color: AppColors.darkRed, size: 20),
+              const Icon(
+                Icons.access_time,
+                color: AppColors.forestGreen,
+                size: 20,
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -968,7 +972,7 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
               ),
               Switch(
                 value: _is24Hours,
-                activeTrackColor: AppColors.mediumBrown,
+                activeTrackColor: AppColors.forestGreen,
                 onChanged: (val) => setState(() => _is24Hours = val),
               ),
               Text(
@@ -992,7 +996,7 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
               ),
               decoration: InputDecoration(
                 labelText: l10n.operationalDays,
-                labelStyle: const TextStyle(color: AppColors.darkOlive),
+                labelStyle: const TextStyle(color: AppColors.forestGreen),
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 14,
                   vertical: 12,
@@ -1123,7 +1127,7 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
               style: const TextStyle(fontSize: 12),
             ),
             value: _isActive,
-            activeTrackColor: AppColors.mediumBrown,
+            activeTrackColor: AppColors.forestGreen,
             onChanged: (v) => setState(() => _isActive = v),
           ),
           const Divider(height: 1),
@@ -1137,7 +1141,7 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
               style: const TextStyle(fontSize: 12),
             ),
             value: _isFeatured,
-            activeTrackColor: AppColors.mediumBrown,
+            activeTrackColor: AppColors.forestGreen,
             onChanged: (v) => setState(() => _isFeatured = v),
           ),
         ],
@@ -1150,7 +1154,7 @@ class _RestaurantFormPageState extends State<RestaurantFormPage> {
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFEBE5E3),
+      backgroundColor: AppColors.pageBackground,
       appBar: AppBar(
         title: Text(
           isEditMode ? l10n.editRestaurant : l10n.addRestaurant,

@@ -1,5 +1,6 @@
 import 'package:arabic_tour/bloc/favorite/favorite_bloc.dart';
 import 'package:arabic_tour/bloc/favorite/favorite_event.dart';
+import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/data/models/destination_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -18,8 +19,8 @@ class DestinationCard extends StatelessWidget {
     super.key,
     required this.destination,
     required this.onTap,
-    this.fallbackColor = const Color(0xFF7A4341),
-    this.accentColor = const Color(0xFF7A4341),
+    this.fallbackColor = AppColors.forestGreen,
+    this.accentColor = AppColors.warmOrange,
   });
 
   String get _name {
@@ -137,7 +138,7 @@ class DestinationCard extends StatelessWidget {
                     children: [
                       const Icon(
                         Icons.star_rounded,
-                        color: Color(0xFFFFC83D),
+                        color: AppColors.warmOrange,
                         size: 12,
                       ),
                       const SizedBox(width: 3),
@@ -171,7 +172,7 @@ class DestinationCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w500,
-                    color: Color(0xFF111111),
+                    color: AppColors.landingInk,
                   ),
                 ),
               ),
@@ -197,7 +198,7 @@ class DestinationCard extends StatelessWidget {
           style: const TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF111111),
+            color: AppColors.landingInk,
           ),
         ),
         const SizedBox(height: 2),
@@ -205,7 +206,7 @@ class DestinationCard extends StatelessWidget {
           _subtitle,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 11, color: Color(0xFF9A9A9A)),
+          style: const TextStyle(fontSize: 11, color: AppColors.mutedText),
         ),
         const SizedBox(height: 10),
         Row(
@@ -219,7 +220,7 @@ class DestinationCard extends StatelessWidget {
                     vertical: 7,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF0F0F0),
+                    color: AppColors.mistChip,
                     borderRadius: BorderRadius.circular(_smallRadius + 2),
                   ),
                   child: FittedBox(
@@ -230,7 +231,7 @@ class DestinationCard extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF111111),
+                        color: AppColors.landingInk,
                       ),
                     ),
                   ),
@@ -241,7 +242,7 @@ class DestinationCard extends StatelessWidget {
             Material(
               color: isFav
                   ? accentColor.withOpacity(0.12)
-                  : const Color(0xFFF0F0F0),
+                  : AppColors.mistChip,
               borderRadius: BorderRadius.circular(_smallRadius + 2),
               child: InkWell(
                 borderRadius: BorderRadius.circular(_smallRadius + 2),
@@ -255,7 +256,7 @@ class DestinationCard extends StatelessWidget {
                     isFav
                         ? Icons.favorite_rounded
                         : Icons.favorite_border_rounded,
-                    color: isFav ? accentColor : const Color(0xFF555555),
+                    color: isFav ? accentColor : AppColors.mutedText,
                     size: 16,
                   ),
                 ),

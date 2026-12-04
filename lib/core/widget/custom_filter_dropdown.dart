@@ -1,3 +1,4 @@
+import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:flutter/material.dart';
 
 class FilterDropdownOption<T> {
@@ -26,7 +27,7 @@ class CustomFilterDropdown<T> extends StatelessWidget {
     required this.items,
     required this.onChanged,
     this.defaultValue,
-    this.activeColor = const Color(0xFF7A4341),
+    this.activeColor = AppColors.forestGreen,
     this.tooltip = 'Filter',
   });
 

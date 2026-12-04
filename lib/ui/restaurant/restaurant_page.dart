@@ -41,8 +41,6 @@ class RestaurantPage extends StatefulWidget {
 }
 
 class _RestaurantPageState extends State<RestaurantPage> {
-  static const Color _primaryBrown = Color(0xFF7A4341);
-
   final TextEditingController _searchController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
 
@@ -260,7 +258,7 @@ class _RestaurantPageState extends State<RestaurantPage> {
                             child: Icon(
                               Icons.arrow_back_ios_new_rounded,
                               size: 18,
-                              color: Color(0xFF1A1A1A),
+                              color: AppColors.landingInk,
                             ),
                           ),
                         ),
@@ -273,7 +271,7 @@ class _RestaurantPageState extends State<RestaurantPage> {
                         style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF1A1A1A),
+                          color: AppColors.landingInk,
                         ),
                       ),
                     ),
@@ -306,7 +304,7 @@ class _RestaurantPageState extends State<RestaurantPage> {
                     label: l10n.halalChip,
                     icon: Icons.verified_rounded,
                     isSelected: _onlyHalal,
-                    activeColor: const Color(0xFF1E8E3E),
+                    activeColor: AppColors.leafGreen,
                     onTap: () {
                       setState(() => _onlyHalal = !_onlyHalal);
                       _fetchData(isRefresh: true);
@@ -351,7 +349,7 @@ class _RestaurantPageState extends State<RestaurantPage> {
                   builder: (context, state) {
                     if (state is RestaurantLoading) {
                       return const Center(
-                        child: CircularProgressIndicator(color: _primaryBrown),
+                        child: CircularProgressIndicator(color: AppColors.forestGreen,),
                       );
                     }
                     if (state is RestaurantError) {
@@ -361,7 +359,7 @@ class _RestaurantPageState extends State<RestaurantPage> {
                           child: Text(
                             state.message,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(color: Colors.black54),
+                            style: const TextStyle(color: AppColors.mutedText),
                           ),
                         ),
                       );
@@ -374,7 +372,7 @@ class _RestaurantPageState extends State<RestaurantPage> {
 
                       if (restaurants.isEmpty) {
                         return RefreshIndicator(
-                          color: _primaryBrown,
+                          color: AppColors.forestGreen,
                           onRefresh: () => _fetchData(isRefresh: true),
                           child: ListView(
                             children: [
@@ -383,7 +381,7 @@ class _RestaurantPageState extends State<RestaurantPage> {
                                 child: Text(
                                   l10n.noMatchingRestaurants,
                                   style: const TextStyle(
-                                    color: Color(0xFF777777),
+                                    color: AppColors.mutedText,
                                     fontSize: 14,
                                   ),
                                 ),
@@ -394,7 +392,7 @@ class _RestaurantPageState extends State<RestaurantPage> {
                       }
 
                       return RefreshIndicator(
-                        color: _primaryBrown,
+                        color: AppColors.forestGreen,
                         onRefresh: () => _fetchData(isRefresh: true),
                         child: GridView.builder(
                           controller: _scrollController,

@@ -44,12 +44,12 @@ class RestaurantDetailPage extends StatefulWidget {
 }
 
 class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
-  static const Color _bgColor = Color(0xFFF6F7F4);
-  static const Color _primaryGreen = Color(0xFF1F3A2E);
-  static const Color _darkButton = Color(0xFF112119);
-  static const Color _softIconBg = Color(0xFFE7EFE9);
-  static const Color _textDark = Color(0xFF161B18);
-  static const Color _textMuted = Color(0xFF6B726E);
+  static const Color _bgColor = AppColors.pageBackground;
+  static const Color _primaryGreen = AppColors.landingForest;
+  static const Color _darkButton = AppColors.landingInk;
+  static const Color _softIconBg = AppColors.mistChip;
+  static const Color _textDark = AppColors.landingInk;
+  static const Color _textMuted = AppColors.mutedText;
 
   late final PageController _pageController;
   late RestaurantModel _restaurant;
@@ -370,7 +370,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
                                           ? Icons.favorite
                                           : Icons.favorite_border,
                                       iconColor: isFavorite
-                                          ? const Color(0xFFE03E3E)
+                                          ? AppColors.error
                                           : Colors.white,
                                       onTap: () {
                                         context
@@ -480,7 +480,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
                                   ),
                                   decoration: BoxDecoration(
                                     color: _restaurant.isCertifiedHalal
-                                        ? const Color(0xFF1E8E3E)
+                                        ? AppColors.leafGreen
                                         : _primaryGreen,
                                     borderRadius: BorderRadius.circular(999),
                                   ),
@@ -519,7 +519,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
                                 const Icon(
                                   Icons.star_rounded,
                                   size: 17,
-                                  color: Color(0xFFF2B01E),
+                                  color: AppColors.warmOrange,
                                 ),
                                 Text(
                                   '${_restaurant.ratingAvg.toStringAsFixed(1)} (${_restaurant.reviewCount})',
@@ -784,10 +784,10 @@ class _RestaurantMenuShowcaseSection extends StatelessWidget {
     required this.onTapMenuItem,
   });
 
-  static const Color _primaryGreen = Color(0xFF1F3A2E);
-  static const Color _softIconBg = Color(0xFFE7EFE9);
-  static const Color _textDark = Color(0xFF161B18);
-  static const Color _textMuted = Color(0xFF6B726E);
+  static const Color _primaryGreen = AppColors.landingForest;
+  static const Color _softIconBg = AppColors.mistChip;
+  static const Color _textDark = AppColors.landingInk;
+  static const Color _textMuted = AppColors.mutedText;
 
   @override
   Widget build(BuildContext context) {
@@ -798,10 +798,10 @@ class _RestaurantMenuShowcaseSection extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: const Color(0xFFE4EAE5)),
+        border: Border.all(color: AppColors.softBorder),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1F3A2E).withValues(alpha: 0.05),
+            color: AppColors.landingForest.withValues(alpha: 0.05),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
@@ -928,7 +928,7 @@ class _RestaurantMenuShowcaseSection extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 16),
               decoration: BoxDecoration(
-                color: const Color(0xFFF6F7F4),
+                color: AppColors.pageBackground,
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Column(
@@ -984,9 +984,9 @@ class _RestaurantMenuShowcaseSection extends StatelessWidget {
                 ),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF9FAF8),
+                    color: AppColors.pageBackground,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFFE7EDE8)),
+                    border: Border.all(color: AppColors.softBorder),
                   ),
                   child: RestaurantMenuHorizontalCard(
                     menuItem: item,
@@ -1052,10 +1052,10 @@ class _RestaurantOsmDirectionsPage extends StatefulWidget {
 
 class _RestaurantOsmDirectionsPageState
     extends State<_RestaurantOsmDirectionsPage> {
-  static const Color _primaryGreen = Color(0xFF1F3A2E);
-  static const Color _altRouteColor = Color(0xFF90A4AE);
-  static const Color _textDark = Color(0xFF161B18);
-  static const Color _textMuted = Color(0xFF6B726E);
+  static const Color _primaryGreen = AppColors.landingForest;
+  static const Color _altRouteColor = AppColors.mutedText;
+  static const Color _textDark = AppColors.landingInk;
+  static const Color _textMuted = AppColors.mutedText;
 
   final MapController _mapController = MapController();
 
@@ -1246,7 +1246,7 @@ class _RestaurantOsmDirectionsPageState
                       height: 38,
                       child: Container(
                         decoration: BoxDecoration(
-                          color: Colors.blue.shade600,
+                          color: AppColors.leafGreen,
                           shape: BoxShape.circle,
                           border: Border.all(color: Colors.white, width: 3),
                           boxShadow: [
@@ -1435,7 +1435,7 @@ class _RestaurantOsmDirectionsPageState
                                   Container(
                                     padding: const EdgeInsets.all(10),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFFE7EFE9),
+                                      color: AppColors.mistChip,
                                       borderRadius: BorderRadius.circular(12),
                                     ),
                                     child: const Icon(
@@ -1495,7 +1495,7 @@ class _RestaurantOsmDirectionsPageState
                                         showCheckmark: false,
                                         selectedColor: _primaryGreen,
                                         backgroundColor:
-                                            const Color(0xFFF2F4F2),
+                                            AppColors.pageBackground,
                                         label: Text(
                                           l10n.routeOptionLabel(
                                             i + 1,
@@ -1564,7 +1564,7 @@ class _CircleOverlayButton extends StatelessWidget {
 class _HeroFallbackBanner extends StatelessWidget {
   const _HeroFallbackBanner();
 
-  static const Color _darkOliveHeader = Color(0xFF3E5243);
+  static const Color _darkOliveHeader = AppColors.landingMoss;
 
   @override
   Widget build(BuildContext context) {
@@ -1593,10 +1593,10 @@ class _InfoHighlightCard extends StatelessWidget {
     required this.subtitle,
   });
 
-  static const Color _primaryGreen = Color(0xFF1F3A2E);
-  static const Color _softIconBg = Color(0xFFE7EFE9);
-  static const Color _textDark = Color(0xFF161B18);
-  static const Color _textMuted = Color(0xFF6B726E);
+  static const Color _primaryGreen = AppColors.landingForest;
+  static const Color _softIconBg = AppColors.mistChip;
+  static const Color _textDark = AppColors.landingInk;
+  static const Color _textMuted = AppColors.mutedText;
 
   @override
   Widget build(BuildContext context) {

@@ -38,7 +38,7 @@ class RestaurantMenuFormPage extends StatefulWidget {
 }
 
 class _RestaurantMenuFormPageState extends State<RestaurantMenuFormPage> {
-  static const Color _softBorder = Color(0xFFD6CEC8);
+  static const Color _softBorder = AppColors.softBorder;
 
   static final List<_MenuCategoryOption> _categoryOptions = [
     _MenuCategoryOption(
@@ -167,7 +167,7 @@ class _RestaurantMenuFormPageState extends State<RestaurantMenuFormPage> {
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFEBE5E3),
+      backgroundColor: AppColors.pageBackground,
       appBar: AppBar(
         title: Text(
           _isEditMode ? l10n.editMenu : l10n.addMenu,
@@ -241,7 +241,7 @@ class _RestaurantMenuFormPageState extends State<RestaurantMenuFormPage> {
                           children: [
                             const Icon(
                               Icons.add_a_photo_outlined,
-                              color: AppColors.darkRed,
+                              color: AppColors.error,
                               size: 32,
                             ),
                             const SizedBox(height: 8),
@@ -284,12 +284,12 @@ class _RestaurantMenuFormPageState extends State<RestaurantMenuFormPage> {
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           decoration: BoxDecoration(
                             color: isSelected
-                                ? const Color(0xFF7A4341)
+                                ? AppColors.forestGreen
                                 : Colors.white,
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
                               color: isSelected
-                                  ? const Color(0xFF7A4341)
+                                  ? AppColors.forestGreen
                                   : _softBorder,
                             ),
                           ),
@@ -301,7 +301,7 @@ class _RestaurantMenuFormPageState extends State<RestaurantMenuFormPage> {
                                 size: 17,
                                 color: isSelected
                                     ? Colors.white
-                                    : const Color(0xFF7A4341),
+                                    : AppColors.forestGreen,
                               ),
                               const SizedBox(width: 6),
                               Text(
@@ -379,7 +379,7 @@ class _RestaurantMenuFormPageState extends State<RestaurantMenuFormPage> {
                     ),
                   ),
                   value: _isAvailable,
-                  activeTrackColor: AppColors.mediumBrown,
+                  activeTrackColor: AppColors.forestGreen,
                   onChanged: (val) => setState(() => _isAvailable = val),
                 ),
               ),

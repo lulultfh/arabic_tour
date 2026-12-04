@@ -930,10 +930,10 @@ class _DestinationOsmDirectionsPage extends StatefulWidget {
 
 class _DestinationOsmDirectionsPageState
     extends State<_DestinationOsmDirectionsPage> {
-  static const Color _primaryGreen = Color(0xFF1F3A2E);
-  static const Color _altRouteColor = Color(0xFF90A4AE);
-  static const Color _textDark = Color(0xFF161B18);
-  static const Color _textMuted = Color(0xFF6B726E);
+  static const Color _primaryGreen = AppColors.landingForest;
+  static const Color _altRouteColor = AppColors.mutedText;
+  static const Color _textDark = AppColors.landingInk;
+  static const Color _textMuted = AppColors.mutedText;
 
   final MapController _mapController = MapController();
 
@@ -1124,7 +1124,7 @@ class _DestinationOsmDirectionsPageState
                       height: 38,
                       child: Container(
                         decoration: BoxDecoration(
-                          color: Colors.blue.shade600,
+                          color: AppColors.leafGreen,
                           shape: BoxShape.circle,
                           border: Border.all(color: Colors.white, width: 3),
                           boxShadow: [
@@ -1313,7 +1313,7 @@ class _DestinationOsmDirectionsPageState
                                   Container(
                                     padding: const EdgeInsets.all(10),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFFE7EFE9),
+                                      color: AppColors.mistChip,
                                       borderRadius: BorderRadius.circular(12),
                                     ),
                                     child: const Icon(
@@ -1373,7 +1373,7 @@ class _DestinationOsmDirectionsPageState
                                         showCheckmark: false,
                                         selectedColor: _primaryGreen,
                                         backgroundColor:
-                                            const Color(0xFFF2F4F2),
+                                            AppColors.pageBackground,
                                         label: Text(
                                           l10n.routeOptionLabel(
                                             i + 1,

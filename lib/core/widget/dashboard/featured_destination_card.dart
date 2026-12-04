@@ -1,5 +1,6 @@
 import 'package:arabic_tour/bloc/favorite/favorite_bloc.dart';
 import 'package:arabic_tour/bloc/favorite/favorite_event.dart';
+import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/data/models/destination_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -93,8 +94,8 @@ class FeaturedDestinationCard extends StatelessWidget {
                               : Icons.favorite_border_rounded,
                           size: 17,
                           color: isFavorite
-                              ? const Color(0xFF7A4341)
-                              : const Color(0xFF444444),
+                              ? AppColors.warmOrange
+                              : AppColors.mutedText,
                         ),
                       ),
                     ),
@@ -114,7 +115,7 @@ class FeaturedDestinationCard extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 14.5,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF141414),
+                          color: AppColors.landingInk,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -124,7 +125,7 @@ class FeaturedDestinationCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 11.5,
-                          color: Color(0xFF888888),
+                          color: AppColors.mutedText,
                         ),
                       ),
                       const Spacer(),
@@ -133,7 +134,7 @@ class FeaturedDestinationCard extends StatelessWidget {
                           const Icon(
                             Icons.star_rounded,
                             size: 14,
-                            color: Color(0xFFF59E0B),
+                            color: AppColors.warmOrange,
                           ),
                           const SizedBox(width: 3),
                           Text(
@@ -143,7 +144,7 @@ class FeaturedDestinationCard extends StatelessWidget {
                             style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF333333),
+                              color: AppColors.landingInk,
                             ),
                           ),
                           const Spacer(),
@@ -155,7 +156,7 @@ class FeaturedDestinationCard extends StatelessWidget {
                               style: const TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF7A4341),
+                                color: AppColors.warmOrange,
                               ),
                             ),
                           ),
@@ -174,10 +175,10 @@ class FeaturedDestinationCard extends StatelessWidget {
 
   Widget _imageFallback() {
     return Container(
-      color: const Color(0xFF7A4341).withValues(alpha: 0.14),
+      color: AppColors.forestGreen.withValues(alpha: 0.14),
       child: const Icon(
         Icons.image_outlined,
-        color: Color(0xFF7A4341),
+        color: AppColors.forestGreen,
         size: 32,
       ),
     );

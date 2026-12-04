@@ -3,6 +3,7 @@ import 'package:arabic_tour/bloc/auth/auth_state.dart';
 import 'package:arabic_tour/bloc/restaurant/restaurant_bloc.dart';
 import 'package:arabic_tour/bloc/restaurant/restaurant_event.dart';
 import 'package:arabic_tour/bloc/restaurant/restaurant_state.dart';
+import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/data/models/restaurant_menu_item_model.dart';
 import 'package:arabic_tour/data/models/restaurant_model.dart';
 import 'package:arabic_tour/data/models/restaurant_photo_item.dart';
@@ -33,13 +34,13 @@ class RestaurantMenuDetailPage extends StatefulWidget {
 }
 
 class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
-  static const Color _bgColor = Color(0xFFF6F7F4);
-  static const Color _primaryGreen = Color(0xFF1F3A2E);
-  static const Color _darkOliveHeader = Color(0xFF3E5243);
-  static const Color _darkButton = Color(0xFF112119);
-  static const Color _softIconBg = Color(0xFFE7EFE9);
-  static const Color _textDark = Color(0xFF161B18);
-  static const Color _textMuted = Color(0xFF6B726E);
+  static const Color _bgColor = AppColors.pageBackground;
+  static const Color _primaryGreen = AppColors.landingForest;
+  static const Color _darkOliveHeader = AppColors.landingMoss;
+  static const Color _darkButton = AppColors.landingInk;
+  static const Color _softIconBg = AppColors.mistChip;
+  static const Color _textDark = AppColors.landingInk;
+  static const Color _textMuted = AppColors.mutedText;
 
   late RestaurantModel _restaurant;
   late RestaurantMenuItemModel _menuItem;
@@ -342,8 +343,8 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
                                       decoration: BoxDecoration(
                                         shape: BoxShape.circle,
                                         color: _menuItem.isAvailable
-                                            ? const Color(0xFF1E8E3E)
-                                            : const Color(0xFFDC2626),
+                                            ? AppColors.leafGreen
+                                            : AppColors.error,
                                       ),
                                     ),
                                     const SizedBox(width: 5),
@@ -354,7 +355,7 @@ class _RestaurantMenuDetailPageState extends State<RestaurantMenuDetailPage> {
                                         fontWeight: FontWeight.w700,
                                         color: _menuItem.isAvailable
                                             ? _primaryGreen
-                                            : const Color(0xFFB91C1C),
+                                            : AppColors.error,
                                       ),
                                     ),
                                   ],
