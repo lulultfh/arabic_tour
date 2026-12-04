@@ -220,7 +220,7 @@ class _PrayerFormPageState extends State<PrayerFormPage> {
     return BlocListener<MapsBloc, MapsState>(
       listener: _onMapsState,
       child: Scaffold(
-        backgroundColor: AppColors.lightSage,
+        backgroundColor: AppColors.pageBackground,
         appBar: AppBar(
           backgroundColor: AppColors.darkOlive,
           foregroundColor: AppColors.white,

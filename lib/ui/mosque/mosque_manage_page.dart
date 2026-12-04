@@ -151,7 +151,7 @@ class _MosqueManageViewState extends State<_MosqueManageView> {
         final isLoading = state is MosqueLoading && _all.isEmpty;
 
         return Scaffold(
-          backgroundColor: AppColors.lightSage,
+          backgroundColor: AppColors.pageBackground,
           appBar: AppBar(
             backgroundColor: AppColors.darkOlive,
             foregroundColor: AppColors.white,

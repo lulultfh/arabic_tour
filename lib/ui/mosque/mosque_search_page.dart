@@ -119,7 +119,7 @@ class _MosqueSearchViewState extends State<_MosqueSearchView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.lightSage,
+      backgroundColor: AppColors.pageBackground,
       appBar: AppBar(
         backgroundColor: AppColors.darkOlive,
         foregroundColor: AppColors.white,
