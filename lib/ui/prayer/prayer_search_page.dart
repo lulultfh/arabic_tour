@@ -57,7 +57,7 @@ class _PrayerSearchPageState extends State<PrayerSearchPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.lightSage,
+      backgroundColor: AppColors.pageBackground,
       appBar: AppBar(
         backgroundColor: AppColors.darkOlive,
         foregroundColor: AppColors.white,

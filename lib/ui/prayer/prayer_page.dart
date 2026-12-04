@@ -74,9 +74,9 @@ class _PrayerPageState extends State<PrayerPage> {
           return BlocBuilder<PrayerTodayBloc, PrayerTodayState>(
             builder: (context, todayState) {
               return Scaffold(
-                backgroundColor: AppColors.lightSage,
+                backgroundColor: AppColors.pageBackground,
                 appBar: AppBar(
-                  backgroundColor: AppColors.lightSage,
+                  backgroundColor: AppColors.pageBackground,
                   foregroundColor: AppColors.darkOlive,
                   elevation: 0,
                   scrolledUnderElevation: 0,
@@ -164,7 +164,7 @@ class _ScheduleContent extends StatelessWidget {
       children: [
         Text(
           'Jadwal sholat',
-          style: AppTextStyles.displayLarge.copyWith(fontSize: 32, height: 1.2),
+          style: AppTextStyles.displayLarge.copyWith(fontSize: 32, height: 1.2, color: AppColors.darkOlive,),
         ),
         const SizedBox(height: 8),
         _LocationLine(mapsState: mapsState, place: place, resolving: resolving),
@@ -207,14 +207,14 @@ class _ScheduleContent extends StatelessWidget {
         if (loading)
           const LinearProgressIndicator(
             minHeight: 2,
-            color: AppColors.white,
+            color: AppColors.oliveGreen,
             backgroundColor: AppColors.landingMoss,
           ),
         if (notice != null)
           Text(
             notice,
             textAlign: TextAlign.center,
-            style: AppTextStyles.bodySmall.copyWith(color: AppColors.white),
+            style: AppTextStyles.bodySmall.copyWith(color: AppColors.oliveGreen),
           ),
         const SizedBox(height: 6),
         Text(
@@ -223,7 +223,7 @@ class _ScheduleContent extends StatelessWidget {
               : 'Sumber: ${schedule.source ?? 'Aladhan'}'
                     '${schedule.calculationMethod == null ? '' : ' • ${schedule.calculationMethod}'}',
           textAlign: TextAlign.center,
-          style: AppTextStyles.bodySmall.copyWith(color: AppColors.white),
+          style: AppTextStyles.bodySmall.copyWith(color: AppColors.oliveGreen),
         ),
       ],
     );
@@ -257,12 +257,12 @@ class _LocationLine extends StatelessWidget {
 
     return Row(
       children: [
-        const Icon(Icons.location_on_outlined, size: 16, color: AppColors.white),
+        const Icon(Icons.location_on_outlined, size: 16, color: AppColors.oliveGreen),
         const SizedBox(width: 6),
         Expanded(
           child: Text(
             label,
-            style: AppTextStyles.bodyLarge.copyWith(color: AppColors.white),
+            style: AppTextStyles.bodyLarge.copyWith(color: AppColors.oliveGreen),
           ),
         ),
       ],

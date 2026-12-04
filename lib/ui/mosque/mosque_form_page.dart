@@ -244,7 +244,7 @@ class _MosqueFormPageState extends State<MosqueFormPage> {
         }
       },
       child: Scaffold(
-        backgroundColor: AppColors.lightSage,
+        backgroundColor: AppColors.pageBackground,
         appBar: AppBar(
           backgroundColor: AppColors.darkOlive,
           foregroundColor: AppColors.white,

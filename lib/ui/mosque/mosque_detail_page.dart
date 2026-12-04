@@ -322,7 +322,7 @@ class _MosqueDetailPageState extends State<MosqueDetailPage> {
         _routes.isNotEmpty ? _routes[_selectedRouteIndex] : null;
 
     return Scaffold(
-      backgroundColor: AppColors.lightSage,
+      backgroundColor: AppColors.pageBackground,
       body: Stack(
         children: [
           FlutterMap(
@@ -494,7 +494,7 @@ class _MosqueDetailPageState extends State<MosqueDetailPage> {
 
     return Container(
       decoration: const BoxDecoration(
-        color: AppColors.lightSage,
+        color: AppColors.pageBackground,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         boxShadow: [
           BoxShadow(color: Colors.black26, blurRadius: 12, offset: Offset(0, -2)),

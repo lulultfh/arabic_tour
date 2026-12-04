@@ -58,9 +58,9 @@ class _QiblaPageState extends State<QiblaPage> {
       listenWhen: (_, current) => current is MapsLoadSuccess,
       listener: (context, state) => _fetch(state as MapsLoadSuccess),
       child: Scaffold(
-        backgroundColor: AppColors.lightSage,
+        backgroundColor: AppColors.pageBackground,
         appBar: AppBar(
-          backgroundColor: AppColors.lightSage,
+          backgroundColor: AppColors.pageBackground,
           foregroundColor: AppColors.darkOlive,
           elevation: 0,
           scrolledUnderElevation: 0,
@@ -122,7 +122,7 @@ class _QiblaPageState extends State<QiblaPage> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Icon(Icons.location_on_outlined,
-                    size: 16, color: AppColors.lightSage),
+                    size: 16, color: AppColors.pageBackground),
                 const SizedBox(width: 8),
                 Text(
                   city.isEmpty ? 'Lokasi saat ini' : city,
@@ -210,8 +210,8 @@ class _QiblaCompass extends StatelessWidget {
                       borderRadius: _size / 2,
                       opacity: 0.2,
                       borderColor: aligned
-                          ? Colors.white
-                          : Colors.white.withValues(alpha: 0.85),
+                          ? AppColors.sageGreen
+                          : AppColors.sageGreen.withValues(alpha: 0.85),
                       borderWidth: aligned ? 3 : 2,
                       child: const Stack(
                         children: [
