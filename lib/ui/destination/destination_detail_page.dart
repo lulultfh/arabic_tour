@@ -977,11 +977,13 @@ class _DestinationOsmDirectionsPageState
   static const Color _textMuted = AppColors.mutedText;
 
   final MapController _mapController = MapController();
+  StreamSubscription<Position>? _positionSubscription;
 
   LatLng? _origin;
   List<OsmRouteOption> _routes = const [];
   int _selectedRouteIndex = 0;
   bool _isLoadingRoute = true;
+  bool _isLiveTracking = false;
   String? _routeError;
 
   @override
@@ -992,8 +994,35 @@ class _DestinationOsmDirectionsPageState
 
   @override
   void dispose() {
+    _positionSubscription?.cancel();
     _mapController.dispose();
     super.dispose();
+  }
+
+  void _snack(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<bool> _ensureLocationPermission() async {
+    final l10n = AppLocalizations.of(context)!;
+    if (!await Geolocator.isLocationServiceEnabled()) {
+      _snack(l10n.gpsServiceDisabled);
+      return false;
+    }
+
+    var permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+    }
+    if (permission == LocationPermission.denied ||
+        permission == LocationPermission.deniedForever) {
+      _snack(l10n.locationPermissionDenied);
+      return false;
+    }
+    return true;
   }
 
   Future<void> _initOriginAndFetchRoutes() async {
@@ -1102,6 +1131,57 @@ class _DestinationOsmDirectionsPageState
     }
   }
 
+  Future<void> _startTracking() async {
+    if (_isLoadingRoute || _routes.isEmpty) return;
+    if (!await _ensureLocationPermission() || !mounted) return;
+
+    setState(() => _isLiveTracking = true);
+    if (_origin != null) {
+      _mapController.move(_origin!, 17.0);
+    }
+
+    _positionSubscription?.cancel();
+    _positionSubscription = Geolocator.getPositionStream(
+      locationSettings: const LocationSettings(
+        accuracy: LocationAccuracy.bestForNavigation,
+        distanceFilter: 5,
+      ),
+    ).listen(
+      (Position pos) async {
+        if (!mounted || !_isLiveTracking) return;
+        final current = LatLng(pos.latitude, pos.longitude);
+
+        setState(() => _origin = current);
+        _mapController.move(current, 17.0);
+
+        final routes = await OsmRoutingService.getRoutes(
+          origin: current,
+          destination: widget.destination,
+        );
+        if (!mounted || !_isLiveTracking) return;
+        if (routes.isNotEmpty) {
+          setState(() {
+            _routes = routes;
+            if (_selectedRouteIndex >= routes.length) {
+              _selectedRouteIndex = 0;
+            }
+          });
+        }
+      },
+      onError: (_) {
+        if (mounted) _stopTracking();
+      },
+    );
+  }
+
+  void _stopTracking() {
+    _positionSubscription?.cancel();
+    _positionSubscription = null;
+    if (!mounted) return;
+    setState(() => _isLiveTracking = false);
+    _fitCameraToRoute();
+  }
+
   void _fitCameraToRoute() {
     final points = <LatLng>[
       if (_origin != null) _origin!,
@@ -1114,7 +1194,7 @@ class _DestinationOsmDirectionsPageState
     _mapController.fitCamera(
       CameraFit.bounds(
         bounds: bounds,
-        padding: const EdgeInsets.fromLTRB(48, 110, 48, 220),
+        padding: const EdgeInsets.fromLTRB(48, 110, 48, 270),
       ),
     );
   }
@@ -1166,7 +1246,9 @@ class _DestinationOsmDirectionsPageState
                       height: 38,
                       child: Container(
                         decoration: BoxDecoration(
-                          color: AppColors.leafGreen,
+                          color: _isLiveTracking
+                              ? _primaryGreen
+                              : AppColors.leafGreen,
                           shape: BoxShape.circle,
                           border: Border.all(color: Colors.white, width: 3),
                           boxShadow: [
@@ -1176,8 +1258,10 @@ class _DestinationOsmDirectionsPageState
                             ),
                           ],
                         ),
-                        child: const Icon(
-                          Icons.my_location,
+                        child: Icon(
+                          _isLiveTracking
+                              ? Icons.navigation_rounded
+                              : Icons.my_location,
                           color: Colors.white,
                           size: 18,
                         ),
@@ -1281,7 +1365,7 @@ class _DestinationOsmDirectionsPageState
             ),
           ),
 
-          // Bottom Route Summary Card
+          // Bottom Route Summary Card + Start Tracking CTA
           Positioned(
             left: 16,
             right: 16,
@@ -1355,12 +1439,18 @@ class _DestinationOsmDirectionsPageState
                               Container(
                                 padding: const EdgeInsets.all(10),
                                 decoration: BoxDecoration(
-                                  color: AppColors.mistChip,
+                                  color: _isLiveTracking
+                                      ? _primaryGreen
+                                      : AppColors.mistChip,
                                   borderRadius: BorderRadius.circular(12),
                                 ),
-                                child: const Icon(
-                                  Icons.directions_car_filled_rounded,
-                                  color: _primaryGreen,
+                                child: Icon(
+                                  _isLiveTracking
+                                      ? Icons.navigation_rounded
+                                      : Icons.directions_car_filled_rounded,
+                                  color: _isLiveTracking
+                                      ? Colors.white
+                                      : _primaryGreen,
                                   size: 22,
                                 ),
                               ),
@@ -1369,13 +1459,39 @@ class _DestinationOsmDirectionsPageState
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
-                                      activeRoute.formattedDuration,
-                                      style: const TextStyle(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.w800,
-                                        color: _textDark,
-                                      ),
+                                    Row(
+                                      children: [
+                                        Text(
+                                          activeRoute.formattedDuration,
+                                          style: const TextStyle(
+                                            fontSize: 18,
+                                            fontWeight: FontWeight.w800,
+                                            color: _textDark,
+                                          ),
+                                        ),
+                                        if (_isLiveTracking) ...[
+                                          const SizedBox(width: 8),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 8,
+                                              vertical: 2,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: AppColors.mistChip,
+                                              borderRadius:
+                                                  BorderRadius.circular(999),
+                                            ),
+                                            child: const Text(
+                                              'Live Tracking',
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.w700,
+                                                color: _primaryGreen,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ],
                                     ),
                                     Text(
                                       l10n.distanceLabel(
@@ -1430,11 +1546,51 @@ class _DestinationOsmDirectionsPageState
                                     ),
                                     onSelected: (_) {
                                       setState(() => _selectedRouteIndex = i);
-                                      _fitCameraToRoute();
+                                      if (!_isLiveTracking) {
+                                        _fitCameraToRoute();
+                                      }
                                     },
                                   ),
                                 );
                               }),
+                            ),
+                          ),
+                        ],
+                        if (activeRoute != null) ...[
+                          const SizedBox(height: 12),
+                          SizedBox(
+                            width: double.infinity,
+                            child: FilledButton.icon(
+                              onPressed: _isLiveTracking
+                                  ? _stopTracking
+                                  : _startTracking,
+                              style: FilledButton.styleFrom(
+                                backgroundColor: _isLiveTracking
+                                    ? AppColors.error
+                                    : _primaryGreen,
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 13,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                              ),
+                              icon: Icon(
+                                _isLiveTracking
+                                    ? Icons.stop_circle_outlined
+                                    : Icons.navigation_rounded,
+                                size: 18,
+                              ),
+                              label: Text(
+                                _isLiveTracking
+                                    ? 'Hentikan Tracking'
+                                    : 'Mulai Tracking',
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
                             ),
                           ),
                         ],
