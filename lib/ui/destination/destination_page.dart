@@ -39,6 +39,7 @@ class DestinationPage extends StatefulWidget {
 
 class _DestinationPageState extends State<DestinationPage> {
   final TextEditingController _searchController = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
   Timer? _debounce;
   String _currentQuery = '';
   late bool _isAdmin;
@@ -66,6 +67,13 @@ class _DestinationPageState extends State<DestinationPage> {
         (await storage.read(key: 'user_role'))?.toLowerCase().trim();
     if (storedRole == 'admin' && mounted) {
       setState(() => _isAdmin = true);
+      context.read<DestinationBloc>().add(
+            FetchDestinations(
+              searchQuery: _currentQuery.isEmpty ? null : _currentQuery,
+              includeInactive: true,
+              isRefresh: true,
+            ),
+          );
     }
   }
 
@@ -77,7 +85,13 @@ class _DestinationPageState extends State<DestinationPage> {
       _resolveAdminFromStorage();
     }
 
-    context.read<DestinationBloc>().add(FetchDestinations());
+    _scrollController.addListener(_onScroll);
+    context.read<DestinationBloc>().add(
+          FetchDestinations(
+            includeInactive: _isAdmin,
+            isRefresh: true,
+          ),
+        );
 
     final mapsBloc = context.read<MapsBloc>();
     if (mapsBloc.state is MapsInitial || mapsBloc.state is MapsLoadFailure) {
@@ -89,7 +103,29 @@ class _DestinationPageState extends State<DestinationPage> {
   void dispose() {
     _debounce?.cancel();
     _searchController.dispose();
+    _scrollController
+      ..removeListener(_onScroll)
+      ..dispose();
     super.dispose();
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 200) {
+      final state = context.read<DestinationBloc>().state;
+      if (state is DestinationsLoaded &&
+          !state.hasReachedMax &&
+          !state.isLoadingMore) {
+        context.read<DestinationBloc>().add(
+              FetchDestinations(
+                searchQuery: _currentQuery.isEmpty ? null : _currentQuery,
+                includeInactive: _isAdmin,
+                page: state.currentPage + 1,
+              ),
+            );
+      }
+    }
   }
 
   void _onSearchChanged(String value) {
@@ -108,6 +144,7 @@ class _DestinationPageState extends State<DestinationPage> {
     context.read<DestinationBloc>().add(
           FetchDestinations(
             searchQuery: trimmed.isEmpty ? null : trimmed,
+            includeInactive: _isAdmin,
             isRefresh: true,
           ),
         );
@@ -132,6 +169,7 @@ class _DestinationPageState extends State<DestinationPage> {
       context.read<DestinationBloc>().add(
             FetchDestinations(
               searchQuery: _currentQuery.isEmpty ? null : _currentQuery,
+              includeInactive: _isAdmin,
               isRefresh: true,
             ),
           );
@@ -151,6 +189,13 @@ class _DestinationPageState extends State<DestinationPage> {
               authState.user.role?.trim().toLowerCase() == 'admin';
           if (isAdmin != _isAdmin) {
             setState(() => _isAdmin = isAdmin);
+            context.read<DestinationBloc>().add(
+                  FetchDestinations(
+                    searchQuery: _currentQuery.isEmpty ? null : _currentQuery,
+                    includeInactive: isAdmin,
+                    isRefresh: true,
+                  ),
+                );
           }
         }
       },
@@ -258,42 +303,77 @@ class _DestinationPageState extends State<DestinationPage> {
                                   searchQuery: _currentQuery.isEmpty
                                       ? null
                                       : _currentQuery,
+                                  includeInactive: _isAdmin,
                                   isRefresh: true,
                                 ),
                               );
                           context.read<MapsBloc>().add(LoadMapsData());
                         },
-                        child: GridView.builder(
-                          padding: const EdgeInsets.fromLTRB(24, 8, 24, 110),
-                          gridDelegate:
-                              const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            crossAxisSpacing: 12,
-                            mainAxisSpacing: 12,
-                            mainAxisExtent: 268,
-                          ),
-                          itemCount: destinations.length,
-                          itemBuilder: (context, index) {
-                            final destination = destinations[index];
-                            return DestinationCard(
-                              destination: destination,
-                              onTap: () async {
-                                if (widget.onDestinationTap != null) {
-                                  await widget.onDestinationTap!(destination);
-                                } else {
-                                  await Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) => DestinationDetailPage(
-                                        destination: destination,
-                                        isAdminMode: _isAdmin,
+                        child: CustomScrollView(
+                          controller: _scrollController,
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          slivers: [
+                            SliverPadding(
+                              padding: EdgeInsets.fromLTRB(
+                                24,
+                                8,
+                                24,
+                                state.isLoadingMore ? 16 : 110,
+                              ),
+                              sliver: SliverGrid(
+                                delegate: SliverChildBuilderDelegate(
+                                  (context, index) {
+                                    final destination = destinations[index];
+                                    return DestinationCard(
+                                      destination: destination,
+                                      onTap: () async {
+                                        if (widget.onDestinationTap != null) {
+                                          await widget.onDestinationTap!(
+                                            destination,
+                                          );
+                                        } else {
+                                          await Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (_) =>
+                                                  DestinationDetailPage(
+                                                destination: destination,
+                                                isAdminMode: _isAdmin,
+                                              ),
+                                            ),
+                                          );
+                                        }
+                                      },
+                                    );
+                                  },
+                                  childCount: destinations.length,
+                                ),
+                                gridDelegate:
+                                    const SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 2,
+                                  crossAxisSpacing: 12,
+                                  mainAxisSpacing: 12,
+                                  mainAxisExtent: 268,
+                                ),
+                              ),
+                            ),
+                            if (state.isLoadingMore)
+                              const SliverToBoxAdapter(
+                                child: Padding(
+                                  padding: EdgeInsets.fromLTRB(0, 8, 0, 110),
+                                  child: Center(
+                                    child: SizedBox(
+                                      width: 24,
+                                      height: 24,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2.5,
+                                        color: AppColors.forestGreen,
                                       ),
                                     ),
-                                  );
-                                }
-                              },
-                            );
-                          },
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
                       );
                     }

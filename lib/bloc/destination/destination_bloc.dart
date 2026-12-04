@@ -1,8 +1,6 @@
 import 'dart:developer' as developer;
 import 'package:arabic_tour/bloc/destination/destination_event.dart';
-import 'package:arabic_tour/bloc/destination/destination_state.dart' hide FetchFeaturedDestinations,
-        FetchDestinationsByCity,
-        FetchDestinationsByType;
+import 'package:arabic_tour/bloc/destination/destination_state.dart';
 import 'package:arabic_tour/data/models/destination_model.dart';
 import 'package:arabic_tour/data/repositories/destination_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -16,13 +14,15 @@ class DestinationBloc extends Bloc<DestinationEvent, DestinationState> {
       List<DestinationModel> currentList = [];
       int targetPage = event.page;
 
-      if (event.isRefresh) {
+      if (event.isRefresh || targetPage <= 1) {
         targetPage = 1;
         emit(DestinationLoading());
-      } else if (currentState is DestinationsLoaded && targetPage > 1) {
-        if (currentState.hasReachedMax) return;
+      } else if (currentState is DestinationsLoaded) {
+        if (currentState.hasReachedMax || currentState.isLoadingMore) return;
         currentList = currentState.destinations;
+        emit(currentState.copyWith(isLoadingMore: true));
       } else {
+        targetPage = 1;
         emit(DestinationLoading());
       }
 
@@ -38,12 +38,14 @@ class DestinationBloc extends Bloc<DestinationEvent, DestinationState> {
         );
 
         final hasReachedMax = fetchedList.length < event.limit;
+        final existingIds = currentList.map((d) => d.id).toSet();
+        final newItems = fetchedList.where((d) => !existingIds.contains(d.id));
         final updatedList = targetPage == 1
             ? fetchedList
-            : [...currentList, ...fetchedList];
+            : [...currentList, ...newItems];
 
         developer.log(
-          'FetchDestinations success. Total: ${updatedList.length}',
+          'FetchDestinations success. Page: $targetPage, Total: ${updatedList.length}',
           name: 'DestinationBloc',
         );
 
@@ -52,6 +54,7 @@ class DestinationBloc extends Bloc<DestinationEvent, DestinationState> {
             destinations: updatedList,
             hasReachedMax: hasReachedMax,
             currentPage: targetPage,
+            isLoadingMore: false,
           ),
         );
       } catch (e) {
@@ -60,7 +63,11 @@ class DestinationBloc extends Bloc<DestinationEvent, DestinationState> {
           name: 'DestinationBloc',
           error: e,
         );
-        emit(DestinationError(e));
+        if (targetPage > 1 && currentState is DestinationsLoaded) {
+          emit(currentState.copyWith(isLoadingMore: false));
+        } else {
+          emit(DestinationError(e));
+        }
       }
     });
 
