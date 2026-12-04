@@ -337,7 +337,7 @@ class _ManageHotelsScreenState extends State<ManageHotelsScreen> {
                   defaultActiveColor: _primaryGreen,
                   items: [
                     GlassChipItem(
-                      label: 'All',
+                      label: l10n.allLabel,
                       icon: Icons.layers_outlined,
                       isSelected:
                           _visibilityFilter == _HotelVisibilityFilter.all,

@@ -1,11 +1,11 @@
 import 'package:arabic_tour/ui/prayer/prayer_detail_page.dart';
 import 'package:arabic_tour/ui/prayer/prayer_search_page.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/core/widget/prayer_schedule_card.dart';
 import 'package:arabic_tour/data/models/prayer_schedule.dart';
 import 'package:arabic_tour/data/repositories/prayer_repository.dart';
+import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class ManagePrayerPage extends StatefulWidget {
@@ -37,23 +37,31 @@ class _ManagePrayerPageState extends State<ManagePrayerPage> {
 
     try {
       final data = await _repo.getMyPrayerSchedules(user.id);
+      if (!mounted) return;
       setState(() {
         _schedules = data;
         _filtered = data;
         _isLoading = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() => _isLoading = false);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Gagal memuat: $e')));
+      final l10n = AppLocalizations.of(context)!;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.prayerScheduleLoadFailed(e.toString()))),
+      );
     }
   }
 
   void _filter(String query) {
     setState(() {
-      _filtered = _schedules.where((s) => 
-        s.city.toLowerCase().contains(query.toLowerCase()) || 
-        s.country.toLowerCase().contains(query.toLowerCase())
-      ).toList();
+      _filtered = _schedules
+          .where(
+            (s) =>
+                s.city.toLowerCase().contains(query.toLowerCase()) ||
+                s.country.toLowerCase().contains(query.toLowerCase()),
+          )
+          .toList();
     });
   }
 
@@ -71,31 +79,48 @@ class _ManagePrayerPageState extends State<ManagePrayerPage> {
 
   Future<void> _deleteSelected() async {
     if (_selectedIds.isEmpty) return;
+    final l10n = AppLocalizations.of(context)!;
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Hapus Jadwal?'),
-        content: Text('${_selectedIds.length} jadwal akan dihapus permanen.'),
+        title: Text(l10n.deletePrayerSchedulesTitle),
+        content: Text(
+          l10n.deletePrayerSchedulesConfirmation(_selectedIds.length),
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Hapus', style: TextStyle(color: Colors.red))),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancelAction),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(
+              l10n.deleteAction,
+              style: const TextStyle(color: Colors.red),
+            ),
+          ),
         ],
       ),
     );
-    if (confirm != true) return;
+    if (confirm != true || !mounted) return;
 
     try {
       await _repo.deleteMultiplePrayerSchedules(_selectedIds.toList());
+      if (!mounted) return;
       _selectedIds.clear();
       _isSelectionMode = false;
       _loadData();
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Gagal menghapus: $e')));
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.prayerScheduleDeleteFailed(e.toString()))),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.pageBackground,
       appBar: AppBar(
@@ -103,13 +128,19 @@ class _ManagePrayerPageState extends State<ManagePrayerPage> {
         foregroundColor: AppColors.white,
         elevation: 0,
         scrolledUnderElevation: 0,
-        title: _isSelectionMode 
-            ? Text('${_selectedIds.length} dipilih')
-            : const Text('Kelola Jadwal Sholat'),
-        leading: _isSelectionMode 
-            ? IconButton(icon: const Icon(Icons.close), onPressed: () {
-                setState(() { _isSelectionMode = false; _selectedIds.clear(); });
-              })
+        title: _isSelectionMode
+            ? Text(l10n.selectedItemsCount(_selectedIds.length))
+            : Text(l10n.managePrayerSchedules),
+        leading: _isSelectionMode
+            ? IconButton(
+                icon: const Icon(Icons.close),
+                onPressed: () {
+                  setState(() {
+                    _isSelectionMode = false;
+                    _selectedIds.clear();
+                  });
+                },
+              )
             : null,
         actions: [
           if (!_isSelectionMode)
@@ -138,11 +169,14 @@ class _ManagePrayerPageState extends State<ManagePrayerPage> {
               controller: _searchController,
               onChanged: _filter,
               decoration: InputDecoration(
-                hintText: 'Cari kota...',
+                hintText: l10n.searchCityHint,
                 prefixIcon: const Icon(Icons.search),
                 filled: true,
                 fillColor: Colors.white,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
               ),
             ),
           ),
@@ -150,32 +184,33 @@ class _ManagePrayerPageState extends State<ManagePrayerPage> {
             child: _isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : _filtered.isEmpty
-                    ? const Center(child: Text('Belum ada jadwal tersimpan.'))
-                    : ListView.builder(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        itemCount: _filtered.length,
-                        itemBuilder: (context, index) {
-                          final item = _filtered[index];
-                          final isSelected = _selectedIds.contains(item.id);
-                          return PrayerScheduleCard(
-                            schedule: item,
-                            isSelected: isSelected,
-                            onLongPress: () => _toggleSelection(item.id!),
-                            onTap: () {
-                              if (_isSelectionMode) {
-                                _toggleSelection(item.id!);
-                              } else {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => PrayerDetailPage(schedule: item),
-                                  ),
-                                );
-                              }
-                            },
-                          );
+                ? Center(child: Text(l10n.noPrayerSchedulesSaved))
+                : ListView.builder(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    itemCount: _filtered.length,
+                    itemBuilder: (context, index) {
+                      final item = _filtered[index];
+                      final isSelected = _selectedIds.contains(item.id);
+                      return PrayerScheduleCard(
+                        schedule: item,
+                        isSelected: isSelected,
+                        onLongPress: () => _toggleSelection(item.id!),
+                        onTap: () {
+                          if (_isSelectionMode) {
+                            _toggleSelection(item.id!);
+                          } else {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    PrayerDetailPage(schedule: item),
+                              ),
+                            );
+                          }
                         },
-                      ),
+                      );
+                    },
+                  ),
           ),
         ],
       ),

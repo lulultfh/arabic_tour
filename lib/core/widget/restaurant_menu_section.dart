@@ -1,4 +1,5 @@
 import 'package:arabic_tour/data/models/restaurant_menu_item_model.dart';
+import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 class RestaurantMenuSection extends StatelessWidget {
@@ -18,14 +19,15 @@ class RestaurantMenuSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
-              'Menu',
+            Text(
+              l10n.menuLabel,
               style: TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
@@ -33,7 +35,7 @@ class RestaurantMenuSection extends StatelessWidget {
               ),
             ),
             Text(
-              '${menuItems.length} menu',
+              l10n.menuCount(menuItems.length),
               style: const TextStyle(
                 color: Colors.white70,
                 fontSize: 13,
@@ -51,8 +53,8 @@ class RestaurantMenuSection extends StatelessWidget {
               color: Colors.white.withOpacity(0.1),
               borderRadius: BorderRadius.circular(14),
             ),
-            child: const Text(
-              'Daftar menu belum tersedia',
+            child: Text(
+              l10n.noMenuForRestaurant,
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.white70, fontSize: 13),
             ),
@@ -98,6 +100,7 @@ class _MenuRowItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final available = item.isAvailable;
     final imgUrl = item.resolvedImageUrl;
     final desc = item.localizedDescription(langCode);
@@ -137,9 +140,9 @@ class _MenuRowItem extends StatelessWidget {
                           borderRadius: BorderRadius.circular(6),
                           border: Border.all(color: Colors.white24),
                         ),
-                        child: const Text(
-                          'Habis',
-                          style: TextStyle(
+                        child: Text(
+                          l10n.menuSoldOut,
+                          style: const TextStyle(
                             color: Colors.white,
                             fontSize: 10.5,
                             fontWeight: FontWeight.w600,
@@ -166,7 +169,7 @@ class _MenuRowItem extends StatelessWidget {
                 Row(
                   children: [
                     Text(
-                      item.formattedPrice,
+                      item.price > 0 ? item.formattedPrice : l10n.freePrice,
                       style: const TextStyle(
                         color: Color(0xFFFFD700),
                         fontSize: 13.5,

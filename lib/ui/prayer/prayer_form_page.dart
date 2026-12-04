@@ -6,6 +6,7 @@ import 'package:arabic_tour/bloc/maps/maps_bloc.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/data/models/prayer_schedule.dart';
 import 'package:arabic_tour/data/repositories/prayer_repository.dart';
+import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 typedef GpsPlace = ({String city, String country});
@@ -174,11 +175,12 @@ class _PrayerFormPageState extends State<PrayerFormPage> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
+    final l10n = AppLocalizations.of(context)!;
 
     final user = Supabase.instance.client.auth.currentUser;
     if (user == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('User tidak login')),
+        SnackBar(content: Text(l10n.loginRequired)),
       );
       return;
     }
@@ -207,7 +209,7 @@ class _PrayerFormPageState extends State<PrayerFormPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Gagal menyimpan: $e')),
+          SnackBar(content: Text(l10n.prayerScheduleSaveFailed(e.toString()))),
         );
       }
     } finally {
@@ -217,6 +219,7 @@ class _PrayerFormPageState extends State<PrayerFormPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return BlocListener<MapsBloc, MapsState>(
       listener: _onMapsState,
       child: Scaffold(
@@ -227,7 +230,7 @@ class _PrayerFormPageState extends State<PrayerFormPage> {
           elevation: 0,
           scrolledUnderElevation: 0,
           centerTitle: true,
-          title: const Text('Jadwal'),
+          title: Text(l10n.prayerScheduleTitle),
          actions: [
           Padding(
             padding: const EdgeInsets.only(right: 12),
@@ -243,9 +246,9 @@ class _PrayerFormPageState extends State<PrayerFormPage> {
                           color: Colors.white,
                         ),
                       )
-                    : const Text(
-                        'Tambah',
-                        style: TextStyle(
+                    : Text(
+                        l10n.addPrayerSchedule,
+                        style: const TextStyle(
                           color: Colors.white,
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
@@ -261,66 +264,72 @@ class _PrayerFormPageState extends State<PrayerFormPage> {
           child: ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              _sectionTitle('Lokasi dan tanggal'),
+              _sectionTitle(l10n.locationAndDate),
               const SizedBox(height: 12),
               _card([
                 _row(
                   Icons.location_city_outlined,
-                  'Kota',
+                  l10n.city,
                   _cityController,
-                  hint: 'Nama kota',
+                  l10n: l10n,
+                  hint: l10n.city,
                 ),
                 _row(
                   Icons.public_outlined,
-                  'Negara',
+                  l10n.countryLabel,
                   _countryController,
-                  hint: 'Negara',
+                  l10n: l10n,
+                  hint: l10n.countryLabel,
                 ),
                 _row(
                   Icons.schedule,
-                  'Zona waktu',
+                  l10n.timezoneLabel,
                   _timezoneController,
+                  l10n: l10n,
                   hint: 'Asia/Jakarta',
                 ),
                 _row(
                   Icons.calendar_today_outlined,
-                  'Tanggal',
+                  l10n.dateLabel,
                   _dateController,
+                  l10n: l10n,
                   readOnly: true,
                   onTap: _selectDate,
                 ),
               ]),
               const SizedBox(height: 14),
-              _sectionTitle('Waktu sholat'),
+              _sectionTitle(l10n.prayerTimesSection),
               const SizedBox(height: 12),
               _card([
-                _row(Icons.nights_stay_outlined, 'Subuh', _timeControllers['fajr']!,
-                    hint: '04:18', timeField: true),
-                _row(Icons.wb_twilight_outlined, 'Syuruq', _timeControllers['sunrise']!,
-                    hint: '05:30', timeField: true),
-                _row(Icons.wb_sunny_outlined, 'Zuhur', _timeControllers['dhuhr']!,
-                    hint: '11:52', timeField: true),
-                _row(Icons.sunny_snowing, 'Asar', _timeControllers['asr']!,
-                    hint: '15:12', timeField: true),
-                _row(Icons.wb_twilight, 'Maghrib', _timeControllers['maghrib']!,
-                    hint: '17:58', timeField: true),
-                _row(Icons.nightlight_outlined, 'Isya', _timeControllers['isha']!,
-                    hint: '19:10', timeField: true),
+                _row(Icons.nights_stay_outlined, l10n.prayerFajr, _timeControllers['fajr']!,
+                    l10n: l10n, hint: '04:18', timeField: true),
+                _row(Icons.wb_twilight_outlined, l10n.prayerSunrise, _timeControllers['sunrise']!,
+                    l10n: l10n, hint: '05:30', timeField: true),
+                _row(Icons.wb_sunny_outlined, l10n.prayerDhuhr, _timeControllers['dhuhr']!,
+                    l10n: l10n, hint: '11:52', timeField: true),
+                _row(Icons.sunny_snowing, l10n.prayerAsr, _timeControllers['asr']!,
+                    l10n: l10n, hint: '15:12', timeField: true),
+                _row(Icons.wb_twilight, l10n.prayerMaghrib, _timeControllers['maghrib']!,
+                    l10n: l10n, hint: '17:58', timeField: true),
+                _row(Icons.nightlight_outlined, l10n.prayerIsha, _timeControllers['isha']!,
+                    l10n: l10n, hint: '19:10', timeField: true),
               ]),
               const SizedBox(height: 14),
-              _sectionTitle('Sumber data'),
+              _sectionTitle(l10n.prayerDataSource),
               const SizedBox(height: 12),
               _card([
                 _row(
                   Icons.calculate_outlined,
-                  'Metode',
+                  l10n.calculationMethodLabel,
                   _calculationMethodController,
-                  hint: 'Metode kalkulasi',
+                  l10n: l10n,
+                  hint: l10n.calculationMethodLabel,
                 ),
                 _row(
                   Icons.source_outlined,
-                  'Sumber',
+                  l10n.sourceLabel,
                   _sourceController,
+                  l10n: l10n,
                   hint: 'Manual',
                 ),
               ]),
@@ -357,6 +366,7 @@ class _PrayerFormPageState extends State<PrayerFormPage> {
     IconData icon,
     String label,
     TextEditingController controller, {
+    required AppLocalizations l10n,
     String? hint,
     bool readOnly = false,
     bool timeField = false,
@@ -384,7 +394,7 @@ class _PrayerFormPageState extends State<PrayerFormPage> {
                 onTap: onTap,
                 textAlign: TextAlign.end,
                 keyboardType: timeField ? TextInputType.datetime : TextInputType.text,
-                validator: _required,
+                validator: (value) => _required(value, l10n),
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -404,8 +414,8 @@ class _PrayerFormPageState extends State<PrayerFormPage> {
     );
   }
 
-  String? _required(String? value) {
-    if (value == null || value.trim().isEmpty) return 'Wajib diisi';
+  String? _required(String? value, AppLocalizations l10n) {
+    if (value == null || value.trim().isEmpty) return l10n.fieldRequired;
     return null;
   }
 

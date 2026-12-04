@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/data/models/prayer_schedule.dart';
 import 'package:arabic_tour/data/repositories/prayer_repository.dart';
+import 'package:arabic_tour/l10n/app_localizations.dart';
 
 class PrayerSearchPage extends StatefulWidget {
   const PrayerSearchPage({super.key});
@@ -43,12 +44,14 @@ class _PrayerSearchPageState extends State<PrayerSearchPage> {
       
       setState(() {
         _results = schedule == null ? [] : [schedule];
-        _error = schedule == null ? 'Kota tidak ditemukan.' : null;
+        _error = schedule == null
+            ? AppLocalizations.of(context)!.cityNotFound
+            : null;
         _isLoading = false;
       });
     } catch (e) {
       setState(() {
-        _error = 'Kota tidak ditemukan atau gagal memuat.';
+        _error = AppLocalizations.of(context)!.citySearchFailed;
         _isLoading = false;
       });
     }
@@ -56,6 +59,7 @@ class _PrayerSearchPageState extends State<PrayerSearchPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.pageBackground,
       appBar: AppBar(
@@ -64,7 +68,7 @@ class _PrayerSearchPageState extends State<PrayerSearchPage> {
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
-        title: const Text('Cari Kota'),
+        title: Text(l10n.searchCityTitle),
       ),
       body: Column(
         children: [
@@ -76,7 +80,7 @@ class _PrayerSearchPageState extends State<PrayerSearchPage> {
                   child: TextField(
                     controller: _controller,
                     decoration: InputDecoration(
-                      hintText: 'Masukkan nama kota (contoh: Bali)',
+                      hintText: l10n.searchCityHint,
                       filled: true,
                       fillColor: Colors.white,
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
@@ -109,7 +113,10 @@ class _PrayerSearchPageState extends State<PrayerSearchPage> {
                   margin: const EdgeInsets.only(bottom: 12),
                   child: ListTile(
                     title: Text('${item.city}, ${item.country}'),
-                    subtitle: Text('Subuh ${item.fajr} • Zuhur ${item.dhuhr}'),
+                    subtitle: Text(
+                      '${l10n.prayerFajr} ${item.fajr} • '
+                      '${l10n.prayerDhuhr} ${item.dhuhr}',
+                    ),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () async {
                       // Buka form untuk konfirmasi & simpan

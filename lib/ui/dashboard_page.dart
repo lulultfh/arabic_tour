@@ -614,7 +614,7 @@ class _DashboardPageState extends State<DashboardPage> {
           children: [
             Expanded(
               child: Text(
-                'Hasil pencarian (${results.length})',
+                l10n.searchResultsCount(results.length),
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
@@ -630,9 +630,12 @@ class _DashboardPageState extends State<DashboardPage> {
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              child: const Text(
-                'Tutup',
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+              child: Text(
+                l10n.closeAction,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ],
@@ -685,7 +688,7 @@ class _DashboardPageState extends State<DashboardPage> {
                         shape: const StadiumBorder(),
                       ),
                       icon: const Icon(Icons.explore_outlined, size: 17),
-                      label: const Text('Cari di Eksplorasi'),
+                      label: Text(l10n.searchInExplore),
                     ),
                     OutlinedButton.icon(
                       onPressed: _handleOpenHotels,
@@ -695,7 +698,7 @@ class _DashboardPageState extends State<DashboardPage> {
                         shape: const StadiumBorder(),
                       ),
                       icon: const Icon(Icons.hotel_outlined, size: 17),
-                      label: const Text('Cari Hotel'),
+                      label: Text(l10n.searchHotelsAction),
                     ),
                   ],
                 ),

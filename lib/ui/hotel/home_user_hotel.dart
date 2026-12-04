@@ -479,7 +479,7 @@ class _HotelsHomeScreenState extends State<HotelsHomeScreen> {
                       defaultActiveColor: _primaryGreen,
                       items: [
                         GlassChipItem(
-                          label: 'All',
+                          label: l10n.allLabel,
                           icon: Icons.hotel_outlined,
                           isSelected: !_hasActiveFilters,
                           onTap: () {

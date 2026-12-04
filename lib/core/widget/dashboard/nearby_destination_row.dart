@@ -1,7 +1,9 @@
 import 'package:arabic_tour/bloc/favorite/favorite_bloc.dart';
 import 'package:arabic_tour/bloc/favorite/favorite_event.dart';
+import 'package:arabic_tour/core/helper/destination_display_helper.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/data/models/destination_model.dart';
+import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -38,39 +40,14 @@ class NearbyDestinationRow extends StatelessWidget {
     ].join(', ');
   }
 
-  String get _categoryLabel {
-    switch (destination.destinationType.trim().toLowerCase()) {
-      case 'cultural':
-        return 'Budaya';
-      case 'culinary':
-        return 'Kuliner';
-      case 'nature':
-        return 'Alam';
-      case 'religious':
-        return 'Religi';
-      case 'shopping':
-        return 'Belanja';
-      default:
-        final raw = destination.destinationType.replaceAll('_', ' ').trim();
-        if (raw.isEmpty) return '';
-        return raw[0].toUpperCase() + raw.substring(1);
-    }
-  }
-
-  String get _price {
-    if (destination.ticketPrice <= 0) return 'Gratis';
-    final amount = destination.ticketPrice.round().toString().replaceAllMapped(
-      RegExp(r'\B(?=(\d{3})+(?!\d))'),
-      (_) => '.',
-    );
-    final symbol = destination.currency == 'IDR'
-        ? 'Rp '
-        : '${destination.currency} ';
-    return '$symbol$amount';
-  }
-
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final categoryLabel = localizedDestinationType(
+      l10n,
+      destination.destinationType,
+    );
+    final priceLabel = localizedDestinationPrice(l10n, destination);
     final url = destination.primaryImageUrl;
     final ratingText = destination.ratingAvg
         .toStringAsFixed(1)
@@ -176,7 +153,7 @@ class NearbyDestinationRow extends StatelessWidget {
                             color: AppColors.landingInk,
                           ),
                         ),
-                        if (_categoryLabel.isNotEmpty) ...[
+                        if (categoryLabel.isNotEmpty) ...[
                           const Text(
                             '  •  ',
                             style: TextStyle(
@@ -186,7 +163,7 @@ class NearbyDestinationRow extends StatelessWidget {
                           ),
                           Flexible(
                             child: Text(
-                              _categoryLabel,
+                              categoryLabel,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
@@ -203,7 +180,7 @@ class NearbyDestinationRow extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            _price,
+                            priceLabel,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(

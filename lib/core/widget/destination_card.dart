@@ -1,7 +1,9 @@
 import 'package:arabic_tour/bloc/favorite/favorite_bloc.dart';
 import 'package:arabic_tour/bloc/favorite/favorite_event.dart';
+import 'package:arabic_tour/core/helper/destination_display_helper.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/data/models/destination_model.dart';
+import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -23,12 +25,13 @@ class DestinationCard extends StatelessWidget {
     this.accentColor = AppColors.warmOrange,
   });
 
-  String get _name {
-    for (final n in [
-      destination.nameId,
-      destination.nameEn,
-      destination.nameAr,
-    ]) {
+  String _name(String languageCode) {
+    final names = switch (languageCode) {
+      'ar' => [destination.nameAr, destination.nameId, destination.nameEn],
+      'en' => [destination.nameEn, destination.nameId, destination.nameAr],
+      _ => [destination.nameId, destination.nameEn, destination.nameAr],
+    };
+    for (final n in names) {
       if (n != null && n.trim().isNotEmpty) return n;
     }
     return '-';
@@ -42,26 +45,14 @@ class DestinationCard extends StatelessWidget {
     return parts.join(', ');
   }
 
-  String get _typeLabel {
-    final t = destination.destinationType.replaceAll('_', ' ').trim();
-    if (t.isEmpty) return '';
-    return t[0].toUpperCase() + t.substring(1);
-  }
-
-  String get _price {
-    if (destination.ticketPrice <= 0) return 'Gratis';
-    final amount = destination.ticketPrice.round().toString().replaceAllMapped(
-      RegExp(r'\B(?=(\d{3})+(?!\d))'),
-      (_) => '.',
-    );
-    final symbol = destination.currency == 'IDR'
-        ? 'Rp '
-        : '${destination.currency} ';
-    return '$symbol$amount';
-  }
-
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final typeLabel = localizedDestinationType(
+      l10n,
+      destination.destinationType,
+    );
+    final priceLabel = localizedDestinationPrice(l10n, destination);
     return Material(
       color: Colors.white,
       borderRadius: BorderRadius.circular(_cardRadius),
@@ -73,10 +64,14 @@ class DestinationCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: _buildPhoto()),
+              Expanded(child: _buildPhoto(l10n, typeLabel)),
               Padding(
                 padding: const EdgeInsets.fromLTRB(4, 10, 4, 4),
-                child: _buildInfo(context),
+                child: _buildInfo(
+                  context,
+                  priceLabel,
+                  _name(l10n.localeName.split('_').first.toLowerCase()),
+                ),
               ),
             ],
           ),
@@ -85,7 +80,7 @@ class DestinationCard extends StatelessWidget {
     );
   }
 
-  Widget _buildPhoto() {
+  Widget _buildPhoto(AppLocalizations l10n, String typeLabel) {
     final url = destination.primaryImageUrl;
 
     return ClipRRect(
@@ -114,12 +109,12 @@ class DestinationCard extends StatelessWidget {
             right: 8,
             child: Row(
               children: [
-                if (_typeLabel.isNotEmpty)
+                if (typeLabel.isNotEmpty)
                   Flexible(
                     child: _GlassPill(
                       radius: _smallRadius,
                       child: Text(
-                        _typeLabel,
+                        typeLabel,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -167,8 +162,8 @@ class DestinationCard extends StatelessWidget {
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(_smallRadius),
                 ),
-                child: const Text(
-                  'Unggulan',
+                child: Text(
+                  l10n.featuredDestination,
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w500,
@@ -182,7 +177,11 @@ class DestinationCard extends StatelessWidget {
     );
   }
 
-  Widget _buildInfo(BuildContext context) {
+  Widget _buildInfo(
+    BuildContext context,
+    String priceLabel,
+    String localizedName,
+  ) {
     final isFav = context.select<FavoriteBloc, bool>(
       (bloc) => bloc.state.isFavorite(destination.id),
     );
@@ -192,7 +191,7 @@ class DestinationCard extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          _name,
+          localizedName,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(
@@ -226,7 +225,7 @@ class DestinationCard extends StatelessWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
-                      _price,
+                      priceLabel,
                       maxLines: 1,
                       style: const TextStyle(
                         fontSize: 12,
@@ -240,9 +239,7 @@ class DestinationCard extends StatelessWidget {
             ),
             const SizedBox(width: 6),
             Material(
-              color: isFav
-                  ? accentColor.withOpacity(0.12)
-                  : AppColors.mistChip,
+              color: isFav ? accentColor.withOpacity(0.12) : AppColors.mistChip,
               borderRadius: BorderRadius.circular(_smallRadius + 2),
               child: InkWell(
                 borderRadius: BorderRadius.circular(_smallRadius + 2),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
+import 'package:arabic_tour/l10n/app_localizations.dart';
 
 class CustomAlertDialog {
   static Future<bool?> showDeleteDialog({
@@ -8,6 +9,7 @@ class CustomAlertDialog {
     required String content,
     bool isDelete = true,
   }) {
+    final l10n = AppLocalizations.of(context)!;
     return showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -27,9 +29,9 @@ class CustomAlertDialog {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text(
-              "Batal",
-              style: TextStyle(color: AppColors.error),
+            child: Text(
+              l10n.cancelAction,
+              style: const TextStyle(color: AppColors.error),
             ),
           ),
           ElevatedButton(
@@ -38,7 +40,7 @@ class CustomAlertDialog {
               backgroundColor: AppColors.error,
               foregroundColor: Colors.white,
             ),
-            child: Text(isDelete ? "Hapus" : "Keluar"),
+            child: Text(isDelete ? l10n.deleteAction : l10n.logout),
           ),
         ],
       ),
@@ -49,8 +51,9 @@ class CustomAlertDialog {
     required BuildContext context,
     required String title,
     required String content,
-    String confirmText = "Simpan",
+    String? confirmText,
   }) {
+    final l10n = AppLocalizations.of(context)!;
     return showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -70,9 +73,9 @@ class CustomAlertDialog {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text(
-              "Batal",
-              style: TextStyle(color: AppColors.white),
+            child: Text(
+              l10n.cancelAction,
+              style: const TextStyle(color: AppColors.white),
             ),
           ),
           ElevatedButton(
@@ -81,7 +84,7 @@ class CustomAlertDialog {
               backgroundColor: AppColors.mediumBrown,
               foregroundColor: Colors.white,
             ),
-            child: Text(confirmText),
+            child: Text(confirmText ?? l10n.save),
           ),
         ],
       ),

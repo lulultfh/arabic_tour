@@ -3,6 +3,8 @@ import 'package:arabic_tour/bloc/maps/maps_bloc.dart';
 import 'package:arabic_tour/bloc/prayer_today/prayer_today_bloc.dart';
 import 'package:arabic_tour/bloc/prayer_today/prayer_today_state.dart';
 import 'package:arabic_tour/core/helper/prayer_time_resolver.dart';
+import 'package:arabic_tour/core/helper/prayer_display_helper.dart';
+import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -38,6 +40,7 @@ class _DashboardPrayerCardState extends State<DashboardPrayerCard> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final mapsState = context.watch<MapsBloc>().state;
     final fallbackLoc = mapsState is MapsLoadSuccess
         ? mapsState.userLocation
@@ -103,7 +106,7 @@ class _DashboardPrayerCardState extends State<DashboardPrayerCard> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Sholat Berikutnya • ${nextPrayer.timeStr}',
+                              '${l10n.nextPrayerLabel} • ${nextPrayer.timeStr}',
                               style: const TextStyle(
                                 color: AppColors.lightSage,
                                 fontSize: 12,
@@ -116,7 +119,7 @@ class _DashboardPrayerCardState extends State<DashboardPrayerCard> {
                               textBaseline: TextBaseline.alphabetic,
                               children: [
                                 Text(
-                                  nextPrayer.name,
+                                  localizedPrayerName(nextPrayer.name, l10n),
                                   style: const TextStyle(
                                     color: AppColors.white,
                                     fontSize: 22,
@@ -164,7 +167,7 @@ class _DashboardPrayerCardState extends State<DashboardPrayerCard> {
                         child: InkWell(
                           borderRadius: BorderRadius.circular(14),
                           onTap: widget.onOpenQibla ?? widget.onOpenPrayer,
-                          child: const Padding(
+                          child: Padding(
                             padding: EdgeInsets.symmetric(
                               horizontal: 12,
                               vertical: 9,
@@ -179,7 +182,7 @@ class _DashboardPrayerCardState extends State<DashboardPrayerCard> {
                                 ),
                                 SizedBox(width: 5),
                                 Text(
-                                  'Kiblat',
+                                  l10n.qiblaLabel,
                                   style: TextStyle(
                                     color: AppColors.white,
                                     fontSize: 12.5,
@@ -224,7 +227,7 @@ class _DashboardPrayerCardState extends State<DashboardPrayerCard> {
                           child: Column(
                             children: [
                               Text(
-                                entry.key,
+                                localizedPrayerName(entry.key, l10n),
                                 style: TextStyle(
                                   fontSize: 10.5,
                                   fontWeight: isNext

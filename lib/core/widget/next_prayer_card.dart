@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'package:arabic_tour/core/helper/prayer_time_resolver.dart';
+import 'package:arabic_tour/core/helper/prayer_display_helper.dart';
+import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 class NextPrayerCard extends StatefulWidget {
@@ -37,15 +39,18 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
     super.dispose();
   }
 
-  String _remainingText(Duration r) {
-    if (r.inMinutes == 0) return 'Kurang dari 1 menit lagi';
+  String _remainingText(Duration r, AppLocalizations l10n) {
+    if (r.inMinutes == 0) return l10n.lessThanMinute;
     final h = r.inHours;
     final m = r.inMinutes % 60;
-    return h > 0 ? 'Sisa $h jam $m menit' : 'Sisa $m menit';
+    return h > 0
+        ? l10n.timeRemainingHoursMinutes(h, m)
+        : l10n.timeRemainingMinutes(m);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final next = PrayerTimeResolver.nextPrayer(widget.times, _now);
 
     return Material(
@@ -69,7 +74,7 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'SHOLAT BERIKUTNYA',
+                l10n.nextPrayerLabel,
                 style: TextStyle(
                   color: Colors.white.withValues(alpha: 0.75),
                   fontSize: 11,
@@ -83,7 +88,7 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                 children: [
                   Expanded(
                     child: Text(
-                      next.name,
+                      localizedPrayerName(next.name, l10n),
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 24,
@@ -105,7 +110,7 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
               ),
               const SizedBox(height: 6),
               Text(
-                _remainingText(next.remaining),
+                _remainingText(next.remaining, l10n),
                 style: TextStyle(
                   color: Colors.white.withValues(alpha: 0.85),
                   fontSize: 14,

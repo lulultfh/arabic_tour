@@ -10,6 +10,7 @@ import 'package:arabic_tour/core/services/osm_routing_service.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/data/models/mosque.dart';
 import 'package:arabic_tour/data/repositories/mosque_repository.dart';
+import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:arabic_tour/ui/mosque/mosque_form_page.dart';
 
 class MosqueDetailPage extends StatefulWidget {
@@ -90,8 +91,9 @@ class _MosqueDetailPageState extends State<MosqueDetailPage> {
   }
 
   Future<Position?> _currentPosition() async {
+    final l10n = AppLocalizations.of(context)!;
     if (!await Geolocator.isLocationServiceEnabled()) {
-      _snack('Aktifkan layanan GPS terlebih dahulu.');
+      _snack(l10n.gpsServiceDisabled);
       return null;
     }
 
@@ -101,7 +103,7 @@ class _MosqueDetailPageState extends State<MosqueDetailPage> {
     }
     if (permission == LocationPermission.denied ||
         permission == LocationPermission.deniedForever) {
-      _snack('Izin lokasi belum diberikan. Aktifkan di pengaturan perangkat.');
+      _snack(l10n.locationPermissionDenied);
       return null;
     }
 
@@ -111,7 +113,7 @@ class _MosqueDetailPageState extends State<MosqueDetailPage> {
   Future<void> _fetchRoutes() async {
     final destination = _point;
     if (destination == null) {
-      _snack('Koordinat masjid ini belum diatur.');
+      _snack(AppLocalizations.of(context)!.mosqueCoordinatesMissing);
       return;
     }
 
@@ -200,11 +202,11 @@ class _MosqueDetailPageState extends State<MosqueDetailPage> {
     );
   }
 
-  String get _actionLabel {
-    if (_isLoadingRoute) return 'Mencari Rute...';
-    if (_isLiveTracking) return 'Hentikan Tracking';
-    if (_routes.isNotEmpty) return 'Mulai Tracking';
-    return 'Rute Jalan';
+  String _actionLabel(AppLocalizations l10n) {
+    if (_isLoadingRoute) return l10n.findingBestRoute;
+    if (_isLiveTracking) return l10n.stopTracking;
+    if (_routes.isNotEmpty) return l10n.startTracking;
+    return l10n.roadRoute;
   }
 
   Future<void> _onAction() async {
@@ -318,6 +320,7 @@ class _MosqueDetailPageState extends State<MosqueDetailPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final activeRoute =
         _routes.isNotEmpty ? _routes[_selectedRouteIndex] : null;
 
@@ -346,7 +349,7 @@ class _MosqueDetailPageState extends State<MosqueDetailPage> {
             left: 16,
             child: _circleButton(
               icon: Icons.arrow_back,
-              tooltip: 'Kembali',
+              tooltip: l10n.backAction,
               onPressed: () => Navigator.pop(context),
             ),
           ),
@@ -363,12 +366,12 @@ class _MosqueDetailPageState extends State<MosqueDetailPage> {
                     ),
                     onPressed: _openForm,
                     icon: const Icon(Icons.bookmark_add_outlined, size: 18),
-                    label: const Text('Simpan'),
+                    label: Text(l10n.save),
                   )
                 : _isAdmin
                     ? _circleButton(
                         icon: Icons.edit_outlined,
-                        tooltip: 'Edit',
+                        tooltip: l10n.edit,
                         onPressed: _openForm,
                       )
                     : const SizedBox.shrink(),
@@ -379,7 +382,7 @@ class _MosqueDetailPageState extends State<MosqueDetailPage> {
               top: 44,
               left: 68,
               right: 68,
-              child: _routeBanner(activeRoute),
+              child: _routeBanner(activeRoute, l10n),
             ),
 
           if (_routes.isNotEmpty)
@@ -399,7 +402,8 @@ class _MosqueDetailPageState extends State<MosqueDetailPage> {
             minChildSize: 0.22,
             maxChildSize: 0.85,
             snap: true,
-            builder: (context, scrollController) => _sheet(scrollController),
+            builder: (context, scrollController) =>
+                _sheet(scrollController, l10n),
           ),
         ],
       ),
@@ -423,7 +427,7 @@ class _MosqueDetailPageState extends State<MosqueDetailPage> {
     );
   }
 
-  Widget _routeBanner(OsmRouteOption route) {
+  Widget _routeBanner(OsmRouteOption route, AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
@@ -448,8 +452,13 @@ class _MosqueDetailPageState extends State<MosqueDetailPage> {
               children: [
                 Text(
                   _isLiveTracking
-                      ? 'Navigasi Aktif • ${route.formattedDuration}'
-                      : 'Estimasi ${route.formattedDuration} (${route.formattedDistance})',
+                      ? l10n.navigationActiveWithDuration(
+                          route.formattedDuration,
+                        )
+                      : l10n.estimatedDurationWithDistance(
+                          route.formattedDuration,
+                          route.formattedDistance,
+                        ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -460,8 +469,8 @@ class _MosqueDetailPageState extends State<MosqueDetailPage> {
                 ),
                 Text(
                   _isLiveTracking
-                      ? 'Sisa jarak ${route.formattedDistance}'
-                      : 'Tap badge di peta untuk ganti rute',
+                      ? l10n.remainingDistance(route.formattedDistance)
+                      : l10n.tapBadgeToSwitchRoute,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -487,7 +496,10 @@ class _MosqueDetailPageState extends State<MosqueDetailPage> {
     );
   }
 
-  Widget _sheet(ScrollController scrollController) {
+  Widget _sheet(
+    ScrollController scrollController,
+    AppLocalizations l10n,
+  ) {
     final m = _mosque;
     final hasDescription =
         m.descriptionId != null && m.descriptionId!.isNotEmpty;
@@ -541,8 +553,18 @@ class _MosqueDetailPageState extends State<MosqueDetailPage> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              _facilityChip(Icons.woman_outlined, 'Area sholat wanita', m.womenPrayerArea),
-              _facilityChip(Icons.water_drop_outlined, 'Tempat wudhu', m.ablutionFacility),
+              _facilityChip(
+                Icons.woman_outlined,
+                l10n.womenPrayerArea,
+                m.womenPrayerArea,
+                l10n,
+              ),
+              _facilityChip(
+                Icons.water_drop_outlined,
+                l10n.ablutionFacility,
+                m.ablutionFacility,
+                l10n,
+              ),
             ],
           ),
           const SizedBox(height: 18),
@@ -558,17 +580,17 @@ class _MosqueDetailPageState extends State<MosqueDetailPage> {
               _isLiveTracking ? Icons.stop_circle_outlined : Icons.directions_walk,
               size: 18,
             ),
-            label: Text(_actionLabel),
+            label: Text(_actionLabel(l10n)),
           ),
           if (_point == null) ...[
             const SizedBox(height: 10),
-            const Text(
-              'Masjid ini belum punya titik lokasi. Simpan ulang dari hasil pencarian peta untuk mengaktifkan rute.',
+            Text(
+              l10n.mosqueCoordinatesMissing,
               style: TextStyle(fontSize: 12, color: Colors.black54),
             ),
           ],
           const SizedBox(height: 20),
-          _sectionTitle('Alamat'),
+          _sectionTitle(l10n.address),
           const SizedBox(height: 10),
           _card([
             _infoRow(Icons.place_outlined, _orDash(m.address)),
@@ -578,7 +600,7 @@ class _MosqueDetailPageState extends State<MosqueDetailPage> {
           ]),
           if (hasDescription) ...[
             const SizedBox(height: 20),
-            _sectionTitle('Tentang'),
+            _sectionTitle(l10n.aboutSectionTitle),
             const SizedBox(height: 10),
             _card([
               Padding(
@@ -598,7 +620,12 @@ class _MosqueDetailPageState extends State<MosqueDetailPage> {
   String _orDash(String? value) =>
       (value == null || value.trim().isEmpty) ? '-' : value;
 
-  Widget _facilityChip(IconData icon, String label, bool available) {
+  Widget _facilityChip(
+    IconData icon,
+    String label,
+    bool available,
+    AppLocalizations l10n,
+  ) {
     final color = available ? AppColors.darkOlive : Colors.black38;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -612,7 +639,7 @@ class _MosqueDetailPageState extends State<MosqueDetailPage> {
           Icon(icon, size: 16, color: color),
           const SizedBox(width: 6),
           Text(
-            available ? label : '$label (tidak ada)',
+            available ? label : l10n.facilityUnavailable(label),
             style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: color),
           ),
         ],

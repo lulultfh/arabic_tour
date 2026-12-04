@@ -32,6 +32,9 @@
   "nameRequired": "لا يمكن ترك الاسم فارغاً",
   "phoneNumber": "رقم الهاتف",
   "emailAddress": "عنوان البريد الإلكتروني",
+  "personalInfo": "المعلومات الشخصية",
+  "contactInfo": "معلومات الاتصال",
+  "emailCannotChange": "لا يمكن تغيير البريد الإلكتروني",
   "nationality": "الجنسية",
   "selectNationality": "اختر الجنسية",
   "nationalityRequired": "يرجى اختيار جنسيتك",
@@ -198,7 +201,6 @@
   "requiredField": "هذا الحقل مطلوب",
   "category": "الفئة",
   "description": "الوصف",
-  "location": "الموقع",
   "pickLocationOnMap": "اختر الموقع على الخريطة",
   "changeLocation": "تغيير الموقع ({lat}, {lng})",
   "@changeLocation": {
@@ -223,6 +225,7 @@
   "featured": "مميز",
   "featuredSubtitle": "يظهر أولاً في القائمة الرئيسية",
   "active": "نشط",
+  "inactive": "غير نشط",
   "activeSubtitle": "مرئي للمسافرين",
   "saveFailedWithError": "فشل الحفظ: {error}",
   "@saveFailedWithError": {
@@ -254,7 +257,6 @@
   },
   "priceRange": "النطاق السعري",
   "facilities": "المرافق",
-  "category": "الفئة",
   "showHotelsCount": "عرض {count} فنادق",
   "@showHotelsCount": {
     "placeholders": {
@@ -262,7 +264,6 @@
     }
   },
   "searchStreetOrDestination": "ابحث عن اسم الشارع أو الوجهة...",
-  "gpsServiceDisabled": "خدمة GPS في الجهاز متوقفة",
   "failedGetGpsLocation": "تعذر الحصول على موقع GPS",
   "locationNotFound": "الموقع غير موجود",
   "failedSearchLocation": "تعذر البحث عن الموقع",
@@ -542,7 +543,244 @@
     "placeholders": {
       "count": { "type": "int" }
     }
-  }
-  
-
+  },
+  "navHome": "الرئيسية",
+  "navExplore": "استكشف",
+  "navPrayer": "الصلاة",
+  "navFavorites": "المفضلة",
+  "navProfile": "الملف الشخصي",
+  "greetingMorning": "صباح الخير",
+  "greetingAfternoon": "طاب نهارك",
+  "greetingEvening": "مساء الخير",
+  "greetingNight": "تصبح على خير",
+  "travelerFallback": "مسافر",
+  "searchInExplore": "ابحث عن الوجهات",
+  "searchHotelsAction": "ابحث عن الفنادق",
+  "clearSearchTooltip": "مسح البحث",
+  "exploreFilterTooltip": "تصفية الاستكشاف",
+  "allLabel": "الكل",
+  "favoritesAllCount": "الكل ({count})",
+  "@favoritesAllCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "favoritesDestinationsCount": "الوجهات ({count})",
+  "@favoritesDestinationsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "favoritesRestaurantsCount": "المطاعم ({count})",
+  "@favoritesRestaurantsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "favoritesHotelsCount": "الفنادق ({count})",
+  "@favoritesHotelsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "selectedItemsCount": "تم تحديد {count}",
+  "@selectedItemsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "menuCount": "{count} قائمة",
+  "@menuCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "menuLabel": "قائمة الطعام",
+  "countryIndonesia": "إندونيسيا",
+  "womenPrayerArea": "مصلى للنساء",
+  "ablutionFacility": "مكان الوضوء",
+  "destinationCopiedToClipboard": "تم نسخ {name}",
+  "@destinationCopiedToClipboard": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "destinationInformationFacilities": "المعلومات والمرافق",
+  "visitorPrayerAreaAvailable": "تتوفر منطقة للصلاة للزوار المسلمين",
+  "restaurantCopiedToClipboard": "تم نسخ {name}",
+  "@restaurantCopiedToClipboard": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "restaurantMenuTagline": "أطباق حلال ومفضلة لدى الزوار",
+  "deviceLocationStatus": "حالة موقع الجهاز:",
+  "refreshLocation": "تحديث الموقع",
+  "checkingLocationPermission": "جارٍ التحقق من إذن الموقع...",
+  "gpsServiceUnavailable": "خدمة GPS متوقفة. يرجى تشغيلها.",
+  "locationPermissionDeniedByUser": "تم رفض إذن الوصول إلى الموقع.",
+  "locationCoordinates": "خط العرض: {latitude}، خط الطول: {longitude}",
+  "@locationCoordinates": {
+    "placeholders": {
+      "latitude": {},
+      "longitude": {}
+    }
+  },
+  "nextPrayerLabel": "الصلاة القادمة",
+  "nextLabel": "التالي",
+  "qiblaLabel": "القبلة",
+  "offlinePrayerEstimate": "تقدير دون اتصال",
+  "countryLabel": "الدولة",
+  "timezoneLabel": "المنطقة الزمنية",
+  "dateLabel": "التاريخ",
+  "calculationMethodLabel": "الطريقة",
+  "prayerDataSource": "مصدر البيانات",
+  "loginRequired": "يرجى تسجيل الدخول أولاً.",
+  "mosqueAddressLookupFailed": "تعذر الحصول على العنوان تلقائياً، يرجى إدخاله يدوياً.",
+  "mosqueDescriptionOptional": "الوصف (اختياري)",
+  "mosqueActiveVisible": "نشط (مرئي للمستخدمين)",
+  "backAction": "رجوع",
+  "facilityUnavailable": "{facility} (غير متاح)",
+  "@facilityUnavailable": {
+    "placeholders": {
+      "facility": {}
+    }
+  },
+  "mapsPageTitle": "خريطة السياحة والمرافق",
+  "currentLocationLabel": "الموقع الحالي",
+  "qiblaFromNorth": "اتجاه القبلة من الشمال",
+  "qiblaAlignedMessage": "أنت الآن تواجه القبلة",
+  "qiblaRotateDeviceMessage": "أدر جهازك حتى يشير رمز المسجد إلى الأعلى",
+  "qiblaCompassUnavailable": "مستشعر البوصلة غير متاح. اتبع اتجاه رمز المسجد من الشمال على الخريطة.",
+  "compassNorthShort": "ش",
+  "compassSouthShort": "ج",
+  "compassEastShort": "ق",
+  "compassWestShort": "غ",
+  "searchResultsCount": "نتائج البحث ({count})",
+  "@searchResultsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "closeAction": "إغلاق",
+  "noFavoritesTitle": "لا توجد عناصر مفضلة بعد",
+  "noFavoritesHint": "اضغط على أيقونة القلب في الوجهة أو المطعم أو الفندق لحفظه",
+  "halalGuarantee": "ضمان الحلال",
+  "open24Hours": "مفتوح على مدار 24 ساعة",
+  "failedGetCoordinates": "تعذر الحصول على الإحداثيات: {error}",
+  "@failedGetCoordinates": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "manualMosqueInput": "إدخال يدوي",
+  "searchNearestMosque": "ابحث عن مسجد قريب من موقعي",
+  "mosqueSearchInstructions": "ابحث عن المساجد القريبة أو اكتب اسم المدينة.\nالبيانات من OpenStreetMap. اضغط + للإدخال اليدوي.",
+  "noNearbyMosques": "لم يتم العثور على مساجد في هذه المنطقة.",
+  "automaticAddressFailed": "تعذر جلب العنوان تلقائياً. أدخله يدوياً.",
+  "mosqueCoordinatesMissing": "لم يتم تحديد إحداثيات هذا المسجد.",
+  "deleteMosquesTitle": "حذف المساجد؟",
+  "deleteMosquesConfirmation": "سيتم حذف {count} من المساجد نهائياً.",
+  "@deleteMosquesConfirmation": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "manageMosques": "إدارة المساجد",
+  "searchMosques": "البحث عن المساجد",
+  "addMosque": "إضافة مسجد",
+  "mosqueSearchHint": "ابحث بالاسم أو المدينة...",
+  "loadMore": "تحميل المزيد",
+  "noMosquesSaved": "لا توجد مساجد محفوظة بعد.",
+  "editMosqueTitle": "تعديل المسجد",
+  "mosqueName": "اسم المسجد",
+  "mosqueNameIndonesian": "الاسم (الإندونيسية) *",
+  "mosqueNameTranslationHint": "أدخل الاسم باللغة الإندونيسية فقط. ستتم ترجمته تلقائياً إلى الإنجليزية والعربية.",
+  "mosqueDescriptionTranslationHint": "ستتم ترجمة الوصف تلقائياً إلى الإنجليزية والعربية.",
+  "activeAndVisible": "نشط (مرئي للمستخدمين)",
+  "selectedLocationPoint": "تم تحديد الموقع",
+  "chooseMosquePoint": "اختر نقطة على الخريطة",
+  "tapToChooseMosquePoint": "اضغط لاختيار موقع المسجد على الخريطة",
+  "prayerScheduleDetailTitle": "تفاصيل الجدول",
+  "prayerScheduleTitle": "جدول الصلاة",
+  "managePrayerSchedules": "إدارة جداول الصلاة",
+  "prayerTimesSection": "أوقات الصلاة",
+  "addPrayerSchedule": "إضافة جدول",
+  "locationAndDate": "الموقع والتاريخ",
+  "timezoneLabel": "المنطقة الزمنية",
+  "dateLabel": "التاريخ",
+  "dataSourceLabel": "مصدر البيانات",
+  "calculationMethodLabel": "طريقة الحساب",
+  "methodLabel": "الطريقة",
+  "sourceLabel": "المصدر",
+  "manualSource": "يدوي",
+  "signInRequiredForSchedule": "يرجى تسجيل الدخول لإضافة جدول الصلاة.",
+  "prayerScheduleSaveFailed": "فشل الحفظ: {error}",
+  "@prayerScheduleSaveFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "prayerScheduleLoadFailed": "تعذر تحميل الجداول: {error}",
+  "@prayerScheduleLoadFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "prayerScheduleDeleteFailed": "تعذر حذف الجداول: {error}",
+  "@prayerScheduleDeleteFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "deletePrayerSchedulesTitle": "حذف الجداول؟",
+  "deletePrayerSchedulesConfirmation": "سيتم حذف {count} من الجداول نهائياً.",
+  "@deletePrayerSchedulesConfirmation": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "searchCityTitle": "البحث عن مدينة",
+  "enterCityHint": "أدخل اسم المدينة (مثال: بالي)",
+  "cityNotFound": "لم يتم العثور على المدينة.",
+  "citySearchFailed": "لم يتم العثور على المدينة أو تعذر التحميل.",
+  "searchCityHint": "ابحث عن مدينة...",
+  "noPrayerSchedulesSaved": "لا توجد جداول محفوظة بعد.",
+  "prayerFajr": "الفجر",
+  "prayerSunrise": "الشروق",
+  "prayerDhuhr": "الظهر",
+  "prayerAsr": "العصر",
+  "prayerMaghrib": "المغرب",
+  "prayerIsha": "العشاء",
+  "cachedPrayerScheduleUpdating": "الجدول المحفوظ قيد التحديث...",
+  "estimatedOffline": "تقدير دون اتصال",
+  "sourceNameLabel": "المصدر: {source}",
+  "@sourceNameLabel": {
+    "placeholders": {
+      "source": {}
+    }
+  },
+  "locationFound": "تم العثور على الموقع",
+  "locationUnavailable": "تعذر الحصول على الموقع",
+  "lessThanMinute": "باقي أقل من دقيقة",
+  "timeRemainingHoursMinutes": "باقي {hours} ساعة و{minutes} دقيقة",
+  "@timeRemainingHoursMinutes": {
+    "placeholders": {
+      "hours": { "type": "int" },
+      "minutes": { "type": "int" }
+    }
+  },
+  "timeRemainingMinutes": "باقي {minutes} دقيقة",
+  "@timeRemainingMinutes": {
+    "placeholders": {
+      "minutes": { "type": "int" }
+    }
+  },
+  "itemCountLabel": "{count} عناصر",
+  "@itemCountLabel": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "priceVaries": "السعر متغير"
 }

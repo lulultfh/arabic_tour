@@ -353,6 +353,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     if (isLoading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
+    final l10n = AppLocalizations.of(context)!;
     return BottomBar(
       width: MediaQuery.of(context).size.width - 32,
       borderRadius: BorderRadius.circular(99),
@@ -389,27 +390,27 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           children: [
             _buildNavigationItem(
               icon: LucideIcons.home,
-              label: 'Home',
+              label: l10n.navHome,
               index: 0,
             ),
             _buildNavigationItem(
               icon: LucideIcons.compass,
-              label: 'Explore',
+              label: l10n.navExplore,
               index: 1,
             ),
             _buildNavigationItem(
               icon: Icons.mosque_rounded,
-              label: 'Prayer',
+              label: l10n.navPrayer,
               index: 2,
             ),
             _buildNavigationItem(
               icon: LucideIcons.heart,
-              label: 'Favorite',
+              label: l10n.navFavorites,
               index: 3,
             ),
             _buildNavigationItem(
               icon: LucideIcons.user,
-              label: 'Profile',
+              label: l10n.navProfile,
               index: 4,
             ),
           ],

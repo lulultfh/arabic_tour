@@ -199,7 +199,6 @@
   "requiredField": "Kolom ini wajib diisi",
   "category": "Kategori",
   "description": "Deskripsi",
-  "location": "Lokasi",
   "pickLocationOnMap": "Pilih lokasi di peta",
   "changeLocation": "Ubah lokasi ({lat}, {lng})",
   "@changeLocation": {
@@ -224,6 +223,7 @@
   "featured": "Unggulan",
   "featuredSubtitle": "Tampilkan di urutan teratas",
   "active": "Aktif",
+  "inactive": "Nonaktif",
   "activeSubtitle": "Terlihat oleh wisatawan",
   "saveFailedWithError": "Gagal menyimpan: {error}",
   "@saveFailedWithError": {
@@ -255,7 +255,6 @@
   },
   "priceRange": "Rentang harga",
   "facilities": "Fasilitas",
-  "category": "Kategori",
   "showHotelsCount": "Tampilkan {count} hotel",
   "@showHotelsCount": {
     "placeholders": {
@@ -263,7 +262,6 @@
     }
   },
   "searchStreetOrDestination": "Cari nama jalan / destinasi...",
-  "gpsServiceDisabled": "Layanan GPS perangkat tidak aktif",
   "failedGetGpsLocation": "Gagal mendapatkan lokasi GPS",
   "locationNotFound": "Lokasi tidak ditemukan",
   "failedSearchLocation": "Gagal mencari lokasi",
@@ -547,5 +545,244 @@
     "placeholders": {
       "count": { "type": "int" }
     }
-  }
+  },
+  "navHome": "Beranda",
+  "navExplore": "Jelajah",
+  "navPrayer": "Salat",
+  "navFavorites": "Favorit",
+  "navProfile": "Profil",
+  "greetingMorning": "Selamat pagi",
+  "greetingAfternoon": "Selamat siang",
+  "greetingEvening": "Selamat sore",
+  "greetingNight": "Selamat malam",
+  "travelerFallback": "Pelancong",
+  "searchInExplore": "Cari di Eksplorasi",
+  "searchHotelsAction": "Cari Hotel",
+  "clearSearchTooltip": "Hapus pencarian",
+  "exploreFilterTooltip": "Filter destinasi",
+  "allLabel": "Semua",
+  "favoritesAllCount": "Semua ({count})",
+  "@favoritesAllCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "favoritesDestinationsCount": "Destinasi ({count})",
+  "@favoritesDestinationsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "favoritesRestaurantsCount": "Restoran ({count})",
+  "@favoritesRestaurantsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "favoritesHotelsCount": "Hotel ({count})",
+  "@favoritesHotelsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "selectedItemsCount": "{count} dipilih",
+  "@selectedItemsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "menuCount": "{count} menu",
+  "@menuCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "menuLabel": "Menu",
+  "countryIndonesia": "Indonesia",
+  "womenPrayerArea": "Area salat wanita",
+  "ablutionFacility": "Tempat wudhu",
+  "destinationCopiedToClipboard": "{name} disalin ke clipboard",
+  "@destinationCopiedToClipboard": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "destinationInformationFacilities": "Informasi & Fasilitas",
+  "visitorPrayerAreaAvailable": "Tersedia area ibadah untuk pengunjung muslim",
+  "restaurantCopiedToClipboard": "{name} disalin ke clipboard",
+  "@restaurantCopiedToClipboard": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "restaurantMenuTagline": "Pilihan hidangan halal & favorit pengunjung",
+  "deviceLocationStatus": "Status lokasi perangkat:",
+  "refreshLocation": "Perbarui lokasi",
+  "checkingLocationPermission": "Memeriksa izin lokasi...",
+  "gpsServiceUnavailable": "Layanan GPS tidak aktif. Harap nyalakan GPS Anda.",
+  "locationPermissionDeniedByUser": "Izin akses lokasi ditolak oleh pengguna.",
+  "locationCoordinates": "Lat: {latitude}, Lng: {longitude}",
+  "@locationCoordinates": {
+    "placeholders": {
+      "latitude": {},
+      "longitude": {}
+    }
+  },
+  "nextPrayerLabel": "Salat berikutnya",
+  "nextLabel": "Berikutnya",
+  "qiblaLabel": "Kiblat",
+  "offlinePrayerEstimate": "Perkiraan offline",
+  "countryLabel": "Negara",
+  "timezoneLabel": "Zona waktu",
+  "dateLabel": "Tanggal",
+  "calculationMethodLabel": "Metode",
+  "prayerDataSource": "Sumber data",
+  "loginRequired": "Silakan masuk terlebih dahulu.",
+  "mosqueAddressLookupFailed": "Alamat otomatis gagal diambil, lengkapi manual.",
+  "mosqueDescriptionOptional": "Deskripsi (opsional)",
+  "mosqueActiveVisible": "Aktif (tampil ke pengguna)",
+  "backAction": "Kembali",
+  "facilityUnavailable": "{facility} (tidak tersedia)",
+  "@facilityUnavailable": {
+    "placeholders": {
+      "facility": {}
+    }
+  },
+  "mapsPageTitle": "Peta Wisata & Fasilitas",
+  "currentLocationLabel": "Lokasi saat ini",
+  "qiblaFromNorth": "Arah kiblat dari utara",
+  "qiblaAlignedMessage": "Anda sudah menghadap kiblat",
+  "qiblaRotateDeviceMessage": "Putar perangkat sampai ikon masjid berada di atas",
+  "qiblaCompassUnavailable": "Sensor kompas tidak tersedia. Ikuti arah ikon masjid dari arah utara peta.",
+  "compassNorthShort": "U",
+  "compassSouthShort": "S",
+  "compassEastShort": "T",
+  "compassWestShort": "B",
+  "searchResultsCount": "Hasil pencarian ({count})",
+  "@searchResultsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "closeAction": "Tutup",
+  "noFavoritesTitle": "Belum ada item favorit",
+  "noFavoritesHint": "Ketuk ikon hati pada destinasi, restoran, atau hotel untuk menyimpannya",
+  "halalGuarantee": "Jaminan Halal",
+  "open24Hours": "Buka 24 Jam",
+  "failedGetCoordinates": "Gagal mendapatkan koordinat: {error}",
+  "@failedGetCoordinates": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "manualMosqueInput": "Input manual",
+  "searchNearestMosque": "Cari masjid terdekat dari lokasi saya",
+  "mosqueSearchInstructions": "Cari masjid terdekat dari lokasi Anda, atau ketik nama kota.\nData dari OpenStreetMap. Tekan + untuk input manual.",
+  "noNearbyMosques": "Tidak ada masjid ditemukan di area ini.",
+  "automaticAddressFailed": "Alamat otomatis gagal diambil, lengkapi manual.",
+  "mosqueCoordinatesMissing": "Koordinat masjid ini belum diatur.",
+  "deleteMosquesTitle": "Hapus Masjid?",
+  "deleteMosquesConfirmation": "{count} masjid akan dihapus permanen.",
+  "@deleteMosquesConfirmation": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "manageMosques": "Kelola Masjid",
+  "searchMosques": "Cari Masjid",
+  "addMosque": "Tambah Masjid",
+  "mosqueSearchHint": "Cari nama atau kota...",
+  "loadMore": "Muat lebih banyak",
+  "noMosquesSaved": "Belum ada masjid tersimpan.",
+  "editMosqueTitle": "Edit Masjid",
+  "mosqueName": "Nama masjid",
+  "mosqueNameIndonesian": "Nama (Indonesia) *",
+  "mosqueNameTranslationHint": "Cukup isi nama dalam bahasa Indonesia. Inggris dan Arab diterjemahkan otomatis.",
+  "mosqueDescriptionTranslationHint": "Deskripsi diterjemahkan otomatis ke Inggris dan Arab.",
+  "activeAndVisible": "Aktif (tampil ke pengguna)",
+  "selectedLocationPoint": "Titik lokasi dipilih",
+  "chooseMosquePoint": "Pilih titik di peta",
+  "tapToChooseMosquePoint": "Tap untuk memilih lokasi masjid di peta",
+  "prayerScheduleDetailTitle": "Detail Jadwal",
+  "prayerScheduleTitle": "Jadwal salat",
+  "managePrayerSchedules": "Kelola Jadwal Salat",
+  "prayerTimesSection": "Waktu salat",
+  "addPrayerSchedule": "Tambah jadwal",
+  "locationAndDate": "Lokasi dan tanggal",
+  "timezoneLabel": "Zona waktu",
+  "dateLabel": "Tanggal",
+  "dataSourceLabel": "Sumber data",
+  "calculationMethodLabel": "Metode kalkulasi",
+  "methodLabel": "Metode",
+  "sourceLabel": "Sumber",
+  "manualSource": "Manual",
+  "signInRequiredForSchedule": "Silakan masuk untuk menambahkan jadwal salat.",
+  "prayerScheduleSaveFailed": "Gagal menyimpan: {error}",
+  "@prayerScheduleSaveFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "prayerScheduleLoadFailed": "Gagal memuat jadwal: {error}",
+  "@prayerScheduleLoadFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "prayerScheduleDeleteFailed": "Gagal menghapus jadwal: {error}",
+  "@prayerScheduleDeleteFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "deletePrayerSchedulesTitle": "Hapus Jadwal?",
+  "deletePrayerSchedulesConfirmation": "{count} jadwal akan dihapus permanen.",
+  "@deletePrayerSchedulesConfirmation": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "searchCityTitle": "Cari Kota",
+  "enterCityHint": "Masukkan nama kota (contoh: Bali)",
+  "cityNotFound": "Kota tidak ditemukan.",
+  "citySearchFailed": "Kota tidak ditemukan atau gagal memuat.",
+  "searchCityHint": "Cari kota...",
+  "noPrayerSchedulesSaved": "Belum ada jadwal tersimpan.",
+  "prayerFajr": "Subuh",
+  "prayerSunrise": "Syuruq",
+  "prayerDhuhr": "Zuhur",
+  "prayerAsr": "Asar",
+  "prayerMaghrib": "Maghrib",
+  "prayerIsha": "Isya",
+  "cachedPrayerScheduleUpdating": "Jadwal tersimpan, sedang diperbarui...",
+  "estimatedOffline": "Perkiraan offline",
+  "sourceNameLabel": "Sumber: {source}",
+  "@sourceNameLabel": {
+    "placeholders": {
+      "source": {}
+    }
+  },
+  "locationFound": "Lokasi ditemukan",
+  "locationUnavailable": "Gagal mendapatkan lokasi",
+  "lessThanMinute": "Kurang dari 1 menit lagi",
+  "timeRemainingHoursMinutes": "Sisa {hours} jam {minutes} menit",
+  "@timeRemainingHoursMinutes": {
+    "placeholders": {
+      "hours": { "type": "int" },
+      "minutes": { "type": "int" }
+    }
+  },
+  "timeRemainingMinutes": "Sisa {minutes} menit",
+  "@timeRemainingMinutes": {
+    "placeholders": {
+      "minutes": { "type": "int" }
+    }
+  },
+  "itemCountLabel": "{count} item",
+  "@itemCountLabel": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "priceVaries": "Harga bervariasi"
 }

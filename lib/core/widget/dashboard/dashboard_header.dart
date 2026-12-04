@@ -13,25 +13,15 @@ class DashboardHeader extends StatelessWidget {
 
   const DashboardHeader({super.key});
 
-  String _greetingText(String langCode) {
+  String _greetingText(AppLocalizations l10n) {
     final hour = DateTime.now().hour;
-    if (langCode == 'en') {
-      if (hour < 11) return 'Good Morning';
-      if (hour < 15) return 'Good Afternoon';
-      if (hour < 18) return 'Good Evening';
-      return 'Good Night';
-    }
-    if (langCode == 'ar') {
-      if (hour < 12) return 'صباح الخير';
-      return 'مساء الخير';
-    }
-    if (hour < 11) return 'Selamat Pagi';
-    if (hour < 15) return 'Selamat Siang';
-    if (hour < 18) return 'Selamat Sore';
-    return 'Selamat Malam';
+    if (hour < 11) return l10n.greetingMorning;
+    if (hour < 15) return l10n.greetingAfternoon;
+    if (hour < 18) return l10n.greetingEvening;
+    return l10n.greetingNight;
   }
 
-  String _resolveUserName(AuthState authState) {
+  String _resolveUserName(AuthState authState, AppLocalizations l10n) {
     if (authState is Authenticated) {
       final fullName = authState.user.full_name.trim();
       if (fullName.isNotEmpty) return fullName;
@@ -48,30 +38,23 @@ class DashboardHeader extends StatelessWidget {
       return metaName;
     }
 
-    return 'Traveler';
-  }
-
-  String _detectingLocationText(String langCode) {
-    if (langCode == 'en') return 'Detecting location...';
-    if (langCode == 'ar') return 'جاري تحديد الموقع...';
-    return 'Mendeteksi lokasi...';
+    return l10n.travelerFallback;
   }
 
   @override
   Widget build(BuildContext context) {
-    final langCode =
-        context.watch<LanguageBloc>().state.locale.languageCode.toLowerCase();
+    final l10n = AppLocalizations.of(context)!;
 
     return BlocBuilder<AuthBloc, AuthState>(
       builder: (context, authState) {
-        final userName = _resolveUserName(authState);
+        final userName = _resolveUserName(authState, l10n);
 
         return BlocBuilder<MapsBloc, MapsState>(
           builder: (context, mapsState) {
             final locationText = switch (mapsState) {
               MapsLoadSuccess s => s.cityName,
-              MapsLoadInProgress _ => _detectingLocationText(langCode),
-              _ => 'Indonesia',
+              MapsLoadInProgress _ => l10n.searchingLocation,
+              _ => l10n.countryIndonesia,
             };
 
             return Row(
@@ -81,7 +64,7 @@ class DashboardHeader extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${_greetingText(langCode)},',
+                        '${_greetingText(l10n)},',
                         style: const TextStyle(
                           fontSize: 12.5,
                           color: AppColors.mutedText,
@@ -337,7 +320,7 @@ class DashboardSearchShortcut extends StatelessWidget {
               builder: (_, value, _) {
                 if (value.text.isEmpty) return const SizedBox.shrink();
                 return IconButton(
-                  tooltip: 'Hapus',
+                  tooltip: l10n.clearSearchTooltip,
                   visualDensity: VisualDensity.compact,
                   onPressed: onClear,
                   icon: const Icon(
@@ -349,7 +332,7 @@ class DashboardSearchShortcut extends StatelessWidget {
               },
             ),
           IconButton(
-            tooltip: 'Eksplorasi',
+            tooltip: l10n.exploreFilterTooltip,
             visualDensity: VisualDensity.compact,
             onPressed: onFilterTap ?? onTap,
             icon: const Icon(

@@ -1,6 +1,8 @@
 import 'package:arabic_tour/bloc/language/language_bloc.dart';
+import 'package:arabic_tour/core/helper/restaurant_display_helper.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/data/models/restaurant_model.dart';
+import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -29,6 +31,7 @@ class RestaurantCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final langCode = context.watch<LanguageBloc>().state.locale.languageCode;
+    final l10n = AppLocalizations.of(context)!;
 
     return Material(
       color: Colors.white,
@@ -41,10 +44,10 @@ class RestaurantCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: _buildPhoto()),
+              Expanded(child: _buildPhoto(l10n)),
               Padding(
                 padding: const EdgeInsets.fromLTRB(4, 10, 4, 4),
-                child: _buildInfo(langCode),
+                child: _buildInfo(langCode, l10n),
               ),
             ],
           ),
@@ -53,9 +56,9 @@ class RestaurantCard extends StatelessWidget {
     );
   }
 
-  Widget _buildPhoto() {
+  Widget _buildPhoto(AppLocalizations l10n) {
     final url = restaurant.primaryImageUrl;
-    final halalText = restaurant.halalLabel;
+    final halalText = localizedHalalLabel(restaurant, l10n);
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(_photoRadius),
@@ -148,9 +151,9 @@ class RestaurantCard extends StatelessWidget {
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(_smallRadius),
                 ),
-                child: const Text(
-                  'Unggulan',
-                  style: TextStyle(
+                child: Text(
+                  l10n.featuredDestination,
+                  style: const TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w500,
                     color: AppColors.landingInk,
@@ -163,7 +166,7 @@ class RestaurantCard extends StatelessWidget {
     );
   }
 
-  Widget _buildInfo(String langCode) {
+  Widget _buildInfo(String langCode, AppLocalizations l10n) {
     final isOpen = restaurant.isOpenNow;
 
     return Column(
@@ -196,7 +199,7 @@ class RestaurantCard extends StatelessWidget {
             const SizedBox(width: 5),
             Expanded(
               child: Text(
-                '${isOpen ? 'Buka' : 'Tutup'} • ${restaurant.city}',
+                '${isOpen ? l10n.restaurantOpenShort : l10n.restaurantClosedShort} • ${restaurant.city}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(

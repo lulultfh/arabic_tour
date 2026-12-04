@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/data/models/mosque.dart';
+import 'package:arabic_tour/l10n/app_localizations.dart';
 
 /// Foto statis yang dipakai semua kartu masjid (sementara, belum per masjid).
 /// Taruh file-nya di assets/images/ lalu daftarkan di pubspec.yaml.
@@ -24,6 +25,7 @@ class MosqueCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final location = [mosque.city, mosque.country]
         .where((s) => s.isNotEmpty)
         .join(', ');
@@ -118,11 +120,11 @@ class MosqueCard extends StatelessWidget {
                   runSpacing: 4,
                   children: [
                     if (mosque.womenPrayerArea)
-                      const _Tag(label: 'Wanita'),
+                      _Tag(label: l10n.womenPrayerArea),
                     if (mosque.ablutionFacility)
-                      const _Tag(label: 'Wudhu'),
+                      _Tag(label: l10n.ablutionFacility),
                     if (!mosque.isActive)
-                      const _Tag(label: 'Nonaktif', danger: true),
+                      _Tag(label: l10n.inactive, danger: true),
                   ],
                 ),
               ],

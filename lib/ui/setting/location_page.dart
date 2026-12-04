@@ -1,4 +1,5 @@
 import 'package:arabic_tour/core/theme/colors.dart';
+import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart'; 
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -14,17 +15,21 @@ class _LocationPageState extends State<LocationPage> {
   final SupabaseClient supabase = Supabase.instance.client;
 
   bool _isLoading = true;
-  String _locationStatus = 'Memeriksa izin lokasi...';
+  String _locationStatus = '';
   Position? _currentPosition;
+  bool _hasStartedLocationCheck = false;
 
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_hasStartedLocationCheck) return;
+    _hasStartedLocationCheck = true;
     _checkAndGetLocation();
   }
 
   // Fungsi untuk mengecek dan meminta permission lokasi
   Future<void> _checkAndGetLocation() async {
+    final l10n = AppLocalizations.of(context)!;
     setState(() {
       _isLoading = true;
     });
@@ -36,7 +41,7 @@ class _LocationPageState extends State<LocationPage> {
     serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
       setState(() {
-        _locationStatus = 'Layanan GPS tidak aktif. Harap nyalakan GPS Anda.';
+        _locationStatus = l10n.gpsServiceDisabled;
         _isLoading = false;
       });
       return;
@@ -49,7 +54,7 @@ class _LocationPageState extends State<LocationPage> {
       permission = await Geolocator.requestPermission();
       if (permission == LocationPermission.denied) {
         setState(() {
-          _locationStatus = 'Izin akses lokasi ditolak oleh pengguna.';
+          _locationStatus = l10n.locationPermissionDeniedByUser;
           _isLoading = false;
         });
         return;
@@ -59,7 +64,7 @@ class _LocationPageState extends State<LocationPage> {
     // 3. Jika izin ditolak secara permanen
     if (permission == LocationPermission.deniedForever) {
       setState(() {
-        _locationStatus = 'Izin lokasi ditolak secara permanen. Ubah di pengaturan HP.';
+        _locationStatus = l10n.locationPermissionPermanentlyDenied;
         _isLoading = false;
       });
       return;
@@ -72,11 +77,14 @@ class _LocationPageState extends State<LocationPage> {
       );
       setState(() {
         _currentPosition = position;
-        _locationStatus = 'Lat: ${position.latitude}, Lng: ${position.longitude}';
+        _locationStatus = l10n.locationCoordinates(
+          position.latitude.toString(),
+          position.longitude.toString(),
+        );
       });
     } catch (e) {
       setState(() {
-        _locationStatus = 'Gagal mendapatkan koordinat: $e';
+        _locationStatus = l10n.failedGetGpsLocation;
       });
     } finally {
       setState(() {
@@ -87,13 +95,14 @@ class _LocationPageState extends State<LocationPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
-        title: const Text(
-          'Location',
+        title: Text(
+          l10n.location,
           style: TextStyle(color: Colors.black87, fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
@@ -122,8 +131,8 @@ class _LocationPageState extends State<LocationPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Status Lokasi Perangkat:',
+                    Text(
+                      l10n.deviceLocationStatus,
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -151,7 +160,7 @@ class _LocationPageState extends State<LocationPage> {
                         ),
                         onPressed: _checkAndGetLocation,
                         icon: const Icon(Icons.refresh),
-                        label: const Text('Perbarui Lokasi'),
+                        label: Text(l10n.refreshLocation),
                       ),
                   ],
                 ),
