@@ -215,42 +215,150 @@ class DashboardSearchShortcut extends StatelessWidget {
   static const Color _primaryBrown = AppColors.forestGreen;
 
   final VoidCallback? onTap;
+  final TextEditingController? controller;
+  final FocusNode? focusNode;
+  final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
+  final VoidCallback? onSearchTap;
+  final VoidCallback? onClear;
+  final VoidCallback? onFilterTap;
 
-  const DashboardSearchShortcut({super.key, this.onTap});
+  const DashboardSearchShortcut({
+    super.key,
+    this.onTap,
+    this.controller,
+    this.focusNode,
+    this.onChanged,
+    this.onSubmitted,
+    this.onSearchTap,
+    this.onClear,
+    this.onFilterTap,
+  });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isInteractive = controller != null || onChanged != null;
 
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
+    if (!isInteractive) {
+      return Material(
+        color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Container(
-          height: 50,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.softBorder),
-          ),
-          child: Row(
-            children: [
-              const Icon(Icons.search_rounded, color: _primaryBrown, size: 22),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  l10n.searchHotelOrCity,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: AppColors.mutedText, fontSize: 13.5),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: onTap,
+          child: Container(
+            height: 50,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.softBorder),
+            ),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.search_rounded,
+                  color: _primaryBrown,
+                  size: 22,
                 ),
-              ),
-              const Icon(Icons.tune_rounded, color: AppColors.mutedText, size: 19),
-            ],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    l10n.searchHotelOrCity,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.mutedText,
+                      fontSize: 13.5,
+                    ),
+                  ),
+                ),
+                const Icon(
+                  Icons.tune_rounded,
+                  color: AppColors.mutedText,
+                  size: 19,
+                ),
+              ],
+            ),
           ),
         ),
+      );
+    }
+
+    return Container(
+      height: 50,
+      padding: const EdgeInsets.only(left: 8, right: 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.softBorder),
+      ),
+      child: Row(
+        children: [
+          IconButton(
+            tooltip: l10n.searchDestination,
+            visualDensity: VisualDensity.compact,
+            onPressed: onSearchTap,
+            icon: const Icon(
+              Icons.search_rounded,
+              color: _primaryBrown,
+              size: 22,
+            ),
+          ),
+          const SizedBox(width: 4),
+          Expanded(
+            child: TextField(
+              controller: controller,
+              focusNode: focusNode,
+              onChanged: onChanged,
+              onSubmitted: onSubmitted,
+              textInputAction: TextInputAction.search,
+              style: const TextStyle(
+                color: AppColors.landingInk,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w500,
+              ),
+              decoration: InputDecoration(
+                hintText: l10n.searchDestination,
+                hintStyle: const TextStyle(
+                  color: AppColors.mutedText,
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w400,
+                ),
+                border: InputBorder.none,
+                isDense: true,
+                contentPadding: EdgeInsets.zero,
+              ),
+            ),
+          ),
+          if (controller != null)
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: controller!,
+              builder: (_, value, _) {
+                if (value.text.isEmpty) return const SizedBox.shrink();
+                return IconButton(
+                  tooltip: 'Hapus',
+                  visualDensity: VisualDensity.compact,
+                  onPressed: onClear,
+                  icon: const Icon(
+                    Icons.close_rounded,
+                    color: AppColors.mutedText,
+                    size: 19,
+                  ),
+                );
+              },
+            ),
+          IconButton(
+            tooltip: 'Eksplorasi',
+            visualDensity: VisualDensity.compact,
+            onPressed: onFilterTap ?? onTap,
+            icon: const Icon(
+              Icons.tune_rounded,
+              color: AppColors.mutedText,
+              size: 19,
+            ),
+          ),
+        ],
       ),
     );
   }
