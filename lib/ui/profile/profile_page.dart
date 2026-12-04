@@ -58,19 +58,36 @@ class _ProfilePageState extends State<ProfilePage> {
         return;
       }
 
-      final response =
-          await supabase.from('profiles').select().eq('id', user.id).single();
+      final response = await supabase
+          .from('profiles')
+          .select()
+          .eq('id', user.id)
+          .maybeSingle();
+
+      final meta = user.userMetadata ?? {};
+      final fallbackName = (meta['full_name'] ??
+              meta['name'] ??
+              user.email?.split('@')[0] ??
+              'User')
+          .toString();
+      final fallbackAvatar =
+          (meta['avatar_url'] ?? meta['picture'])?.toString();
 
       if (!mounted) return;
       setState(() {
         _isGuest = false;
-        _name = response['full_name'] ?? user.email?.split('@')[0] ?? 'User';
+        _name = (response?['full_name'] as String?)?.trim().isNotEmpty == true
+            ? response!['full_name'] as String
+            : fallbackName;
         _email = user.email ?? '';
-        _avatarUrl = response['avatar_url'];
-        _role = (response['role'] as String?) ?? 'traveler';
+        _avatarUrl =
+            (response?['avatar_url'] as String?)?.trim().isNotEmpty == true
+                ? response!['avatar_url'] as String
+                : fallbackAvatar;
+        _role = (response?['role'] as String?) ?? 'traveler';
         _isLoading = false;
       });
-    } catch (e) {
+    } catch (_) {
       if (mounted) setState(() => _isLoading = false);
     }
   }
@@ -154,7 +171,7 @@ class _ProfilePageState extends State<ProfilePage> {
             fontWeight: FontWeight.w700,
             fontSize: 20,
           ),
-        )
+        ),
       ),
       body: _isLoading
           ? const Center(
@@ -176,7 +193,6 @@ class _ProfilePageState extends State<ProfilePage> {
                     else
                       _buildProfileCard(l10n),
                     const SizedBox(height: 14),
-
                     Row(
                       children: [
                         Expanded(
@@ -197,13 +213,11 @@ class _ProfilePageState extends State<ProfilePage> {
                         ),
                       ],
                     ),
-
                     if (!_isGuest) ...[
                       const SizedBox(height: 14),
                       _buildSubscriptionBanner(l10n),
                     ],
                     const SizedBox(height: 22),
-
                     _buildSection(
                       title: l10n.preferences,
                       items: [
@@ -226,14 +240,13 @@ class _ProfilePageState extends State<ProfilePage> {
                       ],
                     ),
                     const SizedBox(height: 18),
-
                     _buildSection(
                       title: l10n.support,
                       items: [
                         _MenuItem(
                           icon: Icons.help_outline_rounded,
                           title: l10n.helpFaq,
-                          onTap: () => _push(const FaqPage())
+                          onTap: () => _push(const FaqPage()),
                         ),
                         _MenuItem(
                           icon: Icons.info_outline_rounded,
@@ -243,7 +256,6 @@ class _ProfilePageState extends State<ProfilePage> {
                       ],
                     ),
                     const SizedBox(height: 18),
-
                     _buildSection(
                       title: l10n.appData,
                       items: [
@@ -259,7 +271,6 @@ class _ProfilePageState extends State<ProfilePage> {
                         ),
                       ],
                     ),
-
                     if (!_isGuest) ...[
                       const SizedBox(height: 24),
                       _buildLogoutButton(l10n),
@@ -392,7 +403,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   onPressed: () => Navigator.pushNamed(context, '/login'),
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.landingInk,
-                    foregroundColor: AppColors.landingInk,
+                    foregroundColor: Colors.white,
                     minimumSize: const Size(0, 48),
                     shape: const StadiumBorder(),
                   ),

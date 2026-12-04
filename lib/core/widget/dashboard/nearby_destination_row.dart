@@ -10,6 +10,7 @@ class NearbyDestinationRow extends StatelessWidget {
   final String title;
   final double distanceMeters;
   final VoidCallback onTap;
+  final VoidCallback? onFavoriteTap;
 
   const NearbyDestinationRow({
     super.key,
@@ -17,6 +18,7 @@ class NearbyDestinationRow extends StatelessWidget {
     required this.title,
     required this.distanceMeters,
     required this.onTap,
+    this.onFavoriteTap,
   });
 
   String get _formattedDistance {
@@ -125,11 +127,13 @@ class NearbyDestinationRow extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                         GestureDetector(
-                          onTap: () {
-                            context.read<FavoriteBloc>().add(
-                              ToggleFavorite(destination),
-                            );
-                          },
+                          onTap:
+                              onFavoriteTap ??
+                              () {
+                                context.read<FavoriteBloc>().add(
+                                  ToggleFavorite(destination),
+                                );
+                              },
                           behavior: HitTestBehavior.opaque,
                           child: Icon(
                             isFavorite

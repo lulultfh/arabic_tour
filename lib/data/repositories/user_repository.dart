@@ -8,20 +8,22 @@ class AuthRepository {
 
   AuthRepository({SupabaseClient? supabaseClient})
       : _supabase = supabaseClient ?? Supabase.instance.client;
-   String get _googleWebClientId {
+
+  String get _googleWebClientId {
     final id = dotenv.maybeGet('WEB_CLIENT_ID')?.trim();
     if (id == null || id.isEmpty) {
-      throw Exception('GOOGLE_WEB_CLIENT_ID belum diatur di file .env');
+      throw Exception('WEB_CLIENT_ID belum diatur di file .env');
     }
     return id;
   }
+
   Future<UserModel> register({
     required String email,
     required String password,
     required String full_name,
     required String phone,
     required String nationality,
-    required String preferred_language
+    required String preferred_language,
   }) async {
     try {
       final AuthResponse response = await _supabase.auth.signUp(
@@ -31,14 +33,19 @@ class AuthRepository {
           'full_name': full_name,
           'phone': phone,
           'nationality': nationality,
-          'preferred_language':preferred_language
+          'preferred_language': preferred_language,
         },
       );
 
       if (response.user == null) {
         throw const AuthException('Registrasi gagal, user kosong.');
       }
-      return await _fetchUserFromTable(response.user!.id, email.trim());
+
+      return await _fetchUserFromTable(
+        response.user!.id,
+        email.trim(),
+        userMetadata: response.user!.userMetadata,
+      );
     } on AuthException catch (e) {
       throw Exception(e.message);
     } catch (e) {
@@ -57,7 +64,11 @@ class AuthRepository {
         throw const AuthException('Login gagal, user tidak ditemukan.');
       }
 
-      return await _fetchUserFromTable(response.user!.id, response.user!.email ?? '');
+      return await _fetchUserFromTable(
+        response.user!.id,
+        response.user!.email ?? '',
+        userMetadata: response.user!.userMetadata,
+      );
     } on AuthException catch (e) {
       throw Exception(e.message);
     } catch (e) {
@@ -68,20 +79,60 @@ class AuthRepository {
   Future<UserModel?> getCurrentUser() async {
     final user = _supabase.auth.currentUser;
     if (user == null) return null;
-    return await _fetchUserFromTable(user.id, user.email ?? '');
+    return await _fetchUserFromTable(
+      user.id,
+      user.email ?? '',
+      userMetadata: user.userMetadata,
+    );
   }
 
-  Future<UserModel> _fetchUserFromTable(String uid, String email) async {
-    print('[DEBUG] uid yang dicari: $uid');
-    print('[DEBUG] email yang dicari: $email');
-    final allData = await _supabase.from('profiles').select();
-    print('[DEBUG] Semua data di tabel profiles: $allData');
-
-    final data = await _supabase
+  Future<UserModel> _fetchUserFromTable(
+    String uid,
+    String email, {
+    Map<String, dynamic>? userMetadata,
+  }) async {
+    var data = await _supabase
         .from('profiles')
         .select()
         .eq('id', uid)
-        .single();
+        .maybeSingle();
+
+    if (data == null) {
+      final meta =
+          userMetadata ?? _supabase.auth.currentUser?.userMetadata ?? {};
+      final fullName =
+          (meta['full_name'] ?? meta['name'] ?? 'User').toString().trim();
+      final avatarUrl =
+          (meta['avatar_url'] ?? meta['picture'] ?? '').toString().trim();
+      final phone = (meta['phone'] ?? '').toString().trim();
+      final nationality = (meta['nationality'] ?? '').toString().trim();
+      final rawLang =
+          (meta['preferred_language'] ?? 'en').toString().toLowerCase().trim();
+      final preferredLanguage =
+          ['en', 'id', 'ar'].contains(rawLang) ? rawLang : 'en';
+
+      final payload = {
+        'id': uid,
+        'full_name': fullName.isEmpty ? 'User' : fullName,
+        'phone': phone,
+        'nationality': nationality,
+        'preferred_language': preferredLanguage,
+        'avatar_url': avatarUrl,
+        'is_active': true,
+        'role': 'traveler',
+        'updated_at': DateTime.now().toUtc().toIso8601String(),
+      };
+
+      data = await _supabase
+          .from('profiles')
+          .upsert(payload, onConflict: 'id')
+          .select()
+          .maybeSingle();
+    }
+
+    if (data == null) {
+      throw Exception('Profil pengguna tidak ditemukan dan gagal dibuat.');
+    }
 
     return UserModel.fromJson({...data, 'email': email});
   }
@@ -107,7 +158,11 @@ class AuthRepository {
         throw const AuthException('Login Google gagal, user tidak ditemukan.');
       }
 
-      return await _fetchUserFromTable(authUser.id, authUser.email ?? '');
+      return await _fetchUserFromTable(
+        authUser.id,
+        authUser.email ?? '',
+        userMetadata: authUser.userMetadata,
+      );
     } on AuthException catch (e) {
       throw Exception(e.message);
     } catch (e) {
@@ -143,7 +198,11 @@ class AuthRepository {
           .timeout(timeout);
     }
     final user = auth.currentUser!;
-    return _fetchUserFromTable(user.id, user.email ?? '');
+    return _fetchUserFromTable(
+      user.id,
+      user.email ?? '',
+      userMetadata: user.userMetadata,
+    );
   }
 
   /// Guest Mode = anonymous sign-in Supabase (aktifkan di dashboard).
@@ -156,7 +215,11 @@ class AuthRepository {
         throw const AuthException('Login tamu gagal, user kosong.');
       }
       try {
-        return await _fetchUserFromTable(user.id, '');
+        return await _fetchUserFromTable(
+          user.id,
+          '',
+          userMetadata: user.userMetadata,
+        );
       } catch (_) {
         return UserModel(
           id: user.id,
@@ -196,12 +259,17 @@ class AuthRepository {
             'full_name': full_name,
             'phone': phone,
             'nationality': nationality,
-            'preferred_language':preferred_language,
-            'avatar_url':avatar_url
+            'preferred_language': preferred_language,
+            'avatar_url': avatar_url,
+            'updated_at': DateTime.now().toUtc().toIso8601String(),
           })
           .eq('id', id);
 
-      return await _fetchUserFromTable(id, _supabase.auth.currentUser!.email ?? '');
+      return await _fetchUserFromTable(
+        id,
+        _supabase.auth.currentUser?.email ?? '',
+        userMetadata: _supabase.auth.currentUser?.userMetadata,
+      );
     } catch (e) {
       throw Exception('Gagal update profiles: $e');
     }

@@ -1120,6 +1120,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get guestProfileDesc => 'سجّل الدخول لحفظ المفضلة وإدارة ملفك الشخصي.';
 
   @override
+  String get guestAccessPrompt =>
+      'سجّل الدخول لعرض تفاصيل الوجهات واستخدام ميزات مثل المفضلة.';
+
+  @override
   String get personalInfo => 'Informasi Pribadi';
 
   @override
