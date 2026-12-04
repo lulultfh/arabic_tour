@@ -5,7 +5,6 @@ import 'package:arabic_tour/core/widget/mosque_card.dart';
 import 'package:arabic_tour/data/models/mosque.dart';
 import 'package:arabic_tour/data/models/osm_mosque.dart';
 import 'package:arabic_tour/data/repositories/maps_repository.dart';
-import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:arabic_tour/ui/mosque/mosque_detail_page.dart';
 import 'package:arabic_tour/ui/mosque/mosque_form_page.dart';
 import 'package:flutter/material.dart';
@@ -67,7 +66,6 @@ class _MosqueSearchViewState extends State<_MosqueSearchView> {
     setState(() => _preparing = true);
 
     var mosque = item.mosque;
-    final l10n = AppLocalizations.of(context)!;
     try {
       final a = await _maps.reverseGeocode(item.point);
       mosque = mosque.copyWith(
@@ -80,8 +78,8 @@ class _MosqueSearchViewState extends State<_MosqueSearchView> {
       );
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(l10n.mosqueAddressLookupFailed),
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Alamat otomatis gagal diambil, lengkapi manual.'),
         ));
       }
     }
@@ -120,7 +118,6 @@ class _MosqueSearchViewState extends State<_MosqueSearchView> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.pageBackground,
       appBar: AppBar(
@@ -128,10 +125,10 @@ class _MosqueSearchViewState extends State<_MosqueSearchView> {
         foregroundColor: AppColors.white,
         elevation: 0,
         scrolledUnderElevation: 0,
-        title: Text(l10n.searchMosques),
+        title: const Text('Cari Masjid'),
         actions: [
           IconButton(
-            tooltip: l10n.manualMosqueInput,
+            tooltip: 'Input manual',
             icon: const Icon(Icons.add),
             onPressed: () => _openForm(),
           ),
@@ -154,7 +151,7 @@ class _MosqueSearchViewState extends State<_MosqueSearchView> {
                     ),
                     onPressed: _searchNearby,
                     icon: const Icon(Icons.my_location),
-                    label: Text(l10n.searchNearestMosque),
+                    label: const Text('Cari masjid terdekat dari lokasi saya'),
                   ),
                 ),
               ),
@@ -184,11 +181,12 @@ class _MosqueSearchViewState extends State<_MosqueSearchView> {
                       );
                     }
 
-                    return Center(
+                    return const Center(
                       child: Padding(
-                        padding: const EdgeInsets.all(24),
+                        padding: EdgeInsets.all(24),
                         child: Text(
-                          l10n.mosqueSearchInstructions,
+                          'Cari masjid terdekat dari lokasi Anda, atau ketik nama kota.\n'
+                          'Data dari OpenStreetMap. Tekan + untuk input manual.',
                           textAlign: TextAlign.center,
                         ),
                       ),
@@ -224,10 +222,9 @@ class _ResultView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
     if (results.isEmpty) {
-      return Center(
-        child: Text(l10n.noNearbyMosques),
+      return const Center(
+        child: Text('Tidak ada masjid ditemukan di area ini.'),
       );
     }
 
