@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:arabic_tour/bloc/auth/auth_bloc.dart';
 import 'package:arabic_tour/bloc/auth/auth_state.dart';
 import 'package:arabic_tour/bloc/destination/destination_bloc.dart';
@@ -8,20 +6,26 @@ import 'package:arabic_tour/bloc/destination/destination_state.dart';
 import 'package:arabic_tour/bloc/favorite/favorite_bloc.dart';
 import 'package:arabic_tour/bloc/favorite/favorite_event.dart';
 import 'package:arabic_tour/bloc/favorite/favorite_state.dart';
+import 'package:arabic_tour/bloc/language/language_bloc.dart';
+import 'package:arabic_tour/bloc/maps/maps_bloc.dart';
 import 'package:arabic_tour/core/helper/error_helper.dart';
+import 'package:arabic_tour/core/helper/format_currency.dart';
 import 'package:arabic_tour/core/services/osm_routing_service.dart';
+import 'package:arabic_tour/core/services/rating_service.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/core/widget/custom_alert_dialog.dart';
-import 'package:arabic_tour/core/widget/scrollable_info.dart';
+import 'package:arabic_tour/core/widget/custom_button.dart';
+import 'package:arabic_tour/core/widget/rating_section.dart';
 import 'package:arabic_tour/data/models/destination_model.dart';
 import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:arabic_tour/ui/destination/destination_form_page.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:latlong2/latlong.dart' hide Path;
+import 'package:latlong2/latlong.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 
 class DestinationDetailPage extends StatefulWidget {
@@ -39,17 +43,15 @@ class DestinationDetailPage extends StatefulWidget {
 }
 
 class _DestinationDetailPageState extends State<DestinationDetailPage> {
-  final MapController _mapController = MapController();
+  static const Color _textDark = AppColors.landingInk;
+  static const Color _textMuted = AppColors.mutedText;
 
+  late final PageController _pageController;
   late DestinationModel _destination;
   late bool _isAdmin;
-  LatLng? _userLocation;
-  List<OsmRouteOption> _routes = [];
-  int _selectedRouteIndex = 0;
 
-  bool _isLoadingRoute = false;
-  bool _isLiveTracking = false;
-  StreamSubscription<Position>? _positionSubscription;
+  int _currentPhotoIndex = 0;
+  bool _isAboutExpanded = false;
 
   bool _checkSyncAdmin() {
     final authState = context.read<AuthBloc>().state;
@@ -80,6 +82,7 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
   @override
   void initState() {
     super.initState();
+    _pageController = PageController();
     _destination = widget.destination;
     _isAdmin = widget.isAdminMode ?? _checkSyncAdmin();
     if (widget.isAdminMode == null) {
@@ -87,19 +90,93 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
     }
   }
 
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  bool get _hasValidDestinationCoords =>
+      _destination.latitude != null && _destination.longitude != null;
+
   LatLng get _destinationPoint => LatLng(
         _destination.latitude ?? -7.7956,
         _destination.longitude ?? 110.3695,
       );
 
-  bool get _hasValidDestinationCoords =>
-      _destination.latitude != null && _destination.longitude != null;
+  List<String> _resolvePhotos(DestinationModel dest) {
+    if (dest.galleryImageUrls.isNotEmpty) return dest.galleryImageUrls;
+    final primary = dest.primaryImageUrl;
+    if (primary != null && primary.trim().isNotEmpty) return [primary.trim()];
+    return const [];
+  }
 
-  @override
-  void dispose() {
-    _positionSubscription?.cancel();
-    _mapController.dispose();
-    super.dispose();
+  String _getLocalizedName(DestinationModel dest, String lang) {
+    if (lang == 'ar' && dest.nameAr.trim().isNotEmpty) {
+      return dest.nameAr.trim();
+    }
+    final String? enName = dest.nameEn;
+    if (lang == 'en' && enName != null && enName.trim().isNotEmpty) {
+      return enName.trim();
+    }
+    final String? idName = dest.nameId;
+    if (idName != null && idName.trim().isNotEmpty) {
+      return idName.trim();
+    }
+    return dest.nameAr;
+  }
+
+  String? _getLocalizedDescription(DestinationModel dest, String lang) {
+    final String? arDesc = dest.descriptionAr;
+    if (lang == 'ar' && arDesc != null && arDesc.trim().isNotEmpty) {
+      return arDesc.trim();
+    }
+    final String? enDesc = dest.descriptionEn;
+    if (lang == 'en' && enDesc != null && enDesc.trim().isNotEmpty) {
+      return enDesc.trim();
+    }
+    final String? idDesc = dest.descriptionId;
+    if (idDesc != null && idDesc.trim().isNotEmpty) {
+      return idDesc.trim();
+    }
+    return null;
+  }
+
+  String _formatCategoryLabel(String rawType) {
+    switch (rawType.trim().toLowerCase()) {
+      case 'destination':
+        return 'Destinasi Umum';
+      case 'attraction':
+        return 'Wisata / Attraction';
+      case 'cultural':
+        return 'Budaya & Sejarah';
+      case 'nature':
+        return 'Alam / Nature';
+      case 'religious':
+        return 'Religi / Religious';
+      case 'shopping':
+        return 'Belanja / Shopping';
+      case 'culinary':
+        return 'Kuliner / Culinary';
+      default:
+        return rawType;
+    }
+  }
+
+  void _shareDestination(BuildContext context, String destName) {
+    final location = [_destination.city, _destination.country]
+        .where((e) => e.trim().isNotEmpty)
+        .join(', ');
+    final shareText = location.isNotEmpty ? '$destName - $location' : destName;
+    Clipboard.setData(ClipboardData(text: shareText));
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          backgroundColor: AppColors.forestGreen,
+          content: Text('$destName disalin ke clipboard'),
+        ),
+      );
   }
 
   Future<void> _onEditDestination() async {
@@ -136,274 +213,57 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
     }
   }
 
-  Future<Position?> _getCurrentPosition() async {
-    final l10n = AppLocalizations.of(context)!;
-
-    final serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!serviceEnabled) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.gpsServiceDisabled)),
-        );
-      }
-      return null;
-    }
-
-    var permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(l10n.locationPermissionDenied)),
-          );
-        }
-        return null;
-      }
-    }
-
-    if (permission == LocationPermission.deniedForever) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.locationPermissionPermanentlyDenied)),
-        );
-      }
-      return null;
-    }
-
-    return Geolocator.getCurrentPosition(
-      desiredAccuracy: LocationAccuracy.high,
-    );
-  }
-
-  Future<void> _fetchAndShowRoutes() async {
+  void _openDirectionsPage(BuildContext context, String lang) {
     final l10n = AppLocalizations.of(context)!;
 
     if (!_hasValidDestinationCoords) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.errorInvalidLocation)),
-      );
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text(l10n.errorInvalidLocation)),
+        );
       return;
     }
 
-    setState(() => _isLoadingRoute = true);
+    final subtitle = [
+      if (_destination.city.trim().isNotEmpty) _destination.city.trim(),
+      if (_destination.country.trim().isNotEmpty) _destination.country.trim(),
+    ].join(', ');
 
-    try {
-      final position = await _getCurrentPosition();
-      if (position == null) return;
-
-      final origin = LatLng(position.latitude, position.longitude);
-      final fetchedRoutes = await OsmRoutingService.getRoutes(
-        origin: origin,
-        destination: _destinationPoint,
-      );
-
-      if (!mounted) return;
-      setState(() {
-        _userLocation = origin;
-        _routes = fetchedRoutes;
-        _selectedRouteIndex = 0;
-      });
-
-      _fitMapToRouteBounds();
-    } finally {
-      if (mounted) setState(() => _isLoadingRoute = false);
-    }
-  }
-
-  Future<void> _startLiveTracking() async {
-    setState(() => _isLiveTracking = true);
-
-    const locationSettings = LocationSettings(
-      accuracy: LocationAccuracy.bestForNavigation,
-      distanceFilter: 5,
-    );
-
-    _positionSubscription?.cancel();
-    _positionSubscription = Geolocator.getPositionStream(
-      locationSettings: locationSettings,
-    ).listen((Position pos) async {
-      if (!mounted) return;
-      final updatedLoc = LatLng(pos.latitude, pos.longitude);
-
-      setState(() => _userLocation = updatedLoc);
-      _mapController.move(updatedLoc, 17.0);
-
-      final updatedRoutes = await OsmRoutingService.getRoutes(
-        origin: updatedLoc,
-        destination: _destinationPoint,
-      );
-
-      if (!mounted || !_isLiveTracking) return;
-      if (updatedRoutes.isNotEmpty) {
-        setState(() {
-          _routes = updatedRoutes;
-          if (_selectedRouteIndex >= _routes.length) {
-            _selectedRouteIndex = 0;
-          }
-        });
-      }
-    });
-  }
-
-  void _stopTracking() {
-    _positionSubscription?.cancel();
-    _positionSubscription = null;
-    setState(() {
-      _isLiveTracking = false;
-      _routes = [];
-      _selectedRouteIndex = 0;
-    });
-    _mapController.move(_destinationPoint, 15.0);
-  }
-
-  void _fitMapToRouteBounds() {
-    if (_routes.isEmpty) return;
-
-    final allPoints = <LatLng>[
-      if (_userLocation != null) _userLocation!,
-      _destinationPoint,
-      ..._routes.expand((r) => r.points),
-    ];
-
-    final bounds = LatLngBounds.fromPoints(allPoints);
-    final bottomSheetPadding = MediaQuery.of(context).size.height * 0.42;
-
-    _mapController.fitCamera(
-      CameraFit.bounds(
-        bounds: bounds,
-        padding: EdgeInsets.fromLTRB(48, 95, 48, bottomSheetPadding),
-      ),
-    );
-  }
-
-  String _actionButtonLabel(AppLocalizations l10n) {
-    if (_isLoadingRoute) return l10n.findingBestRoute;
-    if (_isLiveTracking) return l10n.stopTracking;
-    if (_routes.isNotEmpty) return l10n.startTracking;
-    return l10n.roadRoute;
-  }
-
-  Future<void> _handleActionButton() async {
-    if (_isLoadingRoute) return;
-
-    if (_isLiveTracking) {
-      _stopTracking();
-    } else if (_routes.isNotEmpty) {
-      await _startLiveTracking();
-    } else {
-      await _fetchAndShowRoutes();
-    }
-  }
-
-  List<Polyline> _buildRoutePolylines() {
-    if (_routes.isEmpty) return [];
-
-    final List<Polyline> polylines = [];
-
-    for (int i = 0; i < _routes.length; i++) {
-      if (i == _selectedRouteIndex) continue;
-      polylines.add(
-        Polyline(
-          points: _routes[i].points,
-          color: const Color(0xFF60A5FA),
-          strokeWidth: 5.5,
-          borderColor: const Color(0xFF2563EB),
-          borderStrokeWidth: 1.5,
-        ),
-      );
-    }
-
-    final activeRoute = _routes[_selectedRouteIndex];
-    polylines.add(
-      Polyline(
-        points: activeRoute.points,
-        color: const Color(0xFF1D1CE5),
-        strokeWidth: 7.0,
-        borderColor: const Color(0xFF0F172A),
-        borderStrokeWidth: 2.0,
-      ),
-    );
-
-    return polylines;
-  }
-
-  List<Marker> _buildMarkers() {
-    final List<Marker> markers = [];
-
-    if (_userLocation != null) {
-      markers.add(
-        Marker(
-          point: _userLocation!,
-          width: 34,
-          height: 34,
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.blue.withValues(alpha: 0.22),
-              shape: BoxShape.circle,
-            ),
-            padding: const EdgeInsets.all(6),
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.black87, width: 3.5),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
-    markers.add(
-      Marker(
-        point: _destinationPoint,
-        width: 48,
-        height: 48,
-        alignment: Alignment.topCenter,
-        child: const Icon(
-          Icons.location_pin,
-          color: Color(0xFFDC2626),
-          size: 46,
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => _DestinationOsmDirectionsPage(
+          destination: _destinationPoint,
+          destinationTitle: _getLocalizedName(_destination, lang),
+          destinationSubtitle: subtitle,
         ),
       ),
     );
-
-    for (int i = 0; i < _routes.length; i++) {
-      final route = _routes[i];
-      final isSelected = i == _selectedRouteIndex;
-
-      markers.add(
-        Marker(
-          point: route.labelPosition,
-          width: 118,
-          height: 54,
-          alignment: Alignment.topCenter,
-          child: GestureDetector(
-            onTap: () {
-              setState(() => _selectedRouteIndex = i);
-            },
-            child: _RouteCalloutBadge(
-              durationText: route.formattedDuration,
-              distanceText: route.formattedDistance,
-              isSelected: isSelected,
-            ),
-          ),
-        ),
-      );
-    }
-
-    return markers;
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final activeRoute =
-        _routes.isNotEmpty ? _routes[_selectedRouteIndex] : null;
+    final lang =
+        context.watch<LanguageBloc>().state.locale.languageCode.toLowerCase();
     final isFavorite = context.select<FavoriteBloc, bool>(
       (bloc) => bloc.state.isFavorite(_destination.id),
     );
+
+    final photos = _resolvePhotos(_destination);
+    final totalPhotos = photos.isNotEmpty ? photos.length : 1;
+    final destName = _getLocalizedName(_destination, lang);
+    final descriptionText = _getLocalizedDescription(_destination, lang);
+    final categoryLabel = _formatCategoryLabel(_destination.destinationType);
+    final openingStatus = (_destination.openingHours['status'] ?? '')
+            .toString()
+            .trim()
+            .isNotEmpty
+        ? _destination.openingHours['status'].toString().trim()
+        : l10n.openNowStatus;
+    final priceBadgeText = _destination.ticketPrice > 0
+        ? CurrencyHelper.formatRupiah(_destination.ticketPrice)
+        : 'Gratis';
 
     return MultiBlocListener(
       listeners: [
@@ -438,8 +298,10 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
           if (ModalRoute.of(context)?.isCurrent != true) return;
 
           if (state is DestinationLoaded) {
-            setState(() => _destination = state.destination);
-            _mapController.move(_destinationPoint, 15.0);
+            setState(() {
+              _destination = state.destination;
+              _currentPhotoIndex = 0;
+            });
           } else if (state is DestinationActionSuccess) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text(state.message)),
@@ -460,288 +322,584 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
               ModalRoute.of(context)?.isCurrent == true;
 
           return Scaffold(
+            backgroundColor: AppColors.pageBackground,
             body: Stack(
               children: [
-                FlutterMap(
-                  mapController: _mapController,
-                  options: MapOptions(
-                    initialCenter: _destinationPoint,
-                    initialZoom: 15.0,
-                  ),
+                Column(
                   children: [
-                    TileLayer(
-                      urlTemplate:
-                          'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                      userAgentPackageName: 'com.arabictour.app',
-                    ),
-                    if (_routes.isNotEmpty)
-                      PolylineLayer(polylines: _buildRoutePolylines()),
-                    MarkerLayer(markers: _buildMarkers()),
-                  ],
-                ),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Hero Photo Carousel
+                            SizedBox(
+                              height: 310,
+                              child: Stack(
+                                children: [
+                                  PageView.builder(
+                                    controller: _pageController,
+                                    itemCount: totalPhotos,
+                                    onPageChanged: (index) {
+                                      setState(() => _currentPhotoIndex = index);
+                                    },
+                                    itemBuilder: (_, index) {
+                                      if (photos.isNotEmpty) {
+                                        return Image.network(
+                                          photos[index],
+                                          width: double.infinity,
+                                          height: 310,
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (_, _, _) =>
+                                              const _HeroFallbackBanner(),
+                                        );
+                                      }
+                                      return const _HeroFallbackBanner();
+                                    },
+                                  ),
 
-                Positioned(
-                  top: 44,
-                  left: 16,
-                  child: CircleAvatar(
-                    backgroundColor: Colors.white,
-                    child: IconButton(
-                      icon: const Icon(Icons.arrow_back, color: Colors.black87),
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                  ),
-                ),
-
-                Positioned(
-                  top: 44,
-                  right: 16,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      CircleAvatar(
-                        backgroundColor: Colors.white,
-                        child: IconButton(
-                          tooltip: isFavorite
-                              ? l10n.removeFromFavorites
-                              : l10n.saveToFavorites,
-                          icon: Icon(
-                            isFavorite
-                                ? Icons.favorite_rounded
-                                : Icons.favorite_border_rounded,
-                            color: isFavorite
-                                ? const Color(0xFF7A4341)
-                                : Colors.black87,
-                          ),
-                          onPressed: () {
-                            context
-                                .read<FavoriteBloc>()
-                                .add(ToggleFavorite(_destination));
-                          },
-                        ),
-                      ),
-                      if (_isAdmin) ...[
-                        const SizedBox(width: 8),
-                        CircleAvatar(
-                          backgroundColor: Colors.white,
-                          child: PopupMenuButton<String>(
-                            icon: const Icon(
-                              Icons.more_vert,
-                              color: Colors.black87,
-                            ),
-                            color: Colors.white,
-                            elevation: 6,
-                            offset: const Offset(0, 48),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            onSelected: (value) {
-                              if (value == 'edit') {
-                                _onEditDestination();
-                              } else if (value == 'delete') {
-                                _onDeleteDestination();
-                              }
-                            },
-                            itemBuilder: (context) => [
-                              PopupMenuItem<String>(
-                                value: 'edit',
-                                child: Row(
-                                  children: [
-                                    const Icon(
-                                      Icons.edit_outlined,
-                                      size: 20,
-                                      color: AppColors.mediumBrown,
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Text(
-                                      l10n.editDestination,
-                                      style: const TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w500,
-                                        color: Colors.black87,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const PopupMenuDivider(height: 1),
-                              PopupMenuItem<String>(
-                                value: 'delete',
-                                child: Row(
-                                  children: [
-                                    const Icon(
-                                      Icons.delete_outline,
-                                      size: 20,
-                                      color: AppColors.error,
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Text(
-                                      l10n.deleteDestination,
-                                      style: const TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w500,
-                                        color: AppColors.error,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-
-                if (activeRoute != null)
-                  Positioned(
-                    top: 44,
-                    left: 68,
-                    right: _isAdmin ? 116 : 68,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: _isLiveTracking
-                            ? const Color(0xFF1D1CE5)
-                            : Colors.white,
-                        borderRadius: BorderRadius.circular(14),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Colors.black12,
-                            blurRadius: 8,
-                            offset: Offset(0, 3),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            _isLiveTracking
-                                ? Icons.navigation
-                                : Icons.directions,
-                            color: _isLiveTracking
-                                ? Colors.white
-                                : const Color(0xFF1D1CE5),
-                            size: 20,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  _isLiveTracking
-                                      ? l10n.navigationActiveWithDuration(
-                                          activeRoute.formattedDuration,
-                                        )
-                                      : l10n.estimatedDurationWithDistance(
-                                          activeRoute.formattedDuration,
-                                          activeRoute.formattedDistance,
+                                  // Top Overlay Action Buttons
+                                  Positioned(
+                                    top: MediaQuery.of(context).padding.top + 10,
+                                    left: 16,
+                                    right: 16,
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        _CircleOverlayButton(
+                                          icon: Icons.arrow_back,
+                                          onTap: () =>
+                                              Navigator.of(context).maybePop(),
                                         ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.bold,
-                                    color: _isLiveTracking
-                                        ? Colors.white
-                                        : Colors.black87,
+                                        Row(
+                                          children: [
+                                            _CircleOverlayButton(
+                                              icon: Icons.share_outlined,
+                                              onTap: () => _shareDestination(
+                                                context,
+                                                destName,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 10),
+                                            _CircleOverlayButton(
+                                              icon: isFavorite
+                                                  ? Icons.favorite_rounded
+                                                  : Icons.favorite_border_rounded,
+                                              iconColor: isFavorite
+                                                  ? AppColors.warmOrange
+                                                  : AppColors.white,
+                                              onTap: () {
+                                                context
+                                                    .read<FavoriteBloc>()
+                                                    .add(
+                                                      ToggleFavorite(
+                                                        _destination,
+                                                      ),
+                                                    );
+                                              },
+                                            ),
+                                            if (_isAdmin) ...[
+                                              const SizedBox(width: 10),
+                                              Material(
+                                                color: Colors.black
+                                                    .withValues(alpha: 0.32),
+                                                shape: const CircleBorder(),
+                                                child: PopupMenuButton<String>(
+                                                  icon: const Icon(
+                                                    Icons.more_vert,
+                                                    color: AppColors.white,
+                                                    size: 20,
+                                                  ),
+                                                  color: AppColors.white,
+                                                  elevation: 6,
+                                                  offset: const Offset(0, 44),
+                                                  shape: RoundedRectangleBorder(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                      14,
+                                                    ),
+                                                  ),
+                                                  onSelected: (value) {
+                                                    if (value == 'edit') {
+                                                      _onEditDestination();
+                                                    } else if (value ==
+                                                        'delete') {
+                                                      _onDeleteDestination();
+                                                    }
+                                                  },
+                                                  itemBuilder: (context) => [
+                                                    PopupMenuItem<String>(
+                                                      value: 'edit',
+                                                      child: Row(
+                                                        children: [
+                                                          const Icon(
+                                                            Icons.edit_outlined,
+                                                            size: 20,
+                                                            color: AppColors
+                                                                .forestGreen,
+                                                          ),
+                                                          const SizedBox(
+                                                            width: 10,
+                                                          ),
+                                                          Text(
+                                                            l10n.editDestination,
+                                                            style:
+                                                                const TextStyle(
+                                                              fontSize: 14,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w600,
+                                                              color: _textDark,
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                    const PopupMenuDivider(
+                                                      height: 1,
+                                                    ),
+                                                    PopupMenuItem<String>(
+                                                      value: 'delete',
+                                                      child: Row(
+                                                        children: [
+                                                          const Icon(
+                                                            Icons
+                                                                .delete_outline,
+                                                            size: 20,
+                                                            color:
+                                                                AppColors.error,
+                                                          ),
+                                                          const SizedBox(
+                                                            width: 10,
+                                                          ),
+                                                          Text(
+                                                            l10n.deleteDestination,
+                                                            style:
+                                                                const TextStyle(
+                                                              fontSize: 14,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w600,
+                                                              color: AppColors
+                                                                  .error,
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ],
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+
+                                  // Page Indicator Dots
+                                  Positioned(
+                                    left: 20,
+                                    bottom: 26,
+                                    child: Row(
+                                      children:
+                                          List.generate(totalPhotos, (idx) {
+                                        final isActive =
+                                            idx == _currentPhotoIndex;
+                                        return AnimatedContainer(
+                                          duration: const Duration(
+                                            milliseconds: 200,
+                                          ),
+                                          margin:
+                                              const EdgeInsets.only(right: 6),
+                                          width: isActive ? 18 : 6,
+                                          height: 6,
+                                          decoration: BoxDecoration(
+                                            color: isActive
+                                                ? AppColors.warmOrange
+                                                : AppColors.white
+                                                    .withValues(alpha: 0.65),
+                                            borderRadius:
+                                                BorderRadius.circular(999),
+                                          ),
+                                        );
+                                      }),
+                                    ),
+                                  ),
+
+                                  // Photo Counter Pill
+                                  Positioned(
+                                    right: 16,
+                                    bottom: 24,
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 4,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.forestGreen
+                                            .withValues(alpha: 0.85),
+                                        borderRadius:
+                                            BorderRadius.circular(999),
+                                      ),
+                                      child: Text(
+                                        '${_currentPhotoIndex + 1}/$totalPhotos',
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.white,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            // Rounded Content Sheet on pageBackground
+                            Transform.translate(
+                              offset: const Offset(0, -16),
+                              child: Container(
+                                width: double.infinity,
+                                decoration: const BoxDecoration(
+                                  color: AppColors.pageBackground,
+                                  borderRadius: BorderRadius.vertical(
+                                    top: Radius.circular(24),
                                   ),
                                 ),
-                                Text(
-                                  _isLiveTracking
-                                      ? l10n.remainingDistance(
-                                          activeRoute.formattedDistance,
-                                        )
-                                      : l10n.tapBadgeToSwitchRoute,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 10.5,
-                                    color: _isLiveTracking
-                                        ? Colors.white70
-                                        : Colors.black54,
-                                  ),
+                                padding:
+                                    const EdgeInsets.fromLTRB(18, 22, 18, 16),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    // Title + Price Badge
+                                    Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Expanded(
+                                          child: Text(
+                                            destName,
+                                            style: const TextStyle(
+                                              fontSize: 24,
+                                              fontWeight: FontWeight.w800,
+                                              color: _textDark,
+                                              letterSpacing: -0.5,
+                                              height: 1.2,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 10),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 12,
+                                            vertical: 6,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: _destination.ticketPrice > 0
+                                                ? AppColors.warmOrange
+                                                : AppColors.leafGreen,
+                                            borderRadius:
+                                                BorderRadius.circular(999),
+                                          ),
+                                          child: Text(
+                                            priceBadgeText,
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w700,
+                                              color: AppColors.white,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 8),
+
+                                    // Location + Rating + Category Chip
+                                    Wrap(
+                                      crossAxisAlignment:
+                                          WrapCrossAlignment.center,
+                                      spacing: 6,
+                                      runSpacing: 6,
+                                      children: [
+                                        const Icon(
+                                          Icons.location_on_outlined,
+                                          size: 16,
+                                          color: AppColors.forestGreen,
+                                        ),
+                                        Text(
+                                          '${_destination.city}, ${_destination.country}',
+                                          style: const TextStyle(
+                                            fontSize: 13,
+                                            color: _textMuted,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 4),
+                                        const Icon(
+                                          Icons.star_rounded,
+                                          size: 17,
+                                          color: AppColors.warmOrange,
+                                        ),
+                                        Text(
+                                          '${_destination.ratingAvg.toStringAsFixed(1)} (${_destination.reviewCount})',
+                                          style: const TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w700,
+                                            color: _textDark,
+                                          ),
+                                        ),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 9,
+                                            vertical: 3,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.leafGreen
+                                                .withValues(alpha: 0.16),
+                                            borderRadius:
+                                                BorderRadius.circular(999),
+                                          ),
+                                          child: Text(
+                                            categoryLabel,
+                                            style: const TextStyle(
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.w700,
+                                              color: AppColors.forestGreen,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 22),
+
+                                    // Section: Informasi & Fasilitas (2x2 Grid)
+                                    const Text(
+                                      'Informasi & Fasilitas',
+                                      style: TextStyle(
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.w800,
+                                        color: _textDark,
+                                        letterSpacing: -0.3,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 12),
+
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: _FacilityCard(
+                                            icon: Icons.access_time_rounded,
+                                            title: 'Jam Operasional',
+                                            subtitle: openingStatus,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                          child: _FacilityCard(
+                                            icon: Icons.category_outlined,
+                                            title: 'Kategori Wisata',
+                                            subtitle: categoryLabel,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: _FacilityCard(
+                                            icon: Icons.mosque_outlined,
+                                            title: l10n.facilityPrayerRoom,
+                                            subtitle:
+                                                'Tersedia area ibadah untuk pengunjung muslim',
+                                          ),
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                          child: _FacilityCard(
+                                            icon: Icons.local_parking_outlined,
+                                            title: l10n.facilityParkingArea,
+                                            subtitle:
+                                                '${l10n.facilityRestaurant} & area parkir tersedia',
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 22),
+
+                                    // Section: Tentang / Deskripsi
+                                    Text(
+                                      l10n.aboutSectionTitle,
+                                      style: const TextStyle(
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.w800,
+                                        color: _textDark,
+                                        letterSpacing: -0.3,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      descriptionText != null &&
+                                              descriptionText.isNotEmpty
+                                          ? descriptionText
+                                          : l10n.noDestinationDescription,
+                                      maxLines: _isAboutExpanded ? null : 3,
+                                      overflow: _isAboutExpanded
+                                          ? TextOverflow.visible
+                                          : TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                        color: _textMuted,
+                                        height: 1.45,
+                                      ),
+                                    ),
+                                    if (descriptionText != null &&
+                                        descriptionText.length > 110) ...[
+                                      const SizedBox(height: 4),
+                                      GestureDetector(
+                                        onTap: () {
+                                          setState(
+                                            () => _isAboutExpanded =
+                                                !_isAboutExpanded,
+                                          );
+                                        },
+                                        child: Text(
+                                          _isAboutExpanded
+                                              ? l10n.showLess
+                                              : l10n.readMore,
+                                          style: const TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.forestGreen,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                    const SizedBox(height: 22),
+
+                                    // Rating Card
+                                    RatingSectionCard(
+                                      target: RatingTarget.destination,
+                                      targetId: _destination.id,
+                                      itemName: destName,
+                                      initialRatingAvg: _destination.ratingAvg,
+                                      initialReviewCount:
+                                          _destination.reviewCount,
+                                      onRatingUpdated: (_) {
+                                        context.read<DestinationBloc>().add(
+                                              FetchDestinationById(
+                                                _destination.id,
+                                              ),
+                                            );
+                                      },
+                                    ),
+                                    const SizedBox(height: 16),
+
+                                    // Route / Location Card
+                                    Material(
+                                      color: AppColors.white,
+                                      borderRadius: BorderRadius.circular(18),
+                                      child: InkWell(
+                                        borderRadius: BorderRadius.circular(18),
+                                        onTap: () =>
+                                            _openDirectionsPage(context, lang),
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(14),
+                                          child: Row(
+                                            children: [
+                                              Container(
+                                                width: 42,
+                                                height: 42,
+                                                decoration: BoxDecoration(
+                                                  color: AppColors.leafGreen
+                                                      .withValues(alpha: 0.16),
+                                                  shape: BoxShape.circle,
+                                                ),
+                                                child: const Icon(
+                                                  Icons.location_on_outlined,
+                                                  size: 21,
+                                                  color: AppColors.forestGreen,
+                                                ),
+                                              ),
+                                              const SizedBox(width: 12),
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    Text(
+                                                      '${_destination.city}, ${_destination.country}',
+                                                      maxLines: 1,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      style: const TextStyle(
+                                                        fontSize: 13,
+                                                        fontWeight:
+                                                            FontWeight.w600,
+                                                        color: _textMuted,
+                                                      ),
+                                                    ),
+                                                    const SizedBox(height: 2),
+                                                    Text(
+                                                      l10n.viewRouteOnMap,
+                                                      style: const TextStyle(
+                                                        fontSize: 13.5,
+                                                        fontWeight:
+                                                            FontWeight.w700,
+                                                        color: _textDark,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                              const Icon(
+                                                Icons.chevron_right_rounded,
+                                                color: AppColors.forestGreen,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ],
+                              ),
                             ),
-                          ),
-                          IconButton(
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(),
-                            icon: Icon(
-                              Icons.close,
-                              size: 18,
-                              color: _isLiveTracking
-                                  ? Colors.white
-                                  : Colors.black54,
-                            ),
-                            onPressed: _stopTracking,
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
-                  ),
 
-                if (_routes.isNotEmpty)
-                  Positioned(
-                    right: 16,
-                    bottom: MediaQuery.of(context).size.height * 0.46,
-                    child: FloatingActionButton.small(
-                      heroTag: 'recenter_route_btn',
-                      tooltip: l10n.centerRouteTooltip,
-                      backgroundColor: Colors.white,
-                      onPressed: _fitMapToRouteBounds,
-                      child: const Icon(
-                        Icons.center_focus_strong,
-                        color: AppColors.darkRed,
+                    // Sticky Bottom CTA Button (Get Directions)
+                    Container(
+                      padding: EdgeInsets.fromLTRB(
+                        18,
+                        10,
+                        18,
+                        MediaQuery.of(context).padding.bottom + 14,
+                      ),
+                      color: AppColors.pageBackground,
+                      child: PrimaryButton(
+                        text: l10n.getDirections,
+                        icon: Icons.directions_outlined,
+                        backgroundColor: AppColors.forestGreen,
+                        textColor: AppColors.white,
+                        borderRadius: 999,
+                        onPressed: () => _openDirectionsPage(context, lang),
                       ),
                     ),
-                  ),
-
-                DraggableScrollableSheet(
-                  initialChildSize: 0.42,
-                  minChildSize: 0.25,
-                  maxChildSize: 0.85,
-                  builder: (context, scrollController) {
-                    return ScrollableInfo(
-                      scrollController: scrollController,
-                      category: _destination.destinationType,
-                      title: _destination.nameId ?? _destination.nameAr,
-                      timeStatus: (_destination.openingHours['status'] ?? '')
-                              .toString()
-                              .trim()
-                              .isNotEmpty
-                          ? _destination.openingHours['status'].toString()
-                          : l10n.openNowStatus,
-                      description: (_destination.descriptionId ?? '')
-                              .trim()
-                              .isNotEmpty
-                          ? _destination.descriptionId!
-                          : l10n.noDestinationDescription,
-                      rating: _destination.ratingAvg,
-                      features: [
-                        l10n.facilityPrayerRoom,
-                        l10n.facilityRestaurant,
-                        l10n.facilityParkingArea,
-                      ],
-                      actionButtonText: _actionButtonLabel(l10n),
-                      imageUrl: _destination.primaryImageUrl,
-                      imageUrls: _destination.galleryImageUrls,
-                      onActionPressed: _handleActionButton,
-                    );
-                  },
+                  ],
                 ),
 
                 if (isDeleting)
                   Container(
                     color: Colors.black45,
                     child: const Center(
-                      child: CircularProgressIndicator(color: Colors.white),
+                      child: CircularProgressIndicator(
+                        color: AppColors.warmOrange,
+                      ),
                     ),
                   ),
               ],
@@ -753,101 +911,606 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
   }
 }
 
-class _RouteCalloutBadge extends StatelessWidget {
-  final String durationText;
-  final String distanceText;
-  final bool isSelected;
+/// Halaman Peta & Petunjuk Arah Destinasi (identik dengan _HotelOsmDirectionsPage)
+class _DestinationOsmDirectionsPage extends StatefulWidget {
+  final LatLng destination;
+  final String destinationTitle;
+  final String destinationSubtitle;
 
-  const _RouteCalloutBadge({
-    required this.durationText,
-    required this.distanceText,
-    required this.isSelected,
+  const _DestinationOsmDirectionsPage({
+    required this.destination,
+    required this.destinationTitle,
+    required this.destinationSubtitle,
   });
 
   @override
-  Widget build(BuildContext context) {
-    final bgColor = isSelected ? const Color(0xFF1D1CE5) : Colors.white;
-    final primaryTextColor = isSelected ? Colors.white : Colors.black87;
-    final secondaryTextColor = isSelected ? Colors.white70 : Colors.black54;
+  State<_DestinationOsmDirectionsPage> createState() =>
+      _DestinationOsmDirectionsPageState();
+}
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-          decoration: BoxDecoration(
-            color: bgColor,
-            borderRadius: BorderRadius.circular(8),
-            border: isSelected
-                ? null
-                : Border.all(color: Colors.black12, width: 1),
-            boxShadow: const [
-              BoxShadow(
-                color: Colors.black26,
-                blurRadius: 4,
-                offset: Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
+class _DestinationOsmDirectionsPageState
+    extends State<_DestinationOsmDirectionsPage> {
+  static const Color _primaryGreen = Color(0xFF1F3A2E);
+  static const Color _altRouteColor = Color(0xFF90A4AE);
+  static const Color _textDark = Color(0xFF161B18);
+  static const Color _textMuted = Color(0xFF6B726E);
+
+  final MapController _mapController = MapController();
+
+  LatLng? _origin;
+  List<OsmRouteOption> _routes = const [];
+  int _selectedRouteIndex = 0;
+  bool _isLoadingRoute = true;
+  String? _routeError;
+
+  @override
+  void initState() {
+    super.initState();
+    _initOriginAndFetchRoutes();
+  }
+
+  @override
+  void dispose() {
+    _mapController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _initOriginAndFetchRoutes() async {
+    setState(() {
+      _isLoadingRoute = true;
+      _routeError = null;
+    });
+
+    try {
+      final mapsBloc = context.read<MapsBloc>();
+      final currentState = mapsBloc.state;
+
+      if (currentState is MapsLoadSuccess) {
+        await _fetchOsmRoutes(currentState.userLocation);
+        return;
+      }
+
+      mapsBloc.add(const LoadMapsData());
+      final resolvedState = await mapsBloc.stream
+          .firstWhere((s) => s is MapsLoadSuccess || s is MapsLoadFailure)
+          .timeout(const Duration(seconds: 10));
+
+      if (!mounted) return;
+      if (resolvedState is MapsLoadSuccess) {
+        await _fetchOsmRoutes(resolvedState.userLocation);
+        return;
+      }
+    } catch (_) {
+      // Fallback ke Geolocator langsung jika MapsBloc belum siap / timeout
+    }
+
+    await _fallbackGeolocatorAndFetch();
+  }
+
+  Future<void> _fallbackGeolocatorAndFetch() async {
+    try {
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        if (!mounted) return;
+        final l10n = AppLocalizations.of(context)!;
+        setState(() {
+          _isLoadingRoute = false;
+          _routeError = l10n.gpsServiceDisabled;
+        });
+        return;
+      }
+
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
+        if (!mounted) return;
+        final l10n = AppLocalizations.of(context)!;
+        setState(() {
+          _isLoadingRoute = false;
+          _routeError = l10n.locationPermissionDenied;
+        });
+        return;
+      }
+
+      final pos = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+      );
+      if (!mounted) return;
+      await _fetchOsmRoutes(LatLng(pos.latitude, pos.longitude));
+    } catch (_) {
+      if (!mounted) return;
+      final l10n = AppLocalizations.of(context)!;
+      setState(() {
+        _isLoadingRoute = false;
+        _routeError = l10n.currentLocationError;
+      });
+    }
+  }
+
+  Future<void> _fetchOsmRoutes(LatLng origin) async {
+    try {
+      final routes = await OsmRoutingService.getRoutes(
+        origin: origin,
+        destination: widget.destination,
+      );
+
+      if (!mounted) return;
+      setState(() {
+        _origin = origin;
+        _routes = routes;
+        _selectedRouteIndex = 0;
+        _isLoadingRoute = false;
+      });
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _fitCameraToRoute();
+      });
+    } catch (e) {
+      if (!mounted) return;
+      final l10n = AppLocalizations.of(context)!;
+      setState(() {
+        _origin = origin;
+        _isLoadingRoute = false;
+        _routeError = l10n.osmRouteLoadError(e.toString());
+      });
+    }
+  }
+
+  void _fitCameraToRoute() {
+    final points = <LatLng>[
+      if (_origin != null) _origin!,
+      widget.destination,
+      if (_routes.isNotEmpty) ..._routes[_selectedRouteIndex].points,
+    ];
+    if (points.length < 2) return;
+
+    final bounds = LatLngBounds.fromPoints(points);
+    _mapController.fitCamera(
+      CameraFit.bounds(
+        bounds: bounds,
+        padding: const EdgeInsets.fromLTRB(48, 110, 48, 220),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final activeRoute =
+        _routes.isNotEmpty ? _routes[_selectedRouteIndex] : null;
+
+    return Scaffold(
+      body: Stack(
+        children: [
+          FlutterMap(
+            mapController: _mapController,
+            options: MapOptions(
+              initialCenter: widget.destination,
+              initialZoom: 15,
+            ),
             children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.directions_car,
-                    size: 13,
-                    color: primaryTextColor,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    durationText,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: primaryTextColor,
+              TileLayer(
+                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                userAgentPackageName: 'com.arabictour.app',
+              ),
+              if (_routes.isNotEmpty)
+                PolylineLayer(
+                  polylines: [
+                    for (int i = 0; i < _routes.length; i++)
+                      if (i != _selectedRouteIndex)
+                        Polyline(
+                          points: _routes[i].points,
+                          strokeWidth: 4.5,
+                          color: _altRouteColor,
+                        ),
+                    Polyline(
+                      points: _routes[_selectedRouteIndex].points,
+                      strokeWidth: 6.0,
+                      color: _primaryGreen,
+                    ),
+                  ],
+                ),
+              MarkerLayer(
+                markers: [
+                  if (_origin != null)
+                    Marker(
+                      point: _origin!,
+                      width: 38,
+                      height: 38,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Colors.blue.shade600,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 3),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.2),
+                              blurRadius: 6,
+                            ),
+                          ],
+                        ),
+                        child: const Icon(
+                          Icons.my_location,
+                          color: Colors.white,
+                          size: 18,
+                        ),
+                      ),
+                    ),
+                  Marker(
+                    point: widget.destination,
+                    width: 44,
+                    height: 44,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: _primaryGreen,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 3),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.25),
+                            blurRadius: 8,
+                          ),
+                        ],
+                      ),
+                      child: const Icon(
+                        Icons.place_rounded,
+                        color: Colors.white,
+                        size: 20,
+                      ),
                     ),
                   ),
                 ],
               ),
-              Text(
-                distanceText,
-                style: TextStyle(
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w500,
-                  color: secondaryTextColor,
-                ),
-              ),
             ],
           ),
-        ),
-        CustomPaint(
-          size: const Size(10, 6),
-          painter: _TrianglePointerPainter(color: bgColor),
-        ),
-      ],
+
+          // Top Back + Destination Title Bar
+          Positioned(
+            top: MediaQuery.of(context).padding.top + 10,
+            left: 16,
+            right: 16,
+            child: Row(
+              children: [
+                Material(
+                  color: Colors.white,
+                  shape: const CircleBorder(),
+                  elevation: 2,
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: () => Navigator.of(context).pop(),
+                    child: const SizedBox(
+                      width: 42,
+                      height: 42,
+                      child: Icon(Icons.arrow_back, color: _textDark, size: 20),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.08),
+                          blurRadius: 10,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          widget.destinationTitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800,
+                            color: _textDark,
+                          ),
+                        ),
+                        if (widget.destinationSubtitle.isNotEmpty)
+                          Text(
+                            widget.destinationSubtitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              color: _textMuted,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // Bottom Route Summary Card
+          Positioned(
+            left: 16,
+            right: 16,
+            bottom: MediaQuery.of(context).padding.bottom + 16,
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.12),
+                    blurRadius: 14,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: _isLoadingRoute
+                  ? Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            color: _primaryGreen,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          l10n.findingBestRoute,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: _textDark,
+                          ),
+                        ),
+                      ],
+                    )
+                  : _routeError != null
+                      ? Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              _routeError!,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: _textDark,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: _primaryGreen,
+                                foregroundColor: Colors.white,
+                              ),
+                              onPressed: _initOriginAndFetchRoutes,
+                              child: Text(l10n.retry),
+                            ),
+                          ],
+                        )
+                      : Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (activeRoute != null)
+                              Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(10),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFE7EFE9),
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: const Icon(
+                                      Icons.directions_car_filled_rounded,
+                                      color: _primaryGreen,
+                                      size: 22,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          activeRoute.formattedDuration,
+                                          style: const TextStyle(
+                                            fontSize: 18,
+                                            fontWeight: FontWeight.w800,
+                                            color: _textDark,
+                                          ),
+                                        ),
+                                        Text(
+                                          l10n.distanceLabel(
+                                            activeRoute.formattedDistance,
+                                          ),
+                                          style: const TextStyle(
+                                            fontSize: 13,
+                                            color: _textMuted,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  IconButton(
+                                    tooltip: l10n.centerRouteTooltip,
+                                    onPressed: _fitCameraToRoute,
+                                    icon: const Icon(
+                                      Icons.center_focus_strong_rounded,
+                                      color: _primaryGreen,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            if (_routes.length > 1) ...[
+                              const SizedBox(height: 12),
+                              SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: Row(
+                                  children: List.generate(_routes.length, (i) {
+                                    final route = _routes[i];
+                                    final selected = i == _selectedRouteIndex;
+                                    return Padding(
+                                      padding: const EdgeInsets.only(right: 8),
+                                      child: ChoiceChip(
+                                        selected: selected,
+                                        showCheckmark: false,
+                                        selectedColor: _primaryGreen,
+                                        backgroundColor:
+                                            const Color(0xFFF2F4F2),
+                                        label: Text(
+                                          l10n.routeOptionLabel(
+                                            i + 1,
+                                            route.formattedDuration,
+                                            route.formattedDistance,
+                                          ),
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
+                                            color: selected
+                                                ? Colors.white
+                                                : _textDark,
+                                          ),
+                                        ),
+                                        onSelected: (_) {
+                                          setState(
+                                            () => _selectedRouteIndex = i,
+                                          );
+                                          _fitCameraToRoute();
+                                        },
+                                      ),
+                                    );
+                                  }),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
 
-class _TrianglePointerPainter extends CustomPainter {
-  final Color color;
-  const _TrianglePointerPainter({required this.color});
+class _CircleOverlayButton extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback onTap;
+  final Color iconColor;
+
+  const _CircleOverlayButton({
+    required this.icon,
+    required this.onTap,
+    this.iconColor = AppColors.white,
+  });
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = color;
-    final path = Path()
-      ..moveTo(0, 0)
-      ..lineTo(size.width / 2, size.height)
-      ..lineTo(size.width, 0)
-      ..close();
-    canvas.drawPath(path, paint);
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.black.withValues(alpha: 0.32),
+      shape: const CircleBorder(),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onTap,
+        child: SizedBox(
+          width: 40,
+          height: 40,
+          child: Icon(icon, color: iconColor, size: 20),
+        ),
+      ),
+    );
   }
+}
+
+class _HeroFallbackBanner extends StatelessWidget {
+  const _HeroFallbackBanner();
 
   @override
-  bool shouldRepaint(covariant _TrianglePointerPainter oldDelegate) =>
-      oldDelegate.color != color;
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      height: 310,
+      color: AppColors.forestGreen,
+      alignment: Alignment.center,
+      child: const Icon(
+        Icons.landscape_rounded,
+        size: 64,
+        color: Colors.white54,
+      ),
+    );
+  }
+}
+
+class _FacilityCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+
+  const _FacilityCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: AppColors.leafGreen.withValues(alpha: 0.16),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, size: 18, color: AppColors.forestGreen),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w800,
+              color: AppColors.landingInk,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            subtitle,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 12,
+              color: AppColors.mutedText,
+              height: 1.35,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
