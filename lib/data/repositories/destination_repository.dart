@@ -52,9 +52,10 @@ class DestinationRepository {
       final response = await query
           .order('is_featured', ascending: false)
           .order('rating_avg', ascending: false)
+          .order('id', ascending: true)
           .range(from, to);
       developer.log(
-        'Berhasil mengambil semua destinasi',
+        'Berhasil mengambil semua destinasi (page: $page)',
         name: 'DestinationRepository',
       );
       return (response as List)
@@ -114,7 +115,7 @@ class DestinationRepository {
     if (e is PostgrestException) return 'Database (${e.code}): ${e.message}';
     return e.toString();
   }
-  
+
   Future<String> _uploadAndSaveMedia({
     required String destinationId,
     required File imageFile,

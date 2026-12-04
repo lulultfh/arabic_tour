@@ -1,4 +1,3 @@
-import 'package:arabic_tour/bloc/destination/destination_event.dart';
 import 'package:arabic_tour/data/models/destination_model.dart';
 import 'package:equatable/equatable.dart';
 
@@ -15,27 +14,36 @@ class DestinationsLoaded extends DestinationState {
   final List<DestinationModel> destinations;
   final bool hasReachedMax;
   final int currentPage;
+  final bool isLoadingMore;
 
   DestinationsLoaded({
     required this.destinations,
     this.hasReachedMax = false,
-    this.currentPage = 1
+    this.currentPage = 1,
+    this.isLoadingMore = false,
   });
 
   DestinationsLoaded copyWith({
     List<DestinationModel>? destinations,
     bool? hasReachedMax,
     int? currentPage,
+    bool? isLoadingMore,
   }) {
     return DestinationsLoaded(
       destinations: destinations ?? this.destinations,
       hasReachedMax: hasReachedMax ?? this.hasReachedMax,
       currentPage: currentPage ?? this.currentPage,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
     );
   }
 
   @override
-  List<Object?> get props => [destinations, hasReachedMax, currentPage];
+  List<Object?> get props => [
+        destinations,
+        hasReachedMax,
+        currentPage,
+        isLoadingMore,
+      ];
 }
 
 class DestinationLoaded extends DestinationState {
@@ -60,20 +68,4 @@ class DestinationError extends DestinationState {
 
   @override
   List<Object?> get props => [error];
-}
-
-class FetchFeaturedDestinations extends DestinationEvent {
-  const FetchFeaturedDestinations();
-}
-
-class FetchDestinationsByCity extends DestinationEvent {
-  final String city;
-
-  const FetchDestinationsByCity(this.city);
-}
-
-class FetchDestinationsByType extends DestinationEvent {
-  final String destinationType;
-
-  const FetchDestinationsByType(this.destinationType);
 }
