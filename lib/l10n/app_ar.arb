@@ -299,7 +299,7 @@
   "destinationName": "اسم الوجهة",
   "describeDestinationHint": "صف ما يميز هذه الوجهة...",
   "typeGeneralDestination": "وجهة عامة",
-  "typeAttraction": "معلم سياحي",
+  "typeAttraction": "مرشد سياحي",
   "typeCultural": "ثقافة وتاريخ",
   "typeNature": "طبيعة",
   "typeReligious": "ديني",
@@ -496,6 +496,7 @@
   "roleAdmin": "مشرف",
   "guestName": "زائر",
   "guestProfileDesc": "سجّل الدخول لحفظ المفضلة وإدارة ملفك الشخصي.",
+  "guestAccessPrompt": "سجّل الدخول لعرض تفاصيل الوجهات واستخدام ميزات مثل المفضلة.",
   "deleteContactTitle": "حذف جهة الاتصال؟",
   "confirmDeleteContactContent": "سيتم حذف {name} ({phone}).",
   "@confirmDeleteContactContent": {

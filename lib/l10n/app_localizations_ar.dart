@@ -714,7 +714,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get typeGeneralDestination => 'وجهة عامة';
 
   @override
-  String get typeAttraction => 'معلم سياحي';
+  String get typeAttraction => 'مرشد سياحي';
 
   @override
   String get typeCultural => 'ثقافة وتاريخ';
@@ -1118,6 +1118,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get guestProfileDesc => 'سجّل الدخول لحفظ المفضلة وإدارة ملفك الشخصي.';
+
+  @override
+  String get guestAccessPrompt =>
+      'سجّل الدخول لعرض تفاصيل الوجهات واستخدام ميزات مثل المفضلة.';
 
   @override
   String get personalInfo => 'Informasi Pribadi';

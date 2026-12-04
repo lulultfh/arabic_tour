@@ -497,6 +497,7 @@
   "roleAdmin": "Admin",
   "guestName": "Tamu",
   "guestProfileDesc": "Sign in to save favorites and manage your profile.",
+  "guestAccessPrompt": "Sign in to view destination details and use features like favorites.",
   "personalInfo": "Personal Information",
   "contactInfo": " Contact",
   "emailCannotChange": "Email cannot be changed",

@@ -9,12 +9,14 @@ class FeaturedDestinationCard extends StatelessWidget {
   final DestinationModel destination;
   final String title;
   final VoidCallback onTap;
+  final VoidCallback? onFavoriteTap;
 
   const FeaturedDestinationCard({
     super.key,
     required this.destination,
     required this.title,
     required this.onTap,
+    this.onFavoriteTap,
   });
 
   String get _priceLabel {
@@ -76,11 +78,13 @@ class FeaturedDestinationCard extends StatelessWidget {
                     top: 8,
                     right: 8,
                     child: GestureDetector(
-                      onTap: () {
-                        context.read<FavoriteBloc>().add(
-                          ToggleFavorite(destination),
-                        );
-                      },
+                      onTap:
+                          onFavoriteTap ??
+                          () {
+                            context.read<FavoriteBloc>().add(
+                              ToggleFavorite(destination),
+                            );
+                          },
                       child: Container(
                         width: 32,
                         height: 32,

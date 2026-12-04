@@ -2152,6 +2152,12 @@ abstract class AppLocalizations {
   /// **'Masuk untuk menyimpan favorit dan mengelola profilmu.'**
   String get guestProfileDesc;
 
+  /// No description provided for @guestAccessPrompt.
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk untuk melihat detail destinasi dan menggunakan fitur favorit.'**
+  String get guestAccessPrompt;
+
   /// No description provided for @personalInfo.
   ///
   /// In id, this message translates to:

@@ -1126,6 +1126,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sign in to save favorites and manage your profile.';
 
   @override
+  String get guestAccessPrompt =>
+      'Sign in to view destination details and use features like favorites.';
+
+  @override
   String get personalInfo => 'Personal Information';
 
   @override

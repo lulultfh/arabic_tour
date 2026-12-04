@@ -8,6 +8,7 @@ import 'package:arabic_tour/data/models/hotel_model.dart';
 import 'package:arabic_tour/data/models/restaurant_model.dart';
 import 'package:arabic_tour/data/models/user_model.dart';
 import 'package:arabic_tour/data/repositories/user_repository.dart';
+import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:arabic_tour/ui/dashboard_page.dart';
 import 'package:arabic_tour/ui/destination/destination_detail_page.dart';
 import 'package:arabic_tour/ui/destination/destination_form_page.dart';
@@ -33,7 +34,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   final int initialIndex;
-  const MainNavigationScreen({super.key, this.initialIndex = 0});
+  final bool isGuest;
+
+  const MainNavigationScreen({
+    super.key,
+    this.initialIndex = 0,
+    this.isGuest = false,
+  });
 
   @override
   State<MainNavigationScreen> createState() => _MainNavigationScreenState();
@@ -51,6 +58,31 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     setState(() {
       showBottomBar = visible;
     });
+  }
+
+  Future<void> _showLoginPrompt() async {
+    final l10n = AppLocalizations.of(context)!;
+    final shouldLogin = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.loginTitle),
+        content: Text(l10n.guestAccessPrompt),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.cancelAction),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(l10n.signIn),
+          ),
+        ],
+      ),
+    );
+
+    if (shouldLogin == true && mounted) {
+      await Navigator.pushNamed(context, '/login');
+    }
   }
 
   void _openExplore({String? category, bool openSearch = false}) {
@@ -242,14 +274,15 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
   Widget _buildDashboard() {
     return DashboardPage(
-      onOpenExplore: _openExplore,
-      onOpenDestination: () => _openExplore(),
-      onOpenRestaurant: _openRestaurant,
-      onOpenHotels: _openHotels,
-      onOpenMasjid: _openMasjid,
-      onOpenPrayer: _openPrayer,
-      onOpenQibla: _openQibla,
-      onOpenHotelDetail: _openHotelDetail,
+      onRestrictedAction: widget.isGuest ? _showLoginPrompt : null,
+      onOpenExplore: widget.isGuest ? null : _openExplore,
+      onOpenDestination: widget.isGuest ? null : () => _openExplore(),
+      onOpenRestaurant: widget.isGuest ? null : _openRestaurant,
+      onOpenHotels: widget.isGuest ? null : _openHotels,
+      onOpenMasjid: widget.isGuest ? null : _openMasjid,
+      onOpenPrayer: widget.isGuest ? null : _openPrayer,
+      onOpenQibla: widget.isGuest ? null : _openQibla,
+      onOpenHotelDetail: widget.isGuest ? null : _openHotelDetail,
     );
   }
 
@@ -283,8 +316,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   void initState() {
     super.initState();
     bottomBarController = BottomBarController();
-    currentIndex = widget.initialIndex.clamp(0, 4).toInt();
-    loadUser();
+    currentIndex = widget.isGuest ? 0 : widget.initialIndex.clamp(0, 4).toInt();
+    if (widget.isGuest) {
+      isLoading = false;
+    } else {
+      loadUser();
+    }
   }
 
   @override
@@ -392,6 +429,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     return Expanded(
       child: InkWell(
         onTap: () {
+          if (widget.isGuest) {
+            if (index != 0) _showLoginPrompt();
+            return;
+          }
           if (currentIndex == index) return;
           setState(() => currentIndex = index);
         },
