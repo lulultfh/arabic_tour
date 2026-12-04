@@ -1,0 +1,539 @@
+{
+  "myProfile": "Profil Saya",
+  "editProfile": "Edit Profil",
+  "favourites": "Favorit",
+  "downloads": "Unduhan",
+  "subscription": "Langganan",
+  "manageSubscription": "Kelola paket langgananmu",
+  "preferences": "Preferensi",
+  "language": "Bahasa",
+  "location": "Lokasi",
+  "support": "Bantuan",
+  "helpFaq": "Pusat Bantuan & FAQ",
+  "aboutTerms": "Tentang Kami & Syarat Ketentuan",
+  "appData": "Data Aplikasi",
+  "clearCache": "Hapus Cache",
+  "clearHistory": "Hapus Riwayat",
+  "logout": "Keluar",
+  "fullName": "Nama Lengkap",
+  "enterYourName": "Masukkan nama Anda",
+  "nameRequired": "Nama tidak boleh kosong",
+  "phoneNumber": "Nomor Telepon",
+  "emailAddress": "Alamat E-mail",
+  "nationality": "Kewarganegaraan",
+  "selectNationality": "Pilih kewarganegaraan",
+  "nationalityRequired": "Silakan pilih kewarganegaraan",
+  "saveChanges": "Simpan Perubahan",
+  "profileUpdated": "Profil berhasil diperbarui!",
+  "changeProfilePicture": "Ubah Foto Profil",
+  "searchCountry": "Cari negara",
+  "aboutUsHeading": "Tentang Kami",
+  "aboutUsContent": "Selamat datang di Arabic Tour. Kami adalah aplikasi panduan wisata digital yang dirancang untuk menemani dan memudahkan perjalanan Anda dalam mengeksplorasi berbagai destinasi menarik dengan informasi yang akurat dan terpercaya. Melalui aplikasi ini, kami berkomitmen untuk memberikan pengalaman navigasi, layanan wisata, serta kemudahan akses informasi yang ramah pengguna bagi siapa saja yang ingin menikmati perjalanan wisata secara praktis dan menyenangkan.",
+  "termsHeading": "Syarat & Ketentuan",
+  "termsContent": "Dengan mengunduh, mendaftar, atau menggunakan aplikasi Arabic Tour, Anda dianggap telah membaca, memahami, dan menyetujui seluruh syarat dan ketentuan yang berlaku. Anda bertanggung jawab penuh atas kerahasiaan akun dan data pribadi Anda selama menggunakan layanan kami. Kami senantiasa berupaya menjaga keamanan informasi serta memberikan layanan terbaik, namun Arabic Tour tidak bertanggung jawab atas kendala di luar kendali wajar kami. Ketentuan ini dapat diperbarui sewaktu-waktu demi meningkatkan kenyamanan dan keamanan pengguna di dalam aplikasi.",
+  "chooseLanguage": "Pilih bahasa",
+  "continueLabel": "Lanjutkan",
+  "languageChangeLater": "Kamu bisa mengubahnya kapan saja di Pengaturan.",
+  "onboardingSkip": "Lewati",
+  "onboardingNext": "Berikutnya",
+  "onboardingDiscoverTitle": "Jelajahi Indonesia",
+  "onboardingDiscoverDesc": "Temukan destinasi populer, atraksi terdekat, dan favorit lokal dalam satu tempat.",
+  "onboardingHalalTitle": "Wisata Ramah Muslim",
+  "onboardingHalalDesc": "Temukan makanan halal, masjid, jadwal salat, dan arah kiblat di mana pun kamu berada.",
+  "onboardingStartTitle": "Mulai Perjalananmu",
+  "onboardingStartDesc": "Masuk untuk menyimpan favoritmu, atau jelajahi sebagai tamu.",
+  "continueWithGoogle": "Lanjutkan dengan Google",
+  "continueWithApple": "Lanjutkan dengan Apple",
+  "continueWithEmail": "Lanjutkan dengan Email",
+  "browseAsGuest": "Jelajahi sebagai Tamu",
+  "loginTitle": "Masuk ke akun Anda",
+  "loginSubtitle": "Masukkan email dan kata sandi untuk melanjutkan.",
+  "emailRequired": "Email tidak boleh kosong",
+  "invalidEmailFormat": "Format email tidak valid",
+  "password": "Kata sandi",
+  "passwordRequired": "Kata sandi tidak boleh kosong",
+  "passwordMinLength": "Kata sandi minimal 6 karakter",
+  "forgotPassword": "Lupa kata sandi?",
+  "noAccount": "Belum punya akun? ",
+  "signIn": "Masuk",
+  "signUp": "Daftar",
+  "loginSuccess": "Selamat datang kembali, {name}!",
+  "@loginSuccess": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "registerTitle": "Buat akun",
+  "registerSubtitle": "Bergabung untuk menyimpan destinasi favoritmu.",
+  "confirmPassword": "Konfirmasi kata sandi",
+  "confirmPasswordRequired": "Konfirmasi kata sandi tidak boleh kosong",
+  "passwordMismatch": "Kata sandi tidak cocok",
+  "alreadyHaveAccount": "Sudah punya akun? ",
+  "registrationSuccess": "Registrasi berhasil!",
+  "nameTooShort": "Nama minimal 2 karakter",
+  "invalidPhoneNumber": "Nomor telepon minimal 10 digit",
+  "errorHotelNotFound": "Hotel tidak ditemukan.",
+  "errorHotelLoadFailed": "Gagal memuat data hotel. Silakan coba lagi.",
+  "errorMenuLoadFailed": "Gagal memuat menu makanan hotel. Silakan coba lagi.",
+  "errorDestinationNotFound": "Destinasi tidak ditemukan.",
+  "errorDestinationLoadFailed": "Gagal memuat data destinasi. Silakan coba lagi.",
+  "errorUnauthorized": "Kamu tidak memiliki izin mengakses data ini.",
+  "errorDataUnavailable": "Data belum tersedia.",
+  "errorDataStructure": "Terjadi kesalahan pada struktur data.",
+  "errorInvalidLocation": "Data lokasi tidak valid.",
+  "errorNoInternet": "Tidak ada koneksi internet.",
+  "errorServerConnection": "Tidak dapat terhubung ke server.",
+  "errorConnectionTimeout": "Permintaan melebihi batas waktu. Silakan coba lagi.",
+  "errorDataFormat": "Format data tidak valid.",
+  "errorGeneric": "Terjadi kesalahan. Silakan coba lagi.",
+  "hotelsTitle": "Hotel",
+  "hotelsSubtitle": "Penginapan ramah Muslim di sekitarmu",
+  "searchHotelOrCity": "Cari hotel atau kota",
+  "hotelsAvailableCount": "{count} hotel tersedia",
+  "@hotelsAvailableCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "sortFeaturedFirst": "Unggulan dulu",
+  "sortHighestRating": "Rating tertinggi",
+  "sortNewestFirst": "Terbaru dulu",
+  "muslimFriendlyFilters": "Filter Ramah Muslim",
+  "reset": "Reset",
+  "applyFilters": "Terapkan Filter",
+  "halalBreakfast": "Sarapan halal",
+  "prayerRoom": "Ruang salat",
+  "familyRoom": "Keluarga",
+  "featuredBadge": "Unggulan",
+  "noHotelsFound": "Hotel tidak ditemukan",
+  "tryAdjustingSearchOrFilter": "Coba ubah kata kunci pencarian atau filter.",
+  "retry": "Coba Lagi",
+  "featuredDestinations": "Destinasi Unggulan",
+  "seeAll": "Lihat semua",
+  "noFeaturedDestinations": "Belum ada destinasi unggulan",
+  "nearbyFromYou": "Terdekat dari Kamu",
+  "quickMenuDestination": "Destinasi",
+  "quickMenuRestaurant": "Restoran",
+  "quickMenuHotels": "Hotel",
+  "quickMenuMasjid": "Masjid",
+  "quickMenuQibla": "Kiblat",
+
+  "hotelCoordinatesUnavailable": "Koordinat lokasi hotel belum tersedia untuk rute.",
+  "hotelShareCopied": "Info \"{name}\" disalin untuk dibagikan.",
+  "@hotelShareCopied": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "restaurantMenuTitle": "Menu restoran",
+  "hotelMenuEmpty": "Belum ada menu makanan hotel tersedia.",
+  "halalBreakfastMenuLabel": "Menu sarapan halal",
+  "muslimFriendlySectionTitle": "Ramah Muslim",
+  "certifiedHalalBuffetAvailable": "Tersedia prasmanan bersertifikat halal",
+  "halalBreakfastInfoUnavailable": "Info sarapan halal belum tersedia",
+  "familyRoomsTitle": "Kamar keluarga",
+  "connectingRoomsForFamilies": "Tersedia kamar terhubung untuk keluarga",
+  "familyRoomInfoUnavailable": "Info kamar keluarga belum tersedia",
+  "prayerFacilitiesTitle": "Fasilitas salat",
+  "prayerRoomAvailable": "Tersedia ruang salat",
+  "qiblaWithDegree": "Kiblat {deg}°",
+  "@qiblaWithDegree": {
+    "placeholders": {
+      "deg": { "type": "int" }
+    }
+  },
+  "qiblaDirectionTitle": "Arah kiblat",
+  "qiblaArrowInEveryRoom": "Penunjuk arah kiblat di setiap kamar",
+  "aboutSectionTitle": "Tentang",
+  "hotelDefaultDescription": "Hotel ramah Muslim dengan hidangan halal dan fasilitas keluarga yang nyaman.",
+  "showLess": "Tampilkan lebih sedikit",
+  "readMore": "Baca selengkapnya",
+  "viewRouteOnMap": "Lihat rute di peta",
+  "getDirections": "Petunjuk arah",
+  "currentLocationError": "Gagal mendapatkan lokasi Anda saat ini.",
+  "osmRouteLoadError": "Gagal memuat rute OSM: {error}",
+  "@osmRouteLoadError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "findingBestRoute": "Mencari rute terbaik...",
+  "distanceLabel": "Jarak {distance}",
+  "@distanceLabel": {
+    "placeholders": {
+      "distance": {}
+    }
+  },
+  "centerRouteTooltip": "Pusatkan rute",
+  "routeOptionLabel": "Rute {index} · {duration} ({distance})",
+  "@routeOptionLabel": {
+    "placeholders": {
+      "index": { "type": "int" },
+      "duration": {},
+      "distance": {}
+    }
+  },
+  "editHotel": "Edit hotel",
+  "addHotel": "Tambah hotel",
+  "save": "Simpan",
+  "saveHotel": "Simpan hotel",
+  "deleteHotel": "Hapus hotel",
+  "confirmDeleteHotel": "Hapus \"{name}\" secara permanen?",
+  "photos": "Foto",
+  "addPhoto": "Tambah foto",
+  "cover": "Sampul",
+  "photoCoverHint": "Foto pertama menjadi sampul. Ketuk foto untuk menjadikannya sampul.",
+  "details": "Detail",
+  "hotelName": "Nama hotel",
+  "requiredField": "Kolom ini wajib diisi",
+  "category": "Kategori",
+  "description": "Deskripsi",
+  "location": "Lokasi",
+  "pickLocationOnMap": "Pilih lokasi di peta",
+  "changeLocation": "Ubah lokasi ({lat}, {lng})",
+  "@changeLocation": {
+    "placeholders": {
+      "lat": {},
+      "lng": {}
+    }
+  },
+  "address": "Alamat",
+  "city": "Kota",
+  "province": "Provinsi",
+  "muslimFriendly": "Ramah Muslim",
+  "familyRoomSubtitle": "Tersedia kamar terhubung",
+  "halalBreakfastSubtitle": "Prasmanan bersertifikat halal",
+  "noteOptional": "Catatan (opsional)",
+  "prayerFacilities": "Fasilitas salat",
+  "qiblaDirection": "Arah kiblat (0–359°)",
+  "qiblaRangeError": "Masukkan 0–359",
+  "general": "Umum",
+  "pricePerNightIdr": "Harga per malam (IDR)",
+  "navigationUrl": "URL navigasi",
+  "featured": "Unggulan",
+  "featuredSubtitle": "Tampilkan di urutan teratas",
+  "active": "Aktif",
+  "activeSubtitle": "Terlihat oleh wisatawan",
+  "saveFailedWithError": "Gagal menyimpan: {error}",
+  "@saveFailedWithError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "manageHotels": "Kelola hotel",
+  "hidden": "Tersembunyi",
+  "editHotelSubtitle": "Foto, detail, lokasi, fasilitas",
+  "viewDetail": "Lihat detail",
+  "viewDetailSubtitle": "Lihat tampilan seperti wisatawan",
+  "hideFromTravelers": "Sembunyikan dari wisatawan",
+  "hideFromTravelersSubtitle": "Simpan data, hapus dari daftar",
+  "showToTravelers": "Tampilkan ke wisatawan",
+  "showToTravelersSubtitle": "Tampilkan kembali di daftar hotel",
+  "removeFromFeatured": "Hapus dari unggulan",
+  "removeFromFeaturedSubtitle": "Berhenti menampilkan di urutan teratas",
+  "setAsFeatured": "Jadikan unggulan",
+  "setAsFeaturedSubtitle": "Tampilkan di urutan teratas daftar",
+  "deleteHotelSubtitle": "Permanen. Item menu juga ikut terhapus.",
+  "filters": "Filter",
+  "distanceFromYou": "Jarak dari Anda",
+  "withinKm": "Dalam {km} km",
+  "@withinKm": {
+    "placeholders": {
+      "km": {}
+    }
+  },
+  "priceRange": "Rentang harga",
+  "facilities": "Fasilitas",
+  "category": "Kategori",
+  "showHotelsCount": "Tampilkan {count} hotel",
+  "@showHotelsCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "searchStreetOrDestination": "Cari nama jalan / destinasi...",
+  "gpsServiceDisabled": "Layanan GPS perangkat tidak aktif",
+  "failedGetGpsLocation": "Gagal mendapatkan lokasi GPS",
+  "locationNotFound": "Lokasi tidak ditemukan",
+  "failedSearchLocation": "Gagal mencari lokasi",
+  "fetchingAddressDetails": "Mengambil detail alamat...",
+  "tapMapToPinLocation": "Tap pada peta untuk menandai titik lokasi",
+  "useThisLocation": "Gunakan lokasi ini",
+  "whereDoYouWantToGo": "Mau pergi ke mana?",
+  "searchingLocation": "Mencari lokasi...",
+  "searchDestination": "Cari destinasi",
+  "destinationQueryNotFound": "Destinasi \"{query}\" tidak ditemukan.",
+  "@destinationQueryNotFound": {
+    "placeholders": {
+      "query": {}
+    }
+  },
+  "dataNotFound": "Data tidak ditemukan.",
+  "editDestination": "Edit Destinasi",
+  "addDestination": "Tambah Destinasi",
+  "destinationPhotos": "Foto Destinasi",
+  "chooseDestinationPhotos": "Pilih Foto Destinasi",
+  "pickMultiplePhotosHint": "Bisa memilih beberapa foto sekaligus (maks. {max})",
+  "@pickMultiplePhotosHint": {
+    "placeholders": {
+      "max": {}
+    }
+  },
+  "maxPhotosReached": "Maksimal {max} foto per destinasi",
+  "@maxPhotosReached": {
+    "placeholders": {
+      "max": {}
+    }
+  },
+  "photoCoverCounterHint": "{current}/{max} foto · Foto pertama menjadi sampul. Ketuk foto lain untuk menjadikannya sampul.",
+  "@photoCoverCounterHint": {
+    "placeholders": {
+      "current": {},
+      "max": {}
+    }
+  },
+  "minOneDestinationPhoto": "Tambahkan minimal 1 foto destinasi",
+  "confirmSaveChangesTitle": "Simpan Perubahan",
+  "confirmUpdateDestinationContent": "Apakah Anda yakin ingin mengubah data destinasi ini?",
+  "confirmYesUpdate": "Ya, Ubah",
+  "basicInformation": "Informasi Dasar",
+  "destinationName": "Nama Destinasi",
+  "describeDestinationHint": "Ceritakan daya tarik destinasi ini...",
+  "typeGeneralDestination": "Destinasi Umum",
+  "typeAttraction": "Wisata",
+  "typeCultural": "Budaya & Sejarah",
+  "typeNature": "Alam",
+  "typeReligious": "Religi",
+  "typeShopping": "Belanja",
+  "typeCulinary": "Kuliner",
+  "locationAndAddress": "Lokasi & Alamat",
+  "coordinatesSelected": "Titik Koordinat Dipilih",
+  "pickOnOpenStreetMap": "Pilih Titik Lokasi di OpenStreetMap",
+  "coordinatesLatLng": "Lat: {lat}, Lng: {lng}",
+  "@coordinatesLatLng": {
+    "placeholders": {
+      "lat": {},
+      "lng": {}
+    }
+  },
+  "tapMapToFillAddressHint": "Tap untuk menandai titik peta & isi alamat otomatis",
+  "streetAddressRequired": "Alamat jalan tidak boleh kosong",
+  "ticketsAndOpeningHours": "Tiket & Jam Buka",
+  "entranceTicketPriceIdr": "Harga Tiket Masuk (Rp)",
+  "ticketFreeHint": "0 (Kosongkan jika gratis)",
+  "openingHours": "Jam Operasional",
+  "hours24": "24 Jam",
+  "setHours": "Atur Jam",
+  "operationalDays": "Hari Operasional",
+  "everyDay": "Setiap Hari",
+  "mondayToSunday": "Senin - Minggu",
+  "mondayToFriday": "Senin - Jumat",
+  "saturdayToSunday": "Sabtu - Minggu",
+  "openTime": "Jam Buka",
+  "closeTime": "Jam Tutup",
+  "settings": "Pengaturan",
+  "showToUsers": "Tampilkan ke pengguna",
+  "hideTemporarilySubtitle": "Matikan untuk menyembunyikan destinasi sementara",
+  "featuredDestination": "Destinasi unggulan",
+  "deleteDestination": "Hapus Destinasi",
+  "confirmDeleteDestination": "Apakah Anda yakin ingin menghapus \"{name}\" secara permanen? Tindakan ini tidak dapat dibatalkan.",
+  "@confirmDeleteDestination": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "gpsServiceDisabled": "Aktifkan layanan GPS terlebih dahulu.",
+  "locationPermissionPermanentlyDenied": "Izin lokasi diblokir permanen. Aktifkan di pengaturan perangkat.",
+  "stopTracking": "Hentikan Tracking",
+  "startTracking": "Mulai Tracking",
+  "roadRoute": "Rute Jalan",
+  "removeFromFavorites": "Hapus dari favorit",
+  "saveToFavorites": "Simpan ke favorit",
+  "navigationActiveWithDuration": "Navigasi Aktif • {duration}",
+  "@navigationActiveWithDuration": {
+    "placeholders": {
+      "duration": {}
+    }
+  },
+  "estimatedDurationWithDistance": "Estimasi {duration} ({distance})",
+  "@estimatedDurationWithDistance": {
+    "placeholders": {
+      "duration": {},
+      "distance": {}
+    }
+  },
+  "remainingDistance": "Sisa jarak {distance}",
+  "@remainingDistance": {
+    "placeholders": {
+      "distance": {}
+    }
+  },
+  "tapBadgeToSwitchRoute": "Tap badge di peta untuk ganti rute",
+  "openNowStatus": "Buka Saat Ini",
+  "noDestinationDescription": "Belum ada deskripsi untuk destinasi ini.",
+  "facilityPrayerRoom": "Mushola",
+  "facilityRestaurant": "Restoran",
+  "facilityParkingArea": "Area Parkir",
+  "searchHalalRestaurant": "Cari restoran halal...",
+  "halalChip": "Halal",
+  "openNowChip": "Buka sekarang",
+  "nearestChip": "Terdekat",
+  "noMatchingRestaurants": "Belum ada restoran yang sesuai",
+  "editRestaurant": "Edit Restoran",
+  "addRestaurant": "Tambah Restoran",
+  "restaurantPhotos": "Foto Restoran",
+  "chooseRestaurantPhotos": "Pilih Foto Restoran",
+  "maxPhotosPerRestaurant": "Maksimal {max} foto per restoran",
+  "@maxPhotosPerRestaurant": {
+    "placeholders": {
+      "max": {}
+    }
+  },
+  "minOneRestaurantPhoto": "Tambahkan minimal 1 foto restoran",
+  "confirmUpdateRestaurantContent": "Apakah Anda yakin ingin mengubah data restoran ini?",
+  "restaurantName": "Nama Restoran",
+  "restaurantNameRequired": "Nama restoran tidak boleh kosong",
+  "halalStatus": "Status Halal",
+  "halalCertified": "Tersertifikasi Halal",
+  "halalSelfClaimed": "Klaim Halal",
+  "halalUnknown": "Belum Diketahui",
+  "halalCertificateNumberHint": "Nomor Sertifikat Halal MUI / BPJPH (Opsional)",
+  "describeRestaurantHint": "Ceritakan menu andalan & suasana restoran...",
+  "restaurantMenuListTitle": "Daftar Menu Restoran",
+  "menusAddedCount": "{count} Menu Ditambahkan",
+  "@menusAddedCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "addAndManageRestaurantMenu": "Tambah & Kelola Menu Restoran",
+  "tapToOpenMenuListHint": "Tap untuk membuka halaman daftar & pengisian menu",
+  "priceRangeAndOpeningHours": "Kisaran Harga & Jam Buka",
+  "priceCategoryPerPersonOptional": "Kategori Harga per Orang (Opsional)",
+  "priceTierBudget": "Terjangkau (< Rp 25rb)",
+  "priceTierMid": "Menengah (Rp 25rb–75rb)",
+  "priceTierUpper": "Atas (Rp 75rb–150rb)",
+  "priceTierLuxury": "Mewah (> Rp 150rb)",
+  "hideRestaurantTemporarilySubtitle": "Matikan untuk menyembunyikan restoran sementara",
+  "featuredRestaurant": "Restoran unggulan",
+  
+  "locationPermissionDenied": "Izin akses lokasi ditolak.",
+  "photoGalleryWithCount": "Galeri Foto ({count})",
+  "@photoGalleryWithCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "manageMenu": "Kelola Menu",
+  "viewAllMenu": "Lihat Semua Menu",
+  "noMenuForRestaurant": "Belum ada daftar menu untuk restoran ini.",
+  "manageAllMenuWithCount": "Kelola Semua Menu ({count})",
+  "@manageAllMenuWithCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "viewAllMenuWithCount": "Lihat Semua Menu ({count})",
+  "@viewAllMenuWithCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "freePrice": "Gratis",
+  "menuAvailable": "Tersedia",
+  "menuSoldOut": "Habis",
+  "restaurantOpenShort": "Buka",
+  "restaurantClosedShort": "Tutup",
+  "defaultMenuDescription": "Menu pilihan dari {restaurantName}.",
+  "@defaultMenuDescription": {
+    "placeholders": {
+      "restaurantName": {}
+    }
+  },
+  "servedAtRestaurant": "Disajikan di {restaurantName}",
+  "@servedAtRestaurant": {
+    "placeholders": {
+      "restaurantName": {}
+    }
+  },
+  "portionTimesPrice": "{count} porsi × {price}",
+  "@portionTimesPrice": {
+    "placeholders": {
+      "count": {},
+      "price": {}
+    }
+  },
+  "viewRestaurant": "Lihat Restoran",
+  "editMenu": "Edit Menu",
+  "addMenu": "Tambah Menu",
+  "addMenuPhotoOptional": "Tambah Foto Menu (Opsional)",
+  "menuCategory": "Kategori Menu",
+  "menuCategoryFood": "Makanan",
+  "menuCategoryDrink": "Minuman",
+  "menuCategorySnack": "Snack",
+  "menuNameHint": "Nama Menu (contoh: Nasi Kebuli Kambing)",
+  "menuNameRequired": "Nama menu wajib diisi",
+  "menuPriceHint": "Harga Menu (contoh: 35.000)",
+  "menuPriceRequired": "Harga menu wajib diisi",
+  "menuShortDescOptionalHint": "Deskripsi singkat menu (Opsional)",
+  "saveMenu": "Simpan Menu",
+  "menuListTitle": "Daftar Menu",
+  "menuListUpdated": "Daftar menu berhasil diperbarui",
+  "searchMenuHint": "Cari nama menu...",
+  "filterCategoryTooltip": "Filter Kategori",
+  "menuNotFound": "Menu tidak ditemukan",
+  "emptyMenuAdminHint": "Tekan tombol + untuk menambah menu atau ubah filter pencarian.",
+  "deleteMenuTitle": "Hapus Menu",
+  "confirmDeleteMenuContent": "Yakin ingin menghapus \"{name}\" dari daftar menu?",
+  "@confirmDeleteMenuContent": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "cancelAction": "Batal",
+  "deleteAction": "Hapus" ,
+  "logoutConfirmMessage": "Kamu yakin ingin keluar dari akun ini?",
+  "emergency": "Darurat",
+  "roleTraveler": "Traveler",
+  "roleAdmin": "Admin",
+  "guestName": "Tamu",
+  "guestProfileDesc": "Masuk untuk menyimpan favorit dan mengelola profilmu.",
+  "personalInfo": "Informasi Pribadi",
+  "contactInfo": " Kontak",
+  "emailCannotChange": "Email tidak dapat diubah",
+  "deleteContactTitle": "Hapus kontak?",
+  "confirmDeleteContactContent": "{name} ({phone}) akan dihapus.",
+  "@confirmDeleteContactContent": {
+    "placeholders": {
+      "name": {},
+      "phone": {}
+    }
+  },
+  "addContactTooltip": "Tambah kontak",
+  "noEmergencyContacts": "Belum ada kontak darurat.",
+  "inactiveStatus": "Nonaktif",
+  "edit": "Edit",
+  "editContact": "Edit Kontak",
+  "addContact": "Tambah Kontak",
+  "contactNameIdHint": "Nama",
+  "fieldRequired": "Bagian ini wajib diisi",
+  "rateThisPlace": "Beri Rating",
+  "updateYourRating": "Ubah Rating Kamu",
+  "yourRatingLabel": "Rating kamu: {rating}",
+  "@yourRatingLabel": {
+    "placeholders": {
+      "rating": {}
+    }
+  },
+  "tapStarToRate": "Ketuk bintang untuk memberi penilaian",
+  "ratingCommentHint": "Tulis ulasan singkat (opsional)...",
+  "submitRating": "Kirim Rating",
+  "ratingSubmittedSuccess": "Terima kasih! Rating berhasil disimpan.",
+  "loginRequiredToRate": "Silakan masuk terlebih dahulu untuk memberi rating.",
+  "reviewsCountLabel": "({count} ulasan)",
+  "@reviewsCountLabel": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  }
+}

@@ -1,0 +1,539 @@
+{
+  "myProfile": "My Profile",
+  "editProfile": "Edit Profile",
+  "favourites": "Favourites",
+  "downloads": "Downloads",
+  "subscription": "Subscription",
+  "manageSubscription": "Manage your subscription plan",
+  "preferences": "Preferences",
+  "language": "Language",
+  "location": "Location",
+  "support": "Support",
+  "helpFaq": "Help Center & FAQ",
+  "aboutTerms": "About Us & Terms",
+  "appData": "App Data",
+  "clearCache": "Clear Cache",
+  "clearHistory": "Clear History",
+  "logout": "Log out",
+  "fullName": "Full Name",
+  "enterYourName": "Enter your name",
+  "nameRequired": "Name cannot be empty",
+  "phoneNumber": "Phone Number",
+  "emailAddress": "E-mail Address",
+  "nationality": "Nationality",
+  "selectNationality": "Select nationality",
+  "nationalityRequired": "Please select your nationality",
+  "saveChanges": "Save Changes",
+  "profileUpdated": "Profile successfully updated!",
+  "changeProfilePicture": "Change Profile Picture",
+  "searchCountry": "Search country",
+  "aboutUsHeading": "About Us",
+  "aboutUsContent": "Welcome to Arabic Tour. We are a digital travel guide application designed to accompany and facilitate your journey in exploring interesting destinations with accurate and reliable information. Through this application, we are committed to providing a seamless navigation experience, tourism services, and user-friendly information access for anyone who wants to enjoy a practical and pleasant travel experience.",
+  "termsHeading": "Terms & Conditions",
+  "termsContent": "By downloading, registering, or using the Arabic Tour application, you are deemed to have read, understood, and agreed to all applicable terms and conditions. You are fully responsible for the confidentiality of your account and personal data while using our services. We always strive to maintain information security and provide the best service, but Arabic Tour is not responsible for issues beyond our reasonable control. These terms may be updated from time to time to enhance user comfort and security within the application.",
+  "chooseLanguage": "Choose your language",
+  "continueLabel": "Continue",
+  "languageChangeLater": "You can change this anytime in Settings.",
+  "onboardingSkip": "Skip",
+  "onboardingNext": "Next",
+  "onboardingDiscoverTitle": "Discover Indonesia",
+  "onboardingDiscoverDesc": "Explore top destinations, nearby attractions, and local favorites in one place.",
+  "onboardingHalalTitle": "Travel Muslim-Friendly",
+  "onboardingHalalDesc": "Find halal food, mosques, prayer times, and Qibla direction wherever you go.",
+  "onboardingStartTitle": "Start Your Journey",
+  "onboardingStartDesc": "Sign in to save your favorites, or explore as a guest.",
+  "continueWithGoogle": "Continue with Google",
+  "continueWithApple": "Continue with Apple",
+  "continueWithEmail": "Continue with Email",
+  "browseAsGuest": "Browse as Guest",
+  "loginTitle": "Sign in to your account",
+  "loginSubtitle": "Enter your email and password to continue.",
+  "emailRequired": "Email is required",
+  "invalidEmailFormat": "Please enter a valid email address",
+  "password": "Password",
+  "passwordRequired": "Password is required",
+  "passwordMinLength": "Password must be at least 6 characters",
+  "forgotPassword": "Forgot password?",
+  "noAccount": "Don't have an account? ",
+  "signIn": "Sign in",
+  "signUp": "Sign up",
+  "loginSuccess": "Welcome back, {name}!",
+  "@loginSuccess": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "registerTitle": "Create an account",
+  "registerSubtitle": "Join us to save your favorite destinations.",
+  "confirmPassword": "Confirm password",
+  "confirmPasswordRequired": "Please confirm your password",
+  "passwordMismatch": "Passwords do not match",
+  "alreadyHaveAccount": "Already have an account? ",
+  "registrationSuccess": "Registration successful!",
+  "nameTooShort": "Name must be at least 2 characters",
+  "invalidPhoneNumber": "Phone number must be at least 10 digits",
+  "errorHotelNotFound": "Hotel not found.",
+  "errorHotelLoadFailed": "Failed to load hotel data. Please try again.",
+  "errorMenuLoadFailed": "Failed to load hotel menu. Please try again.",
+  "errorDestinationNotFound": "Destination not found.",
+  "errorDestinationLoadFailed": "Failed to load destination data. Please try again.",
+  "errorUnauthorized": "You do not have permission to access this data.",
+  "errorDataUnavailable": "Data is not yet available.",
+  "errorDataStructure": "A data structure error occurred.",
+  "errorInvalidLocation": "Invalid location data.",
+  "errorNoInternet": "No internet connection.",
+  "errorServerConnection": "Unable to connect to the server.",
+  "errorConnectionTimeout": "Request timeout. Please try again.",
+  "errorDataFormat": "Invalid data format.",
+  "errorGeneric": "An error occurred. Please try again.",
+  "hotelsTitle": "Hotels",
+  "hotelsSubtitle": "Muslim-friendly stays near you",
+  "searchHotelOrCity": "Search hotel or city",
+  "hotelsAvailableCount": "{count} hotels available",
+  "@hotelsAvailableCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "sortFeaturedFirst": "Featured first",
+  "sortHighestRating": "Highest rating",
+  "sortNewestFirst": "Newest first",
+  "muslimFriendlyFilters": "Muslim-friendly filters",
+  "reset": "Reset",
+  "applyFilters": "Apply filters",
+  "halalBreakfast": "Halal breakfast",
+  "prayerRoom": "Prayer room",
+  "familyRoom": "Family",
+  "featuredBadge": "Featured",
+  "noHotelsFound": "No hotels found",
+  "tryAdjustingSearchOrFilter": "Try adjusting your search or filter.",
+  "retry": "Retry",
+  "featuredDestinations": "Featured Destinations",
+  "seeAll": "See all",
+  "noFeaturedDestinations": "No featured destinations yet",
+  "nearbyFromYou": "Nearby from You",
+  "quickMenuDestination": "Destination",
+  "quickMenuRestaurant": "Restaurant",
+  "quickMenuHotels": "Hotels",
+  "quickMenuMasjid": "Masjid",
+  "quickMenuQibla": "Qibla",
+  "hotelCoordinatesUnavailable": "Hotel location coordinates are not available for routing.",
+  "hotelShareCopied": "\"{name}\" info copied to share.",
+  "@hotelShareCopied": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "restaurantMenuTitle": "Restaurant menu",
+  "hotelMenuEmpty": "No hotel food menu available yet.",
+  "halalBreakfastMenuLabel": "Halal breakfast menu",
+  "muslimFriendlySectionTitle": "Muslim-friendly",
+  "certifiedHalalBuffetAvailable": "Certified halal buffet available",
+  "halalBreakfastInfoUnavailable": "Halal breakfast info unavailable",
+  "familyRoomsTitle": "Family rooms",
+  "connectingRoomsForFamilies": "Connecting rooms for families",
+  "familyRoomInfoUnavailable": "Family room info unavailable",
+  "prayerFacilitiesTitle": "Prayer facilities",
+  "prayerRoomAvailable": "Prayer room available",
+  "qiblaWithDegree": "Qibla {deg}°",
+  "@qiblaWithDegree": {
+    "placeholders": {
+      "deg": { "type": "int" }
+    }
+  },
+  "qiblaDirectionTitle": "Qibla direction",
+  "qiblaArrowInEveryRoom": "Arrow in every room",
+  "aboutSectionTitle": "About",
+  "hotelDefaultDescription": "Muslim-friendly hotel with halal dining and comfortable family facilities.",
+  "showLess": "Show less",
+  "readMore": "Read more",
+  "viewRouteOnMap": "View route on map",
+  "getDirections": "Get directions",
+  "currentLocationError": "Failed to get your current location.",
+  "osmRouteLoadError": "Failed to load OSM route: {error}",
+  "@osmRouteLoadError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "findingBestRoute": "Finding best route...",
+  "distanceLabel": "Distance {distance}",
+  "@distanceLabel": {
+    "placeholders": {
+      "distance": {}
+    }
+  },
+  "centerRouteTooltip": "Center route",
+  "routeOptionLabel": "Route {index} · {duration} ({distance})",
+  "@routeOptionLabel": {
+    "placeholders": {
+      "index": { "type": "int" },
+      "duration": {},
+      "distance": {}
+    }
+  },
+  "editHotel": "Edit hotel",
+  "addHotel": "Add hotel",
+  "save": "Save",
+  "saveHotel": "Save hotel",
+  "deleteHotel": "Delete hotel",
+  "confirmDeleteHotel": "Delete \"{name}\" permanently?",
+  "photos": "Photos",
+  "addPhoto": "Add photo",
+  "cover": "Cover",
+  "photoCoverHint": "First photo is cover. Tap a photo to set cover.",
+  "details": "Details",
+  "hotelName": "Hotel name",
+  "requiredField": "This field is required",
+  "category": "Category",
+  "description": "Description",
+  "location": "Location",
+  "pickLocationOnMap": "Pick location on map",
+  "changeLocation": "Change location ({lat}, {lng})",
+  "@changeLocation": {
+    "placeholders": {
+      "lat": {},
+      "lng": {}
+    }
+  },
+  "address": "Address",
+  "city": "City",
+  "province": "Province",
+  "muslimFriendly": "Muslim-friendly",
+  "familyRoomSubtitle": "Connecting rooms available",
+  "halalBreakfastSubtitle": "Certified halal buffet",
+  "noteOptional": "Note (optional)",
+  "prayerFacilities": "Prayer facilities",
+  "qiblaDirection": "Qibla direction (0–359°)",
+  "qiblaRangeError": "Enter 0–359",
+  "general": "General",
+  "pricePerNightIdr": "Price per night (IDR)",
+  "navigationUrl": "Navigation URL",
+  "featured": "Featured",
+  "featuredSubtitle": "Show first on the home list",
+  "active": "Active",
+  "activeSubtitle": "Visible to travelers",
+  "saveFailedWithError": "Failed to save: {error}",
+  "@saveFailedWithError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "manageHotels": "Manage hotels",
+  "hidden": "Hidden",
+  "editHotelSubtitle": "Photos, details, location, facilities",
+  "viewDetail": "View detail",
+  "viewDetailSubtitle": "See it as a traveler does",
+  "hideFromTravelers": "Hide from travelers",
+  "hideFromTravelersSubtitle": "Keep the data, remove it from the list",
+  "showToTravelers": "Show to travelers",
+  "showToTravelersSubtitle": "Make it visible on the hotel list",
+  "removeFromFeatured": "Remove from featured",
+  "removeFromFeaturedSubtitle": "Stop showing it first on the home list",
+  "setAsFeatured": "Set as featured",
+  "setAsFeaturedSubtitle": "Highlight it first on the home list",
+  "deleteHotelSubtitle": "Permanent. Menu items are deleted too.",
+  "filters": "Filters",
+  "distanceFromYou": "Distance from you",
+  "withinKm": "Within {km} km",
+  "@withinKm": {
+    "placeholders": {
+      "km": {}
+    }
+  },
+  "priceRange": "Price range",
+  "facilities": "Facilities",
+  "category": "Category",
+  "showHotelsCount": "Show {count} hotels",
+  "@showHotelsCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "searchStreetOrDestination": "Search street or destination...",
+  "gpsServiceDisabled": "Device GPS service is disabled",
+  "failedGetGpsLocation": "Failed to get GPS location",
+  "locationNotFound": "Location not found",
+  "failedSearchLocation": "Failed to search location",
+  "fetchingAddressDetails": "Fetching address details...",
+  "tapMapToPinLocation": "Tap on the map to pin a location",
+  "useThisLocation": "Use this location",
+  "whereDoYouWantToGo": "Where do you want to go?",
+  "searchingLocation": "Searching location...",
+  "searchDestination": "Search destination",
+  "destinationQueryNotFound": "Destination \"{query}\" not found.",
+  "@destinationQueryNotFound": {
+    "placeholders": {
+      "query": {}
+    }
+  },
+  "dataNotFound": "Data not found.",
+  "editDestination": "Edit Destination",
+  "addDestination": "Add Destination",
+  "destinationPhotos": "Destination Photos",
+  "chooseDestinationPhotos": "Choose Destination Photos",
+  "pickMultiplePhotosHint": "You can select multiple photos at once (max. {max})",
+  "@pickMultiplePhotosHint": {
+    "placeholders": {
+      "max": {}
+    }
+  },
+  "maxPhotosReached": "Maximum {max} photos per destination",
+  "@maxPhotosReached": {
+    "placeholders": {
+      "max": {}
+    }
+  },
+  "photoCoverCounterHint": "{current}/{max} photos · First photo is cover. Tap another photo to set as cover.",
+  "@photoCoverCounterHint": {
+    "placeholders": {
+      "current": {},
+      "max": {}
+    }
+  },
+  "minOneDestinationPhoto": "Add at least 1 destination photo",
+  "confirmSaveChangesTitle": "Save Changes",
+  "confirmUpdateDestinationContent": "Are you sure you want to update this destination?",
+  "confirmYesUpdate": "Yes, Update",
+  "basicInformation": "Basic Information",
+  "destinationName": "Destination Name",
+  "describeDestinationHint": "Describe what makes this destination special...",
+  "typeGeneralDestination": "General Destination",
+  "typeAttraction": "Attraction",
+  "typeCultural": "Culture & History",
+  "typeNature": "Nature",
+  "typeReligious": "Religious",
+  "typeShopping": "Shopping",
+  "typeCulinary": "Culinary",
+  "locationAndAddress": "Location & Address",
+  "coordinatesSelected": "Coordinates Selected",
+  "pickOnOpenStreetMap": "Pick Location on OpenStreetMap",
+  "coordinatesLatLng": "Lat: {lat}, Lng: {lng}",
+  "@coordinatesLatLng": {
+    "placeholders": {
+      "lat": {},
+      "lng": {}
+    }
+  },
+  "tapMapToFillAddressHint": "Tap to pin map location & fill address automatically",
+  "streetAddressRequired": "Street address cannot be empty",
+  "ticketsAndOpeningHours": "Tickets & Opening Hours",
+  "entranceTicketPriceIdr": "Entrance Ticket Price (IDR)",
+  "ticketFreeHint": "0 (Leave blank if free)",
+  "openingHours": "Opening Hours",
+  "hours24": "24 Hours",
+  "setHours": "Set Hours",
+  "operationalDays": "Operational Days",
+  "everyDay": "Every Day",
+  "mondayToSunday": "Monday - Sunday",
+  "mondayToFriday": "Monday - Friday",
+  "saturdayToSunday": "Saturday - Sunday",
+  "openTime": "Opening Time",
+  "closeTime": "Closing Time",
+  "settings": "Settings",
+  "showToUsers": "Show to users",
+  "hideTemporarilySubtitle": "Turn off to temporarily hide the destination",
+  "featuredDestination": "Featured destination",
+  "deleteDestination": "Delete Destination",
+  "confirmDeleteDestination": "Are you sure you want to permanently delete \"{name}\"? This action cannot be undone.",
+  "@confirmDeleteDestination": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "gpsServiceDisabled": "Please enable GPS service first.",
+  "locationPermissionPermanentlyDenied": "Location permission is permanently denied. Enable it in device settings.",
+  "stopTracking": "Stop Tracking",
+  "startTracking": "Start Tracking",
+  "roadRoute": "Road Route",
+  "removeFromFavorites": "Remove from favorites",
+  "saveToFavorites": "Save to favorites",
+  "navigationActiveWithDuration": "Navigation Active • {duration}",
+  "@navigationActiveWithDuration": {
+    "placeholders": {
+      "duration": {}
+    }
+  },
+  "estimatedDurationWithDistance": "Estimated {duration} ({distance})",
+  "@estimatedDurationWithDistance": {
+    "placeholders": {
+      "duration": {},
+      "distance": {}
+    }
+  },
+  "remainingDistance": "Remaining distance {distance}",
+  "@remainingDistance": {
+    "placeholders": {
+      "distance": {}
+    }
+  },
+  "tapBadgeToSwitchRoute": "Tap badge on map to switch route",
+  "openNowStatus": "Open Now",
+  "noDestinationDescription": "No description available for this destination yet.",
+  "facilityPrayerRoom": "Prayer Room",
+  "facilityRestaurant": "Restaurant",
+  "facilityParkingArea": "Parking Area",
+  "searchHalalRestaurant": "Search halal restaurant...",
+  "halalChip": "Halal",
+  "openNowChip": "Open now",
+  "nearestChip": "Nearest",
+  "noMatchingRestaurants": "No matching restaurants found",
+  "editRestaurant": "Edit Restaurant",
+  "addRestaurant": "Add Restaurant",
+  "restaurantPhotos": "Restaurant Photos",
+  "chooseRestaurantPhotos": "Choose Restaurant Photos",
+  "maxPhotosPerRestaurant": "Maximum {max} photos per restaurant",
+  "@maxPhotosPerRestaurant": {
+    "placeholders": {
+      "max": {}
+    }
+  },
+  "minOneRestaurantPhoto": "Add at least 1 restaurant photo",
+  "confirmUpdateRestaurantContent": "Are you sure you want to update this restaurant?",
+  "restaurantName": "Restaurant Name",
+  "restaurantNameRequired": "Restaurant name cannot be empty",
+  "halalStatus": "Halal Status",
+  "halalCertified": "Halal Certified",
+  "halalSelfClaimed": "Self-Claimed Halal",
+  "halalUnknown": "Unknown",
+  "halalCertificateNumberHint": "MUI / BPJPH Halal Certificate Number (Optional)",
+  "describeRestaurantHint": "Describe signature dishes & restaurant ambiance...",
+  "restaurantMenuListTitle": "Restaurant Menu List",
+  "menusAddedCount": "{count} Menus Added",
+  "@menusAddedCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "addAndManageRestaurantMenu": "Add & Manage Restaurant Menu",
+  "tapToOpenMenuListHint": "Tap to open the menu list & entry page",
+  "priceRangeAndOpeningHours": "Price Range & Opening Hours",
+  "priceCategoryPerPersonOptional": "Price Category per Person (Optional)",
+  "priceTierBudget": "Budget (< IDR 25k)",
+  "priceTierMid": "Mid-range (IDR 25k–75k)",
+  "priceTierUpper": "Upper-mid (IDR 75k–150k)",
+  "priceTierLuxury": "Fine dining (> IDR 150k)",
+  "hideRestaurantTemporarilySubtitle": "Turn off to temporarily hide the restaurant",
+  "featuredRestaurant": "Featured restaurant",
+  "locationPermissionDenied": "Location permission denied.",
+  "photoGalleryWithCount": "Photo Gallery ({count})",
+  "@photoGalleryWithCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "manageMenu": "Manage Menu",
+  "viewAllMenu": "View All Menu",
+  "noMenuForRestaurant": "No menu list available for this restaurant yet.",
+  "manageAllMenuWithCount": "Manage All Menu ({count})",
+  "@manageAllMenuWithCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "viewAllMenuWithCount": "View All Menu ({count})",
+  "@viewAllMenuWithCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  
+  "freePrice": "Free",
+  "menuAvailable": "Available",
+  "menuSoldOut": "Sold Out",
+  "restaurantOpenShort": "Open",
+  "restaurantClosedShort": "Closed",
+  "defaultMenuDescription": "Featured menu from {restaurantName}.",
+  "@defaultMenuDescription": {
+    "placeholders": {
+      "restaurantName": {}
+    }
+  },
+  "servedAtRestaurant": "Served at {restaurantName}",
+  "@servedAtRestaurant": {
+    "placeholders": {
+      "restaurantName": {}
+    }
+  },
+  "portionTimesPrice": "{count} portions × {price}",
+  "@portionTimesPrice": {
+    "placeholders": {
+      "count": {},
+      "price": {}
+    }
+  },
+  "viewRestaurant": "View Restaurant",
+  "editMenu": "Edit Menu",
+  "addMenu": "Add Menu",
+  "addMenuPhotoOptional": "Add Menu Photo (Optional)",
+  "menuCategory": "Menu Category",
+  "menuCategoryFood": "Food",
+  "menuCategoryDrink": "Drink",
+  "menuCategorySnack": "Snack",
+  "menuNameHint": "Menu Name (e.g., Lamb Kebuli Rice)",
+  "menuNameRequired": "Menu name is required",
+  "menuPriceHint": "Menu Price (e.g., 35.000)",
+  "menuPriceRequired": "Menu price is required",
+  "menuShortDescOptionalHint": "Short menu description (Optional)",
+  "saveMenu": "Save Menu",
+  "menuListTitle": "Menu List",
+  "menuListUpdated": "Menu list updated successfully",
+  "searchMenuHint": "Search menu name...",
+  "filterCategoryTooltip": "Filter Category",
+  "menuNotFound": "Menu not found",
+  "emptyMenuAdminHint": "Tap the + button to add a menu or adjust search filters.",
+  "deleteMenuTitle": "Delete Menu",
+  "confirmDeleteMenuContent": "Are you sure you want to delete \"{name}\" from the menu list?",
+  "@confirmDeleteMenuContent": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "cancelAction": "Cancel",
+  "deleteAction": "Delete",
+  "logoutConfirmMessage": "Are you sure you want to log out?",
+  "emergency": "Emergency",
+  "roleTraveler": "Traveler",
+  "roleAdmin": "Admin",
+  "guestName": "Tamu",
+  "guestProfileDesc": "Sign in to save favorites and manage your profile.",
+  "personalInfo": "Personal Information",
+  "contactInfo": " Contact",
+  "emailCannotChange": "Email cannot be changed",
+  "deleteContactTitle": "Delete contact?",
+  "confirmDeleteContactContent": "{name} ({phone}) will be deleted.",
+  "@confirmDeleteContactContent": {
+    "placeholders": {
+      "name": {},
+      "phone": {}
+    }
+  },
+  "addContactTooltip": "Add contact",
+  "noEmergencyContacts": "No emergency contacts yet.",
+  "inactiveStatus": "Inactive",
+  "edit": "Edit",
+  "editContact": "Edit Contact",
+  "addContact": "Add Contact",
+  "contactNameIdHint": "Name",
+  "fieldRequired": "This field is required",
+  "rateThisPlace": "Rate This Place",
+  "updateYourRating": "Update Your Rating",
+  "yourRatingLabel": "Your rating: {rating}",
+  "@yourRatingLabel": {
+    "placeholders": {
+      "rating": {}
+    }
+  },
+  "tapStarToRate": "Tap a star to give your rating",
+  "ratingCommentHint": "Write a short review (optional)...",
+  "submitRating": "Submit Rating",
+  "ratingSubmittedSuccess": "Thank you! Your rating has been saved.",
+  "loginRequiredToRate": "Please sign in first to leave a rating.",
+  "reviewsCountLabel": "({count} reviews)",
+  "@reviewsCountLabel": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  }
+
+}
