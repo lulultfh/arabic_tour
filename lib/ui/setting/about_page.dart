@@ -1,4 +1,5 @@
 import 'package:arabic_tour/core/theme/colors.dart';
+import 'package:arabic_tour/core/theme/images.dart';
 import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
@@ -60,38 +61,25 @@ class _BrandHeader extends StatelessWidget {
     return Center(
       child: Column(
         children: [
-          Container(
+          Image.asset(
+            AppImages.dalili,
             width: 72,
             height: 72,
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [AppColors.landingForest, AppColors.landingMoss],
-              ),
-              borderRadius: BorderRadius.circular(24),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x4D1E3A2E),
-                  blurRadius: 24,
-                  offset: Offset(0, 10),
-                ),
-              ],
-            ),
-            child: const Icon(
-              Icons.mosque_outlined,
-              size: 36,
-              color: AppColors.landingText,
-            ),
+            semanticLabel: 'Dalili',
           ),
           const SizedBox(height: 12),
           const Text(
-            'Arabic Tour',
+            'Dalili',
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w700,
               color: AppColors.landingInk,
             ),
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Yalla Indonesia',
+            style: TextStyle(fontSize: 14, color: AppColors.mutedText),
           ),
         ],
       ),

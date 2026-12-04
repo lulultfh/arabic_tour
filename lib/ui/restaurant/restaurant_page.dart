@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:arabic_tour/bloc/auth/auth_bloc.dart';
 import 'package:arabic_tour/bloc/auth/auth_state.dart';
 import 'package:arabic_tour/bloc/favorite/favorite_bloc.dart';
@@ -8,6 +10,7 @@ import 'package:arabic_tour/bloc/restaurant/restaurant_bloc.dart';
 import 'package:arabic_tour/bloc/restaurant/restaurant_event.dart';
 import 'package:arabic_tour/bloc/restaurant/restaurant_state.dart';
 import 'package:arabic_tour/core/helper/error_helper.dart';
+import 'package:arabic_tour/core/services/app_history_service.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/core/widget/category_chip.dart';
 import 'package:arabic_tour/core/widget/restaurant_card.dart';
@@ -74,7 +77,11 @@ class _RestaurantPageState extends State<RestaurantPage> {
       if (role != null && role.isNotEmpty) return false;
     }
 
-    final metaRole = Supabase.instance.client.auth.currentUser
+    final metaRole = Supabase
+        .instance
+        .client
+        .auth
+        .currentUser
         ?.userMetadata?['role']
         ?.toString()
         .toLowerCase()
@@ -85,8 +92,9 @@ class _RestaurantPageState extends State<RestaurantPage> {
   Future<void> _resolveAdminFromStorage() async {
     if (_isAdmin) return;
     const storage = FlutterSecureStorage();
-    final storedRole =
-        (await storage.read(key: 'user_role'))?.toLowerCase().trim();
+    final storedRole = (await storage.read(
+      key: 'user_role',
+    ))?.toLowerCase().trim();
     if (storedRole == 'admin' && mounted) {
       setState(() => _isAdmin = true);
       _fetchData(isRefresh: true);
@@ -106,28 +114,44 @@ class _RestaurantPageState extends State<RestaurantPage> {
       final state = context.read<RestaurantBloc>().state;
       if (state is RestaurantsLoaded && !state.hasReachedMax) {
         context.read<RestaurantBloc>().add(
-              FetchRestaurants(
-                halalStatus: _onlyHalal ? 'certified' : null,
-                searchQuery: _searchController.text,
-                sortByRating: _sortHighestRating,
-                includeInactive: _isAdmin,
-                page: state.currentPage + 1,
-              ),
-            );
-      }
-    }
-  }
-
-  Future<void> _fetchData({bool isRefresh = true}) async {
-    context.read<RestaurantBloc>().add(
           FetchRestaurants(
             halalStatus: _onlyHalal ? 'certified' : null,
             searchQuery: _searchController.text,
             sortByRating: _sortHighestRating,
             includeInactive: _isAdmin,
-            isRefresh: isRefresh,
+            page: state.currentPage + 1,
           ),
         );
+      }
+    }
+  }
+
+  Future<void> _fetchData({
+    bool isRefresh = true,
+    bool saveSearch = false,
+  }) async {
+    final query = _searchController.text.trim();
+    if (saveSearch && query.isNotEmpty) {
+      unawaited(_recordSearchHistory(query));
+    }
+
+    context.read<RestaurantBloc>().add(
+      FetchRestaurants(
+        halalStatus: _onlyHalal ? 'certified' : null,
+        searchQuery: query,
+        sortByRating: _sortHighestRating,
+        includeInactive: _isAdmin,
+        isRefresh: isRefresh,
+      ),
+    );
+  }
+
+  Future<void> _recordSearchHistory(String query) async {
+    try {
+      await AppHistoryService.recordSearch(query);
+    } catch (error) {
+      debugPrint('RECORD SEARCH HISTORY ERROR: $error');
+    }
   }
 
   List<RestaurantModel> _applyClientFilters(
@@ -183,10 +207,12 @@ class _RestaurantPageState extends State<RestaurantPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final mapsState = context.watch<MapsBloc>().state;
-    final cityName =
-        mapsState is MapsLoadSuccess ? mapsState.cityName : l10n.location;
-    final userLocation =
-        mapsState is MapsLoadSuccess ? mapsState.userLocation : null;
+    final cityName = mapsState is MapsLoadSuccess
+        ? mapsState.cityName
+        : l10n.location;
+    final userLocation = mapsState is MapsLoadSuccess
+        ? mapsState.userLocation
+        : null;
     final favoriteIds = context.select<FavoriteBloc, Set<String>>(
       (bloc) => bloc.state.favoriteIds,
     );
@@ -286,8 +312,10 @@ class _RestaurantPageState extends State<RestaurantPage> {
                   hintText: l10n.searchHalalRestaurant,
                   controller: _searchController,
                   onChanged: (_) => setState(() {}),
-                  onSubmitted: (_) => _fetchData(isRefresh: true),
-                  onSearchTap: () => _fetchData(isRefresh: true),
+                  onSubmitted: (_) =>
+                      _fetchData(isRefresh: true, saveSearch: true),
+                  onSearchTap: () =>
+                      _fetchData(isRefresh: true, saveSearch: true),
                   onClearTap: () {
                     _searchController.clear();
                     setState(() {});
@@ -349,7 +377,9 @@ class _RestaurantPageState extends State<RestaurantPage> {
                   builder: (context, state) {
                     if (state is RestaurantLoading) {
                       return const Center(
-                        child: CircularProgressIndicator(color: AppColors.forestGreen,),
+                        child: CircularProgressIndicator(
+                          color: AppColors.forestGreen,
+                        ),
                       );
                     }
                     if (state is RestaurantError) {
@@ -399,11 +429,11 @@ class _RestaurantPageState extends State<RestaurantPage> {
                           padding: const EdgeInsets.fromLTRB(16, 2, 16, 110),
                           gridDelegate:
                               const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            crossAxisSpacing: 12,
-                            mainAxisSpacing: 12,
-                            childAspectRatio: 0.72,
-                          ),
+                                crossAxisCount: 2,
+                                crossAxisSpacing: 12,
+                                mainAxisSpacing: 12,
+                                childAspectRatio: 0.72,
+                              ),
                           itemCount: restaurants.length,
                           itemBuilder: (context, index) {
                             final restaurant = restaurants[index];
@@ -411,9 +441,9 @@ class _RestaurantPageState extends State<RestaurantPage> {
                               restaurant: restaurant,
                               isFavorite: favoriteIds.contains(restaurant.id),
                               onFavoriteTap: () {
-                                context
-                                    .read<FavoriteBloc>()
-                                    .add(ToggleFavorite(restaurant));
+                                context.read<FavoriteBloc>().add(
+                                  ToggleFavorite(restaurant),
+                                );
                               },
                               onTap: () async {
                                 if (widget.onRestaurantTap != null) {

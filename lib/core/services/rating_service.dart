@@ -67,4 +67,16 @@ class RatingService {
 
     return (data?['rating'] as num?)?.toDouble();
   }
+
+  static Future<List<Map<String, dynamic>>> getMyReviews() async {
+    final userId = _supabase.auth.currentUser?.id;
+    if (userId == null) return const [];
+
+    final data = await _supabase
+        .from('reviews')
+        .select()
+        .eq('profile_id', userId);
+
+    return data.map((row) => Map<String, dynamic>.from(row)).toList();
+  }
 }

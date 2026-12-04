@@ -306,7 +306,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       case 3:
         return const FavoritePage();
       case 4:
-        return const ProfilePage();
+        return ProfilePage(
+          onOpenFavorites: () => setState(() => currentIndex = 3),
+        );
       default:
         return _buildDashboard();
     }

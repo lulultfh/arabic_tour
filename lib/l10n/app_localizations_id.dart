@@ -21,6 +21,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get downloads => 'Unduhan';
 
   @override
+  String get myReviews => 'Ulasan Saya';
+
+  @override
+  String get noReviewsYet => 'Kamu belum punya ulasan.';
+
+  @override
   String get subscription => 'Langganan';
 
   @override
@@ -52,6 +58,37 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get clearHistory => 'Hapus Riwayat';
+
+  @override
+  String get clearCacheDescription =>
+      'Hapus cache gambar sementara yang tersimpan di memori aplikasi. Data akun tidak akan terpengaruh.';
+
+  @override
+  String get confirmClearCache =>
+      'Cache gambar sementara akan dihapus. Lanjutkan?';
+
+  @override
+  String get cacheClearedMessage => 'Cache gambar berhasil dihapus.';
+
+  @override
+  String get clearHistoryDescription =>
+      'Daftar ini berisi halaman destinasi, hotel, restoran yang pernah dibuka dan kata pencarian.';
+
+  @override
+  String get confirmClearHistory =>
+      'Semua riwayat halaman yang dibuka dan pencarian akan dihapus dari perangkat ini.';
+
+  @override
+  String get historyClearedMessage => 'Riwayat berhasil dihapus.';
+
+  @override
+  String get noHistoryEntries => 'Belum ada riwayat halaman atau pencarian.';
+
+  @override
+  String get searchHistoryLabel => 'Pencarian';
+
+  @override
+  String get visitedPageLabel => 'Halaman dibuka';
 
   @override
   String get logout => 'Keluar';

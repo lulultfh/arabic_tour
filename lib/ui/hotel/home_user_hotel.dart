@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:arabic_tour/bloc/hotel/hotel_bloc.dart';
 import 'package:arabic_tour/bloc/hotel/hotel_event.dart';
 import 'package:arabic_tour/bloc/hotel/hotel_state.dart';
+import 'package:arabic_tour/core/services/app_history_service.dart';
 import 'package:arabic_tour/core/helper/error_helper.dart';
 import 'package:arabic_tour/core/helper/format_currency.dart';
 import 'package:arabic_tour/core/theme/text.dart';
@@ -157,11 +160,8 @@ class _HotelsHomeScreenState extends State<HotelsHomeScreen> {
       _cachedHotels = currentState.hotels;
     }
     context.read<HotelBloc>().add(
-          FetchHotels(
-            profileId: widget.profileId,
-            sortOption: _sortOption,
-          ),
-        );
+      FetchHotels(profileId: widget.profileId, sortOption: _sortOption),
+    );
   }
 
   @override
@@ -170,17 +170,27 @@ class _HotelsHomeScreenState extends State<HotelsHomeScreen> {
     super.dispose();
   }
 
-  void _applySearchAndFilter() {
+  void _applySearchAndFilter({bool saveSearch = false}) {
+    final query = _searchController.text.trim();
+    if (saveSearch && query.isNotEmpty) unawaited(_recordSearch(query));
     context.read<HotelBloc>().add(
-          SearchAndFilterHotels(
-            profileId: widget.profileId,
-            searchQuery: _searchController.text.trim(),
-            halalBreakfastOnly: _currentFilter.halalBreakfast ? true : null,
-            familyRoomOnly: _currentFilter.familyRoom ? true : null,
-            prayerFacilitiesOnly: _currentFilter.prayerRoom ? true : null,
-            sortOption: _sortOption,
-          ),
-        );
+      SearchAndFilterHotels(
+        profileId: widget.profileId,
+        searchQuery: query,
+        halalBreakfastOnly: _currentFilter.halalBreakfast ? true : null,
+        familyRoomOnly: _currentFilter.familyRoom ? true : null,
+        prayerFacilitiesOnly: _currentFilter.prayerRoom ? true : null,
+        sortOption: _sortOption,
+      ),
+    );
+  }
+
+  Future<void> _recordSearch(String query) async {
+    try {
+      await AppHistoryService.recordSearch(query);
+    } catch (error) {
+      debugPrint('RECORD SEARCH HISTORY ERROR: $error');
+    }
   }
 
   List<HotelModel> _applyClientSideFilters(
@@ -218,20 +228,20 @@ class _HotelsHomeScreenState extends State<HotelsHomeScreen> {
 
   void _handleFavoriteTap(HotelModel hotel) {
     context.read<HotelBloc>().add(
-          ToggleHotelFavorite(
-            hotelId: hotel.id,
-            currentlyFavorite: hotel.isFavorite,
-            profileId: widget.profileId,
-          ),
-        );
+      ToggleHotelFavorite(
+        hotelId: hotel.id,
+        currentlyFavorite: hotel.isFavorite,
+        profileId: widget.profileId,
+      ),
+    );
 
     if (widget.navigateToFavoriteOnLike && !hotel.isFavorite) {
       if (widget.onFavoritePageTap != null) {
         widget.onFavoritePageTap!();
       } else {
-        Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const FavoritePage()),
-        );
+        Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (_) => const FavoritePage()));
       }
     }
   }
@@ -280,17 +290,19 @@ class _HotelsHomeScreenState extends State<HotelsHomeScreen> {
               _cachedHotels = state.hotels;
             } else if (state is HotelError) {
               final msg = AppErrorMessage.from(state.error, l10n);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(msg)),
-              );
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(msg)));
             }
           },
           builder: (context, state) {
             if (state is HotelsLoaded) {
               _cachedHotels = state.hotels;
             }
-            final displayedHotels =
-                _applyClientSideFilters(_cachedHotels, languageCode);
+            final displayedHotels = _applyClientSideFilters(
+              _cachedHotels,
+              languageCode,
+            );
 
             return CustomScrollView(
               slivers: [
@@ -404,8 +416,10 @@ class _HotelsHomeScreenState extends State<HotelsHomeScreen> {
                                 _applySearchAndFilter();
                               }
                             },
-                            onSubmitted: (_) => _applySearchAndFilter(),
-                            onSearchTap: _applySearchAndFilter,
+                            onSubmitted: (_) =>
+                                _applySearchAndFilter(saveSearch: true),
+                            onSearchTap: () =>
+                                _applySearchAndFilter(saveSearch: true),
                             onClearTap: () {
                               _searchController.clear();
                               setState(() {});
@@ -419,7 +433,8 @@ class _HotelsHomeScreenState extends State<HotelsHomeScreen> {
                           children: [
                             InkWell(
                               borderRadius: BorderRadius.circular(16),
-                              onTap: () => _openFilterSheet(l10n, _cachedHotels),
+                              onTap: () =>
+                                  _openFilterSheet(l10n, _cachedHotels),
                               child: Container(
                                 width: 48,
                                 height: 48,
@@ -791,8 +806,9 @@ class _HotelFilterBottomSheetState extends State<_HotelFilterBottomSheet> {
   void initState() {
     super.initState();
     _distanceKm = widget.initialFilter.maxDistanceKm.clamp(1.0, 10.0);
-    _selectedPriceTiers =
-        Set<HotelPriceTier>.from(widget.initialFilter.selectedPriceTiers);
+    _selectedPriceTiers = Set<HotelPriceTier>.from(
+      widget.initialFilter.selectedPriceTiers,
+    );
     _halalBreakfast = widget.initialFilter.halalBreakfast;
     _familyRoom = widget.initialFilter.familyRoom;
     _prayerRoom = widget.initialFilter.prayerRoom;
@@ -813,8 +829,9 @@ class _HotelFilterBottomSheetState extends State<_HotelFilterBottomSheet> {
   int get _matchingHotelsCount {
     return widget.availableHotels.where((hotel) {
       if (_selectedPriceTiers.isNotEmpty) {
-        final matched =
-            _selectedPriceTiers.any((tier) => tier.matches(hotel.priceRange));
+        final matched = _selectedPriceTiers.any(
+          (tier) => tier.matches(hotel.priceRange),
+        );
         if (!matched) return false;
       }
 
@@ -827,8 +844,8 @@ class _HotelFilterBottomSheetState extends State<_HotelFilterBottomSheet> {
       }
 
       if (_selectedCategory != 'All') {
-        final cat =
-            (hotel.getCategory(widget.languageCode) ?? '').toLowerCase();
+        final cat = (hotel.getCategory(widget.languageCode) ?? '')
+            .toLowerCase();
         final name = hotel.getName(widget.languageCode).toLowerCase();
         final target = _selectedCategory.toLowerCase();
         if (!cat.contains(target) && !name.contains(target)) {
@@ -943,15 +960,21 @@ class _HotelFilterBottomSheetState extends State<_HotelFilterBottomSheet> {
                   children: [
                     Text(
                       '1 km',
-                      style: AppTextStyles.bodySmall.copyWith(color: _textMuted),
+                      style: AppTextStyles.bodySmall.copyWith(
+                        color: _textMuted,
+                      ),
                     ),
                     Text(
                       '5 km',
-                      style: AppTextStyles.bodySmall.copyWith(color: _textMuted),
+                      style: AppTextStyles.bodySmall.copyWith(
+                        color: _textMuted,
+                      ),
                     ),
                     Text(
                       '10 km',
-                      style: AppTextStyles.bodySmall.copyWith(color: _textMuted),
+                      style: AppTextStyles.bodySmall.copyWith(
+                        color: _textMuted,
+                      ),
                     ),
                   ],
                 ),
@@ -1148,10 +1171,7 @@ class _CircleBorderThumbShape extends SliderComponentShape {
   final double radius;
   final double borderWidth;
 
-  const _CircleBorderThumbShape({
-    this.radius = 11,
-    this.borderWidth = 3,
-  });
+  const _CircleBorderThumbShape({this.radius = 11, this.borderWidth = 3});
 
   @override
   Size getPreferredSize(bool isEnabled, bool isDiscrete) =>
@@ -1464,10 +1484,7 @@ class _FeatureChip extends StatelessWidget {
   final IconData icon;
   final String label;
 
-  const _FeatureChip({
-    required this.icon,
-    required this.label,
-  });
+  const _FeatureChip({required this.icon, required this.label});
 
   static const Color _chipBg = Color(0xFFEAF2EC);
   static const Color _chipText = Color(0xFF284839);
@@ -1507,8 +1524,9 @@ class _FallbackBuildingArt extends StatelessWidget {
   Widget build(BuildContext context) {
     final isWarm = index.isOdd;
     final topColor = isWarm ? const Color(0xFFE3BE96) : const Color(0xFF264234);
-    final bottomColor =
-        isWarm ? const Color(0xFFD2A476) : const Color(0xFF4C6B5B);
+    final bottomColor = isWarm
+        ? const Color(0xFFD2A476)
+        : const Color(0xFF4C6B5B);
 
     return Container(
       decoration: BoxDecoration(
@@ -1523,11 +1541,7 @@ class _FallbackBuildingArt extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Container(
-              width: 34,
-              height: 78,
-              color: const Color(0xFF182C22),
-            ),
+            Container(width: 34, height: 78, color: const Color(0xFF182C22)),
             Container(
               width: 145,
               height: 112,
@@ -1541,9 +1555,8 @@ class _FallbackBuildingArt extends StatelessWidget {
                   mainAxisSpacing: 6,
                   crossAxisSpacing: 6,
                 ),
-                itemBuilder: (_, _) => Container(
-                  color: Colors.white.withValues(alpha: 0.45),
-                ),
+                itemBuilder: (_, _) =>
+                    Container(color: Colors.white.withValues(alpha: 0.45)),
               ),
             ),
           ],

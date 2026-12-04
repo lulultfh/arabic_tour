@@ -108,7 +108,7 @@ class _WelcomePageState extends State<WelcomePage> {
         desc: l10n.onboardingHalalDesc,
       ),
       _PageData(
-        asset: AppImages.start,
+        asset: AppImages.mountain,
         alignment: const Alignment(0.7, 0.2),
         zoom: 1.5,
         scrim: PhotoBackground.strongScrim,
@@ -140,13 +140,11 @@ class _WelcomePageState extends State<WelcomePage> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    GlassPill(
-                      child: Text(
-                        'Arabic Tour',
-                        style: AppTextStyles.titleMedium.copyWith(
-                          color: AppColors.lightSage,
-                        ),
-                      ),
+                    Image.asset(
+                      AppImages.logo,
+                      width: 40,
+                      height: 40,
+                      semanticLabel: 'Arabic Tour',
                     ),
                     Visibility(
                       visible: _index < _last,

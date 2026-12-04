@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:arabic_tour/bloc/auth/auth_bloc.dart';
 import 'package:arabic_tour/bloc/auth/auth_state.dart';
@@ -8,6 +8,7 @@ import 'package:arabic_tour/bloc/language/language_bloc.dart';
 import 'package:arabic_tour/bloc/maps/maps_bloc.dart';
 import 'package:arabic_tour/bloc/prayer_today/prayer_today_bloc.dart';
 import 'package:arabic_tour/bloc/prayer_today/prayer_today_event.dart';
+import 'package:arabic_tour/core/services/app_history_service.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/core/widget/dashboard/dashboard_header.dart';
 import 'package:arabic_tour/core/widget/dashboard/dashboard_prayer_card.dart';
@@ -107,7 +108,10 @@ class _DashboardPageState extends State<DashboardPage> {
     });
   }
 
-  Future<void> _executeSearch(String query) async {
+  Future<void> _executeSearch(
+    String query, {
+    bool saveToHistory = false,
+  }) async {
     final trimmed = query.trim();
     if (trimmed.isEmpty) {
       setState(() {
@@ -117,6 +121,10 @@ class _DashboardPageState extends State<DashboardPage> {
         _isSearchingRemote = false;
       });
       return;
+    }
+
+    if (saveToHistory) {
+      unawaited(_recordSearchHistory(trimmed));
     }
 
     if (_lastExecutedQuery == trimmed && !_isSearchingRemote) return;
@@ -142,6 +150,14 @@ class _DashboardPageState extends State<DashboardPage> {
     }
   }
 
+  Future<void> _recordSearchHistory(String query) async {
+    try {
+      await AppHistoryService.recordSearch(query);
+    } catch (error) {
+      debugPrint('RECORD SEARCH HISTORY ERROR: $error');
+    }
+  }
+
   void _clearSearch() {
     _debounce?.cancel();
     _searchController.clear();
@@ -161,8 +177,8 @@ class _DashboardPageState extends State<DashboardPage> {
       return;
     }
     context.read<DestinationBloc>().add(
-          FetchDestinations(destinationType: category, isRefresh: true),
-        );
+      FetchDestinations(destinationType: category, isRefresh: true),
+    );
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => const DestinationPage()),
@@ -213,7 +229,11 @@ class _DashboardPageState extends State<DashboardPage> {
       if (role != null && role.isNotEmpty) return false;
     }
 
-    final metaRole = Supabase.instance.client.auth.currentUser
+    final metaRole = Supabase
+        .instance
+        .client
+        .auth
+        .currentUser
         ?.userMetadata?['role']
         ?.toString()
         .toLowerCase()
@@ -235,9 +255,9 @@ class _DashboardPageState extends State<DashboardPage> {
 
     if (!isAdmin) {
       const storage = FlutterSecureStorage();
-      final storedRole = (await storage.read(key: 'user_role'))
-          ?.toLowerCase()
-          .trim();
+      final storedRole = (await storage.read(
+        key: 'user_role',
+      ))?.toLowerCase().trim();
       if (storedRole == 'admin') {
         isAdmin = true;
       }
@@ -303,13 +323,13 @@ class _DashboardPageState extends State<DashboardPage> {
     _syncedPrayerCity = mapsState.cityName;
 
     context.read<PrayerTodayBloc>().add(
-          FetchPrayerByGps(
-            latitude: mapsState.userLocation.latitude,
-            longitude: mapsState.userLocation.longitude,
-            city: mapsState.cityName,
-            country: 'Indonesia',
-          ),
-        );
+      FetchPrayerByGps(
+        latitude: mapsState.userLocation.latitude,
+        longitude: mapsState.userLocation.longitude,
+        city: mapsState.cityName,
+        country: 'Indonesia',
+      ),
+    );
   }
 
   String _destinationKey(DestinationModel d) {
@@ -496,8 +516,12 @@ class _DashboardPageState extends State<DashboardPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final langCode =
-        context.watch<LanguageBloc>().state.locale.languageCode.toLowerCase();
+    final langCode = context
+        .watch<LanguageBloc>()
+        .state
+        .locale
+        .languageCode
+        .toLowerCase();
     final isSearching = _searchQuery.trim().isNotEmpty;
 
     return BlocListener<MapsBloc, MapsState>(
@@ -531,12 +555,15 @@ class _DashboardPageState extends State<DashboardPage> {
                           _debounce?.cancel();
                           _searchFocusNode.unfocus();
                           setState(() => _searchQuery = val);
-                          _executeSearch(val);
+                          _executeSearch(val, saveToHistory: true);
                         },
                         onSearchTap: () {
                           _debounce?.cancel();
                           _searchFocusNode.unfocus();
-                          _executeSearch(_searchController.text);
+                          _executeSearch(
+                            _searchController.text,
+                            saveToHistory: true,
+                          );
                         },
                         onClear: _clearSearch,
                         onFilterTap: () =>
@@ -553,7 +580,8 @@ class _DashboardPageState extends State<DashboardPage> {
                         const SizedBox(height: 22),
                         DashboardQuickMenu(
                           onOpenDestination:
-                              widget.onOpenDestination ?? _handleOpenDestination,
+                              widget.onOpenDestination ??
+                              _handleOpenDestination,
                           onOpenRestaurant: _handleOpenRestaurant,
                           onOpenHotels: _handleOpenHotels,
                           onOpenMasjid: _handleOpenMasjid,

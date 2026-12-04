@@ -21,6 +21,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get downloads => 'التنزيلات';
 
   @override
+  String get myReviews => 'مراجعاتي';
+
+  @override
+  String get noReviewsYet => 'لم تكتب أي مراجعات بعد.';
+
+  @override
   String get subscription => 'الاشتراك';
 
   @override
@@ -52,6 +58,37 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get clearHistory => 'مسح السجل';
+
+  @override
+  String get clearCacheDescription =>
+      'امسح بيانات الصور المؤقتة المخزنة في ذاكرة التطبيق. لن تتأثر بيانات الحساب.';
+
+  @override
+  String get confirmClearCache =>
+      'سيتم مسح ذاكرة الصور المؤقتة. هل تريد المتابعة؟';
+
+  @override
+  String get cacheClearedMessage => 'تم مسح ذاكرة الصور المؤقتة.';
+
+  @override
+  String get clearHistoryDescription =>
+      'تتضمن هذه القائمة الوجهات والفنادق والمطاعم التي تم فتحها وكلمات البحث.';
+
+  @override
+  String get confirmClearHistory =>
+      'سيتم حذف سجل الصفحات المفتوحة وعمليات البحث من هذا الجهاز.';
+
+  @override
+  String get historyClearedMessage => 'تم مسح السجل.';
+
+  @override
+  String get noHistoryEntries => 'لا يوجد سجل للصفحات أو عمليات البحث بعد.';
+
+  @override
+  String get searchHistoryLabel => 'بحث';
+
+  @override
+  String get visitedPageLabel => 'صفحة تمت زيارتها';
 
   @override
   String get logout => 'تسجيل الخروج';

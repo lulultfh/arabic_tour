@@ -21,6 +21,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get downloads => 'Downloads';
 
   @override
+  String get myReviews => 'My Reviews';
+
+  @override
+  String get noReviewsYet => 'You haven\'t written any reviews yet.';
+
+  @override
   String get subscription => 'Subscription';
 
   @override
@@ -52,6 +58,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clearHistory => 'Clear History';
+
+  @override
+  String get clearCacheDescription =>
+      'Clear temporary image data stored in the app\'s memory. Account data will not be affected.';
+
+  @override
+  String get confirmClearCache =>
+      'Temporary image cache will be cleared. Continue?';
+
+  @override
+  String get cacheClearedMessage => 'Image cache cleared.';
+
+  @override
+  String get clearHistoryDescription =>
+      'This list contains opened destinations, hotels, restaurants, and search terms.';
+
+  @override
+  String get confirmClearHistory =>
+      'All opened-page and search history will be removed from this device.';
+
+  @override
+  String get historyClearedMessage => 'History cleared.';
+
+  @override
+  String get noHistoryEntries => 'There is no page or search history yet.';
+
+  @override
+  String get searchHistoryLabel => 'Search';
+
+  @override
+  String get visitedPageLabel => 'Page viewed';
 
   @override
   String get logout => 'Log out';

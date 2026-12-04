@@ -2,7 +2,10 @@ import 'package:arabic_tour/bloc/language/language_bloc.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/l10n/app_localizations.dart';
 import 'package:arabic_tour/ui/emergency/emergency_page.dart';
+import 'package:arabic_tour/ui/favorite/favorite_page.dart';
+import 'package:arabic_tour/ui/profile/app_data_pages.dart';
 import 'package:arabic_tour/ui/profile/edit_profile_page.dart';
+import 'package:arabic_tour/ui/profile/my_reviews_page.dart';
 import 'package:arabic_tour/ui/setting/about_page.dart';
 import 'package:arabic_tour/ui/setting/faq_page.dart';
 import 'package:arabic_tour/ui/setting/language/language_page.dart';
@@ -12,7 +15,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class ProfilePage extends StatefulWidget {
-  const ProfilePage({super.key});
+  final VoidCallback? onOpenFavorites;
+
+  const ProfilePage({super.key, this.onOpenFavorites});
 
   @override
   State<ProfilePage> createState() => _ProfilePageState();
@@ -65,13 +70,14 @@ class _ProfilePageState extends State<ProfilePage> {
           .maybeSingle();
 
       final meta = user.userMetadata ?? {};
-      final fallbackName = (meta['full_name'] ??
-              meta['name'] ??
-              user.email?.split('@')[0] ??
-              'User')
-          .toString();
-      final fallbackAvatar =
-          (meta['avatar_url'] ?? meta['picture'])?.toString();
+      final fallbackName =
+          (meta['full_name'] ??
+                  meta['name'] ??
+                  user.email?.split('@')[0] ??
+                  'User')
+              .toString();
+      final fallbackAvatar = (meta['avatar_url'] ?? meta['picture'])
+          ?.toString();
 
       if (!mounted) return;
       setState(() {
@@ -82,8 +88,8 @@ class _ProfilePageState extends State<ProfilePage> {
         _email = user.email ?? '';
         _avatarUrl =
             (response?['avatar_url'] as String?)?.trim().isNotEmpty == true
-                ? response!['avatar_url'] as String
-                : fallbackAvatar;
+            ? response!['avatar_url'] as String
+            : fallbackAvatar;
         _role = (response?['role'] as String?) ?? 'traveler';
         _isLoading = false;
       });
@@ -155,7 +161,11 @@ class _ProfilePageState extends State<ProfilePage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final languageCode = context.watch<LanguageBloc>().state.locale.languageCode;
+    final languageCode = context
+        .watch<LanguageBloc>()
+        .state
+        .locale
+        .languageCode;
 
     return Scaffold(
       backgroundColor: AppColors.pageBackground,
@@ -199,24 +209,23 @@ class _ProfilePageState extends State<ProfilePage> {
                           child: _buildQuickTile(
                             icon: Icons.favorite_border_rounded,
                             label: l10n.favourites,
-                            onTap: () {},
+                            enabled: !_isGuest,
+                            onTap:
+                                widget.onOpenFavorites ??
+                                () => _push(const FavoritePage()),
                           ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: _buildQuickTile(
-                            icon: Icons.download_outlined,
-                            label: l10n.downloads,
+                            icon: Icons.rate_review_outlined,
+                            label: l10n.myReviews,
                             enabled: !_isGuest,
-                            onTap: () {},
+                            onTap: () => _push(const MyReviewsPage()),
                           ),
                         ),
                       ],
                     ),
-                    if (!_isGuest) ...[
-                      const SizedBox(height: 14),
-                      _buildSubscriptionBanner(l10n),
-                    ],
                     const SizedBox(height: 22),
                     _buildSection(
                       title: l10n.preferences,
@@ -262,12 +271,12 @@ class _ProfilePageState extends State<ProfilePage> {
                         _MenuItem(
                           icon: Icons.cleaning_services_outlined,
                           title: l10n.clearCache,
-                          onTap: () {},
+                          onTap: () => _push(const ClearCachePage()),
                         ),
                         _MenuItem(
                           icon: Icons.history_rounded,
                           title: l10n.clearHistory,
-                          onTap: () {},
+                          onTap: () => _push(const ClearHistoryPage()),
                         ),
                       ],
                     ),
@@ -333,7 +342,10 @@ class _ProfilePageState extends State<ProfilePage> {
                   _email,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 13, color: AppColors.mutedText),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppColors.mutedText,
+                  ),
                 ),
                 const SizedBox(height: 10),
                 OutlinedButton.icon(
@@ -341,11 +353,17 @@ class _ProfilePageState extends State<ProfilePage> {
                   icon: const Icon(Icons.edit_outlined, size: 15),
                   label: Text(
                     l10n.editProfile,
-                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13,
+                    ),
                   ),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.landingForest,
-                    side: const BorderSide(color: AppColors.landingForest, width: 1.5),
+                    side: const BorderSide(
+                      color: AppColors.landingForest,
+                      width: 1.5,
+                    ),
                     minimumSize: const Size(0, 36),
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     shape: const StadiumBorder(),
@@ -419,7 +437,10 @@ class _ProfilePageState extends State<ProfilePage> {
                   onPressed: () => Navigator.pushNamed(context, '/register'),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.landingForest,
-                    side: const BorderSide(color: AppColors.landingForest, width: 1.5),
+                    side: const BorderSide(
+                      color: AppColors.landingForest,
+                      width: 1.5,
+                    ),
                     minimumSize: const Size(0, 48),
                     shape: const StadiumBorder(),
                   ),
@@ -494,71 +515,6 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
-  Widget _buildSubscriptionBanner(AppLocalizations l10n) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppColors.landingForest, AppColors.landingMoss],
-        ),
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: const [
-          BoxShadow(color: Color(0x4D1E3A2E), blurRadius: 28, offset: Offset(0, 12)),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(22),
-          onTap: () {},
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-            child: Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: AppColors.landingInk.withOpacity(0.16),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: const Icon(
-                    Icons.workspace_premium_outlined,
-                    color: AppColors.landingInk,
-                    size: 24,
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.subscription,
-                        style: const TextStyle(
-                          color: AppColors.landingInk,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        l10n.manageSubscription,
-                        style: const TextStyle(color: AppColors.lightSage, fontSize: 12),
-                      ),
-                    ],
-                  ),
-                ),
-                const Icon(Icons.chevron_right_rounded, color: AppColors.landingInk),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _buildSection({
     required String title,
     required List<_MenuItem> items,
@@ -601,9 +557,15 @@ class _ProfilePageState extends State<ProfilePage> {
                       if (items[i].trailingText != null)
                         Text(
                           items[i].trailingText!,
-                          style: const TextStyle(fontSize: 13, color: AppColors.mutedText),
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: AppColors.mutedText,
+                          ),
                         ),
-                      const Icon(Icons.chevron_right_rounded, color: Color(0xFF8A978E)),
+                      const Icon(
+                        Icons.chevron_right_rounded,
+                        color: Color(0xFF8A978E),
+                      ),
                     ],
                   ),
                   onTap: items[i].onTap,
@@ -661,7 +623,11 @@ class _ProfilePageState extends State<ProfilePage> {
       color: Colors.white,
       borderRadius: BorderRadius.circular(radius),
       boxShadow: const [
-        BoxShadow(color: Color(0x140F1F17), blurRadius: 24, offset: Offset(0, 8)),
+        BoxShadow(
+          color: Color(0x140F1F17),
+          blurRadius: 24,
+          offset: Offset(0, 8),
+        ),
       ],
     );
   }

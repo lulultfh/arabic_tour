@@ -39,7 +39,7 @@ class ChooseLanguagePage extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.landingInk,
       body: PhotoBackground(
-        asset: AppImages.halal,
+        asset: AppImages.jamGadang,
         alignment: const Alignment(0.1, -1),
         zoom: 1.25,
         scrim: PhotoBackground.fullScrim,
@@ -55,13 +55,11 @@ class ChooseLanguagePage extends StatelessWidget {
                     children: [
                       Align(
                         alignment: AlignmentDirectional.centerStart,
-                        child: GlassPill(
-                          child: Text(
-                            'Arabic Tour',
-                            style: AppTextStyles.titleMedium.copyWith(
-                              color: AppColors.lightSage,
-                            ),
-                          ),
+                        child: Image.asset(
+                          AppImages.logo,
+                          width: 40,
+                          height: 40,
+                          semanticLabel: 'Arabic Tour',
                         ),
                       ),
                       const SizedBox(height: 56),

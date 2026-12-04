@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:arabic_tour/bloc/auth/auth_bloc.dart';
 import 'package:arabic_tour/bloc/auth/auth_state.dart';
 import 'package:arabic_tour/bloc/destination/destination_bloc.dart';
@@ -10,6 +12,7 @@ import 'package:arabic_tour/bloc/language/language_bloc.dart';
 import 'package:arabic_tour/bloc/maps/maps_bloc.dart';
 import 'package:arabic_tour/core/helper/error_helper.dart';
 import 'package:arabic_tour/core/helper/format_currency.dart';
+import 'package:arabic_tour/core/services/app_history_service.dart';
 import 'package:arabic_tour/core/services/osm_routing_service.dart';
 import 'package:arabic_tour/core/services/rating_service.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
@@ -61,7 +64,11 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
       if (role != null && role.isNotEmpty) return false;
     }
 
-    final metaRole = Supabase.instance.client.auth.currentUser
+    final metaRole = Supabase
+        .instance
+        .client
+        .auth
+        .currentUser
         ?.userMetadata?['role']
         ?.toString()
         .trim()
@@ -72,8 +79,9 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
   Future<void> _resolveAdminFromStorage() async {
     if (_isAdmin) return;
     const storage = FlutterSecureStorage();
-    final storedRole =
-        (await storage.read(key: 'user_role'))?.trim().toLowerCase();
+    final storedRole = (await storage.read(
+      key: 'user_role',
+    ))?.trim().toLowerCase();
     if (storedRole == 'admin' && mounted) {
       setState(() => _isAdmin = true);
     }
@@ -85,8 +93,22 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
     _pageController = PageController();
     _destination = widget.destination;
     _isAdmin = widget.isAdminMode ?? _checkSyncAdmin();
+    unawaited(_recordHistory());
     if (widget.isAdminMode == null) {
       _resolveAdminFromStorage();
+    }
+  }
+
+  Future<void> _recordHistory() async {
+    try {
+      final lang = context.read<LanguageBloc>().state.locale.languageCode;
+      await AppHistoryService.recordVisit(
+        targetType: 'destination',
+        targetId: _destination.id,
+        title: _getLocalizedName(_destination, lang),
+      );
+    } catch (error) {
+      debugPrint('RECORD DESTINATION HISTORY ERROR: $error');
     }
   }
 
@@ -100,9 +122,9 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
       _destination.latitude != null && _destination.longitude != null;
 
   LatLng get _destinationPoint => LatLng(
-        _destination.latitude ?? -7.7956,
-        _destination.longitude ?? 110.3695,
-      );
+    _destination.latitude ?? -7.7956,
+    _destination.longitude ?? 110.3695,
+  );
 
   List<String> _resolvePhotos(DestinationModel dest) {
     if (dest.galleryImageUrls.isNotEmpty) return dest.galleryImageUrls;
@@ -164,9 +186,10 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
   }
 
   void _shareDestination(BuildContext context, String destName) {
-    final location = [_destination.city, _destination.country]
-        .where((e) => e.trim().isNotEmpty)
-        .join(', ');
+    final location = [
+      _destination.city,
+      _destination.country,
+    ].where((e) => e.trim().isNotEmpty).join(', ');
     final shareText = location.isNotEmpty ? '$destName - $location' : destName;
     Clipboard.setData(ClipboardData(text: shareText));
     ScaffoldMessenger.of(context)
@@ -190,8 +213,8 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
 
     if (isUpdated == true && mounted) {
       context.read<DestinationBloc>().add(
-            FetchDestinationById(_destination.id),
-          );
+        FetchDestinationById(_destination.id),
+      );
       context.read<FavoriteBloc>().add(LoadFavorites(showLoading: false));
     }
   }
@@ -219,9 +242,7 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
     if (!_hasValidDestinationCoords) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(content: Text(l10n.errorInvalidLocation)),
-        );
+        ..showSnackBar(SnackBar(content: Text(l10n.errorInvalidLocation)));
       return;
     }
 
@@ -244,8 +265,12 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final lang =
-        context.watch<LanguageBloc>().state.locale.languageCode.toLowerCase();
+    final lang = context
+        .watch<LanguageBloc>()
+        .state
+        .locale
+        .languageCode
+        .toLowerCase();
     final isFavorite = context.select<FavoriteBloc, bool>(
       (bloc) => bloc.state.isFavorite(_destination.id),
     );
@@ -255,10 +280,8 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
     final destName = _getLocalizedName(_destination, lang);
     final descriptionText = _getLocalizedDescription(_destination, lang);
     final categoryLabel = _formatCategoryLabel(_destination.destinationType);
-    final openingStatus = (_destination.openingHours['status'] ?? '')
-            .toString()
-            .trim()
-            .isNotEmpty
+    final openingStatus =
+        (_destination.openingHours['status'] ?? '').toString().trim().isNotEmpty
         ? _destination.openingHours['status'].toString().trim()
         : l10n.openNowStatus;
     final priceBadgeText = _destination.ticketPrice > 0
@@ -303,13 +326,13 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
               _currentPhotoIndex = 0;
             });
           } else if (state is DestinationActionSuccess) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.message)),
-            );
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(state.message)));
             context.read<FavoriteBloc>().add(LoadFavorites(showLoading: false));
             context.read<DestinationBloc>().add(
-                  FetchDestinations(isRefresh: true),
-                );
+              FetchDestinations(isRefresh: true),
+            );
             Navigator.pop(context);
           } else if (state is DestinationError) {
             ScaffoldMessenger.of(context).showSnackBar(
@@ -318,7 +341,8 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
           }
         },
         builder: (context, state) {
-          final isDeleting = state is DestinationLoading &&
+          final isDeleting =
+              state is DestinationLoading &&
               ModalRoute.of(context)?.isCurrent == true;
 
           return Scaffold(
@@ -341,7 +365,9 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
                                     controller: _pageController,
                                     itemCount: totalPhotos,
                                     onPageChanged: (index) {
-                                      setState(() => _currentPhotoIndex = index);
+                                      setState(
+                                        () => _currentPhotoIndex = index,
+                                      );
                                     },
                                     itemBuilder: (_, index) {
                                       if (photos.isNotEmpty) {
@@ -360,7 +386,8 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
 
                                   // Top Overlay Action Buttons
                                   Positioned(
-                                    top: MediaQuery.of(context).padding.top + 10,
+                                    top:
+                                        MediaQuery.of(context).padding.top + 10,
                                     left: 16,
                                     right: 16,
                                     child: Row(
@@ -385,7 +412,8 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
                                             _CircleOverlayButton(
                                               icon: isFavorite
                                                   ? Icons.favorite_rounded
-                                                  : Icons.favorite_border_rounded,
+                                                  : Icons
+                                                        .favorite_border_rounded,
                                               iconColor: isFavorite
                                                   ? AppColors.warmOrange
                                                   : AppColors.white,
@@ -402,8 +430,9 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
                                             if (_isAdmin) ...[
                                               const SizedBox(width: 10),
                                               Material(
-                                                color: Colors.black
-                                                    .withValues(alpha: 0.32),
+                                                color: Colors.black.withValues(
+                                                  alpha: 0.32,
+                                                ),
                                                 shape: const CircleBorder(),
                                                 child: PopupMenuButton<String>(
                                                   icon: const Icon(
@@ -417,8 +446,8 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
                                                   shape: RoundedRectangleBorder(
                                                     borderRadius:
                                                         BorderRadius.circular(
-                                                      14,
-                                                    ),
+                                                          14,
+                                                        ),
                                                   ),
                                                   onSelected: (value) {
                                                     if (value == 'edit') {
@@ -446,12 +475,13 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
                                                             l10n.editDestination,
                                                             style:
                                                                 const TextStyle(
-                                                              fontSize: 14,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w600,
-                                                              color: _textDark,
-                                                            ),
+                                                                  fontSize: 14,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w600,
+                                                                  color:
+                                                                      _textDark,
+                                                                ),
                                                           ),
                                                         ],
                                                       ),
@@ -477,13 +507,14 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
                                                             l10n.deleteDestination,
                                                             style:
                                                                 const TextStyle(
-                                                              fontSize: 14,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w600,
-                                                              color: AppColors
-                                                                  .error,
-                                                            ),
+                                                                  fontSize: 14,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w600,
+                                                                  color:
+                                                                      AppColors
+                                                                          .error,
+                                                                ),
                                                           ),
                                                         ],
                                                       ),
@@ -503,25 +534,29 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
                                     left: 20,
                                     bottom: 26,
                                     child: Row(
-                                      children:
-                                          List.generate(totalPhotos, (idx) {
+                                      children: List.generate(totalPhotos, (
+                                        idx,
+                                      ) {
                                         final isActive =
                                             idx == _currentPhotoIndex;
                                         return AnimatedContainer(
                                           duration: const Duration(
                                             milliseconds: 200,
                                           ),
-                                          margin:
-                                              const EdgeInsets.only(right: 6),
+                                          margin: const EdgeInsets.only(
+                                            right: 6,
+                                          ),
                                           width: isActive ? 18 : 6,
                                           height: 6,
                                           decoration: BoxDecoration(
                                             color: isActive
                                                 ? AppColors.warmOrange
-                                                : AppColors.white
-                                                    .withValues(alpha: 0.65),
-                                            borderRadius:
-                                                BorderRadius.circular(999),
+                                                : AppColors.white.withValues(
+                                                    alpha: 0.65,
+                                                  ),
+                                            borderRadius: BorderRadius.circular(
+                                              999,
+                                            ),
                                           ),
                                         );
                                       }),
@@ -538,10 +573,12 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
                                         vertical: 4,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: AppColors.forestGreen
-                                            .withValues(alpha: 0.85),
-                                        borderRadius:
-                                            BorderRadius.circular(999),
+                                        color: AppColors.forestGreen.withValues(
+                                          alpha: 0.85,
+                                        ),
+                                        borderRadius: BorderRadius.circular(
+                                          999,
+                                        ),
                                       ),
                                       child: Text(
                                         '${_currentPhotoIndex + 1}/$totalPhotos',
@@ -568,8 +605,12 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
                                     top: Radius.circular(24),
                                   ),
                                 ),
-                                padding:
-                                    const EdgeInsets.fromLTRB(18, 22, 18, 16),
+                                padding: const EdgeInsets.fromLTRB(
+                                  18,
+                                  22,
+                                  18,
+                                  16,
+                                ),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
@@ -600,8 +641,9 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
                                             color: _destination.ticketPrice > 0
                                                 ? AppColors.warmOrange
                                                 : AppColors.leafGreen,
-                                            borderRadius:
-                                                BorderRadius.circular(999),
+                                            borderRadius: BorderRadius.circular(
+                                              999,
+                                            ),
                                           ),
                                           child: Text(
                                             priceBadgeText,
@@ -658,8 +700,9 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
                                           decoration: BoxDecoration(
                                             color: AppColors.leafGreen
                                                 .withValues(alpha: 0.16),
-                                            borderRadius:
-                                                BorderRadius.circular(999),
+                                            borderRadius: BorderRadius.circular(
+                                              999,
+                                            ),
                                           ),
                                           child: Text(
                                             categoryLabel,
@@ -789,10 +832,8 @@ class _DestinationDetailPageState extends State<DestinationDetailPage> {
                                           _destination.reviewCount,
                                       onRatingUpdated: (_) {
                                         context.read<DestinationBloc>().add(
-                                              FetchDestinationById(
-                                                _destination.id,
-                                              ),
-                                            );
+                                          FetchDestinationById(_destination.id),
+                                        );
                                       },
                                     ),
                                     const SizedBox(height: 16),
@@ -1081,8 +1122,9 @@ class _DestinationOsmDirectionsPageState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final activeRoute =
-        _routes.isNotEmpty ? _routes[_selectedRouteIndex] : null;
+    final activeRoute = _routes.isNotEmpty
+        ? _routes[_selectedRouteIndex]
+        : null;
 
     return Scaffold(
       body: Stack(
@@ -1281,127 +1323,123 @@ class _DestinationOsmDirectionsPageState
                       ],
                     )
                   : _routeError != null
-                      ? Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              _routeError!,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                color: _textDark,
+                  ? Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          _routeError!,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: _textDark,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: _primaryGreen,
+                            foregroundColor: Colors.white,
+                          ),
+                          onPressed: _initOriginAndFetchRoutes,
+                          child: Text(l10n.retry),
+                        ),
+                      ],
+                    )
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (activeRoute != null)
+                          Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: AppColors.mistChip,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: const Icon(
+                                  Icons.directions_car_filled_rounded,
+                                  color: _primaryGreen,
+                                  size: 22,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 10),
-                            ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: _primaryGreen,
-                                foregroundColor: Colors.white,
-                              ),
-                              onPressed: _initOriginAndFetchRoutes,
-                              child: Text(l10n.retry),
-                            ),
-                          ],
-                        )
-                      : Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (activeRoute != null)
-                              Row(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.all(10),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.mistChip,
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: const Icon(
-                                      Icons.directions_car_filled_rounded,
-                                      color: _primaryGreen,
-                                      size: 22,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          activeRoute.formattedDuration,
-                                          style: const TextStyle(
-                                            fontSize: 18,
-                                            fontWeight: FontWeight.w800,
-                                            color: _textDark,
-                                          ),
-                                        ),
-                                        Text(
-                                          l10n.distanceLabel(
-                                            activeRoute.formattedDistance,
-                                          ),
-                                          style: const TextStyle(
-                                            fontSize: 13,
-                                            color: _textMuted,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  IconButton(
-                                    tooltip: l10n.centerRouteTooltip,
-                                    onPressed: _fitCameraToRoute,
-                                    icon: const Icon(
-                                      Icons.center_focus_strong_rounded,
-                                      color: _primaryGreen,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            if (_routes.length > 1) ...[
-                              const SizedBox(height: 12),
-                              SingleChildScrollView(
-                                scrollDirection: Axis.horizontal,
-                                child: Row(
-                                  children: List.generate(_routes.length, (i) {
-                                    final route = _routes[i];
-                                    final selected = i == _selectedRouteIndex;
-                                    return Padding(
-                                      padding: const EdgeInsets.only(right: 8),
-                                      child: ChoiceChip(
-                                        selected: selected,
-                                        showCheckmark: false,
-                                        selectedColor: _primaryGreen,
-                                        backgroundColor:
-                                            AppColors.pageBackground,
-                                        label: Text(
-                                          l10n.routeOptionLabel(
-                                            i + 1,
-                                            route.formattedDuration,
-                                            route.formattedDistance,
-                                          ),
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w600,
-                                            color: selected
-                                                ? Colors.white
-                                                : _textDark,
-                                          ),
-                                        ),
-                                        onSelected: (_) {
-                                          setState(
-                                            () => _selectedRouteIndex = i,
-                                          );
-                                          _fitCameraToRoute();
-                                        },
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      activeRoute.formattedDuration,
+                                      style: const TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w800,
+                                        color: _textDark,
                                       ),
-                                    );
-                                  }),
+                                    ),
+                                    Text(
+                                      l10n.distanceLabel(
+                                        activeRoute.formattedDistance,
+                                      ),
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        color: _textMuted,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              IconButton(
+                                tooltip: l10n.centerRouteTooltip,
+                                onPressed: _fitCameraToRoute,
+                                icon: const Icon(
+                                  Icons.center_focus_strong_rounded,
+                                  color: _primaryGreen,
                                 ),
                               ),
                             ],
-                          ],
-                        ),
+                          ),
+                        if (_routes.length > 1) ...[
+                          const SizedBox(height: 12),
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: List.generate(_routes.length, (i) {
+                                final route = _routes[i];
+                                final selected = i == _selectedRouteIndex;
+                                return Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: ChoiceChip(
+                                    selected: selected,
+                                    showCheckmark: false,
+                                    selectedColor: _primaryGreen,
+                                    backgroundColor: AppColors.pageBackground,
+                                    label: Text(
+                                      l10n.routeOptionLabel(
+                                        i + 1,
+                                        route.formattedDuration,
+                                        route.formattedDistance,
+                                      ),
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: selected
+                                            ? Colors.white
+                                            : _textDark,
+                                      ),
+                                    ),
+                                    onSelected: (_) {
+                                      setState(() => _selectedRouteIndex = i);
+                                      _fitCameraToRoute();
+                                    },
+                                  ),
+                                );
+                              }),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
             ),
           ),
         ],

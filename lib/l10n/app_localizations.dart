@@ -124,6 +124,18 @@ abstract class AppLocalizations {
   /// **'Unduhan'**
   String get downloads;
 
+  /// No description provided for @myReviews.
+  ///
+  /// In id, this message translates to:
+  /// **'Ulasan Saya'**
+  String get myReviews;
+
+  /// No description provided for @noReviewsYet.
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu belum punya ulasan.'**
+  String get noReviewsYet;
+
   /// No description provided for @subscription.
   ///
   /// In id, this message translates to:
@@ -189,6 +201,60 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Hapus Riwayat'**
   String get clearHistory;
+
+  /// No description provided for @clearCacheDescription.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus cache gambar sementara yang tersimpan di memori aplikasi. Data akun tidak akan terpengaruh.'**
+  String get clearCacheDescription;
+
+  /// No description provided for @confirmClearCache.
+  ///
+  /// In id, this message translates to:
+  /// **'Cache gambar sementara akan dihapus. Lanjutkan?'**
+  String get confirmClearCache;
+
+  /// No description provided for @cacheClearedMessage.
+  ///
+  /// In id, this message translates to:
+  /// **'Cache gambar berhasil dihapus.'**
+  String get cacheClearedMessage;
+
+  /// No description provided for @clearHistoryDescription.
+  ///
+  /// In id, this message translates to:
+  /// **'Daftar ini berisi halaman destinasi, hotel, restoran yang pernah dibuka dan kata pencarian.'**
+  String get clearHistoryDescription;
+
+  /// No description provided for @confirmClearHistory.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua riwayat halaman yang dibuka dan pencarian akan dihapus dari perangkat ini.'**
+  String get confirmClearHistory;
+
+  /// No description provided for @historyClearedMessage.
+  ///
+  /// In id, this message translates to:
+  /// **'Riwayat berhasil dihapus.'**
+  String get historyClearedMessage;
+
+  /// No description provided for @noHistoryEntries.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada riwayat halaman atau pencarian.'**
+  String get noHistoryEntries;
+
+  /// No description provided for @searchHistoryLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Pencarian'**
+  String get searchHistoryLabel;
+
+  /// No description provided for @visitedPageLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Halaman dibuka'**
+  String get visitedPageLabel;
 
   /// No description provided for @logout.
   ///

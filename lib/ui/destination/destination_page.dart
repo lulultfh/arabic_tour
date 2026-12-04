@@ -7,6 +7,7 @@ import 'package:arabic_tour/bloc/destination/destination_event.dart';
 import 'package:arabic_tour/bloc/destination/destination_state.dart';
 import 'package:arabic_tour/bloc/maps/maps_bloc.dart';
 import 'package:arabic_tour/core/helper/error_helper.dart';
+import 'package:arabic_tour/core/services/app_history_service.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
 import 'package:arabic_tour/core/widget/destination_card.dart';
 import 'package:arabic_tour/core/widget/search_bar.dart';
@@ -51,7 +52,11 @@ class _DestinationPageState extends State<DestinationPage> {
       if (role != null && role.isNotEmpty) return false;
     }
 
-    final metaRole = Supabase.instance.client.auth.currentUser
+    final metaRole = Supabase
+        .instance
+        .client
+        .auth
+        .currentUser
         ?.userMetadata?['role']
         ?.toString()
         .toLowerCase()
@@ -62,8 +67,9 @@ class _DestinationPageState extends State<DestinationPage> {
   Future<void> _resolveAdminFromStorage() async {
     if (_isAdmin) return;
     const storage = FlutterSecureStorage();
-    final storedRole =
-        (await storage.read(key: 'user_role'))?.toLowerCase().trim();
+    final storedRole = (await storage.read(
+      key: 'user_role',
+    ))?.toLowerCase().trim();
     if (storedRole == 'admin' && mounted) {
       setState(() => _isAdmin = true);
     }
@@ -100,17 +106,31 @@ class _DestinationPageState extends State<DestinationPage> {
     });
   }
 
-  void _executeSearch(String query) {
+  Future<void> _executeSearch(
+    String query, {
+    bool saveToHistory = false,
+  }) async {
     final trimmed = query.trim();
+    if (saveToHistory && trimmed.isNotEmpty) {
+      unawaited(_recordSearchHistory(trimmed));
+    }
     if (_currentQuery == trimmed) return;
 
     _currentQuery = trimmed;
     context.read<DestinationBloc>().add(
-          FetchDestinations(
-            searchQuery: trimmed.isEmpty ? null : trimmed,
-            isRefresh: true,
-          ),
-        );
+      FetchDestinations(
+        searchQuery: trimmed.isEmpty ? null : trimmed,
+        isRefresh: true,
+      ),
+    );
+  }
+
+  Future<void> _recordSearchHistory(String query) async {
+    try {
+      await AppHistoryService.recordSearch(query);
+    } catch (error) {
+      debugPrint('RECORD SEARCH HISTORY ERROR: $error');
+    }
   }
 
   void _clearSearch() {
@@ -130,11 +150,11 @@ class _DestinationPageState extends State<DestinationPage> {
           );
     if (created == true && mounted) {
       context.read<DestinationBloc>().add(
-            FetchDestinations(
-              searchQuery: _currentQuery.isEmpty ? null : _currentQuery,
-              isRefresh: true,
-            ),
-          );
+        FetchDestinations(
+          searchQuery: _currentQuery.isEmpty ? null : _currentQuery,
+          isRefresh: true,
+        ),
+      );
     }
   }
 
@@ -147,8 +167,7 @@ class _DestinationPageState extends State<DestinationPage> {
       listener: (context, authState) {
         if (widget.isAdminMode != null) return;
         if (authState is Authenticated) {
-          final isAdmin =
-              authState.user.role?.trim().toLowerCase() == 'admin';
+          final isAdmin = authState.user.role?.trim().toLowerCase() == 'admin';
           if (isAdmin != _isAdmin) {
             setState(() => _isAdmin = isAdmin);
           }
@@ -207,12 +226,15 @@ class _DestinationPageState extends State<DestinationPage> {
                       onChanged: _onSearchChanged,
                       onSubmitted: (val) {
                         _debounce?.cancel();
-                        _executeSearch(val);
+                        _executeSearch(val, saveToHistory: true);
                       },
                       onSearchTap: () {
                         _debounce?.cancel();
                         FocusScope.of(context).unfocus();
-                        _executeSearch(_searchController.text);
+                        _executeSearch(
+                          _searchController.text,
+                          saveToHistory: true,
+                        );
                       },
                       onClearTap: _clearSearch,
                     );
@@ -237,8 +259,8 @@ class _DestinationPageState extends State<DestinationPage> {
                       final destinations = _isAdmin
                           ? state.destinations
                           : state.destinations
-                              .where((d) => d.isActive)
-                              .toList();
+                                .where((d) => d.isActive)
+                                .toList();
 
                       if (destinations.isEmpty) {
                         return Center(
@@ -254,24 +276,24 @@ class _DestinationPageState extends State<DestinationPage> {
                         color: AppColors.forestGreen,
                         onRefresh: () async {
                           context.read<DestinationBloc>().add(
-                                FetchDestinations(
-                                  searchQuery: _currentQuery.isEmpty
-                                      ? null
-                                      : _currentQuery,
-                                  isRefresh: true,
-                                ),
-                              );
+                            FetchDestinations(
+                              searchQuery: _currentQuery.isEmpty
+                                  ? null
+                                  : _currentQuery,
+                              isRefresh: true,
+                            ),
+                          );
                           context.read<MapsBloc>().add(LoadMapsData());
                         },
                         child: GridView.builder(
                           padding: const EdgeInsets.fromLTRB(24, 8, 24, 110),
                           gridDelegate:
                               const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            crossAxisSpacing: 12,
-                            mainAxisSpacing: 12,
-                            mainAxisExtent: 268,
-                          ),
+                                crossAxisCount: 2,
+                                crossAxisSpacing: 12,
+                                mainAxisSpacing: 12,
+                                mainAxisExtent: 268,
+                              ),
                           itemCount: destinations.length,
                           itemBuilder: (context, index) {
                             final destination = destinations[index];

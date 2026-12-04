@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:arabic_tour/bloc/hotel/hotel_bloc.dart';
 import 'package:arabic_tour/bloc/hotel/hotel_event.dart';
 import 'package:arabic_tour/bloc/hotel/hotel_state.dart';
@@ -5,6 +7,7 @@ import 'package:arabic_tour/bloc/language/language_bloc.dart';
 import 'package:arabic_tour/bloc/maps/maps_bloc.dart';
 import 'package:arabic_tour/core/helper/error_helper.dart';
 import 'package:arabic_tour/core/helper/format_currency.dart';
+import 'package:arabic_tour/core/services/app_history_service.dart';
 import 'package:arabic_tour/core/services/osm_routing_service.dart';
 import 'package:arabic_tour/core/services/rating_service.dart';
 import 'package:arabic_tour/core/theme/colors.dart';
@@ -27,7 +30,8 @@ class HotelDetailScreen extends StatefulWidget {
     required LatLng destination,
     required String destinationTitle,
     String? destinationSubtitle,
-  })? mapsBuilder;
+  })?
+  mapsBuilder;
 
   const HotelDetailScreen({
     super.key,
@@ -52,6 +56,7 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
   late final PageController _pageController;
   int _currentPhotoIndex = 0;
   bool _isAboutExpanded = false;
+  bool _historyRecorded = false;
   List<HotelMenuItemModel> _cachedMenuItems = const [];
 
   @override
@@ -59,11 +64,29 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
     super.initState();
     _pageController = PageController();
     context.read<HotelBloc>().add(
-          FetchHotelDetail(
-            widget.hotelId,
-            profileId: widget.profileId,
-          ),
-        );
+      FetchHotelDetail(widget.hotelId, profileId: widget.profileId),
+    );
+    final initialHotel = widget.initialHotel;
+    if (initialHotel != null) _recordHistory(initialHotel);
+  }
+
+  void _recordHistory(HotelModel hotel) {
+    if (_historyRecorded) return;
+    _historyRecorded = true;
+    unawaited(_saveHistory(hotel));
+  }
+
+  Future<void> _saveHistory(HotelModel hotel) async {
+    try {
+      final lang = context.read<LanguageBloc>().state.locale.languageCode;
+      await AppHistoryService.recordVisit(
+        targetType: 'hotel',
+        targetId: hotel.id,
+        title: hotel.getName(lang),
+      );
+    } catch (error) {
+      debugPrint('RECORD HOTEL HISTORY ERROR: $error');
+    }
   }
 
   @override
@@ -123,9 +146,7 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          SnackBar(
-            content: Text(l10n.hotelCoordinatesUnavailable),
-          ),
+          SnackBar(content: Text(l10n.hotelCoordinatesUnavailable)),
         );
       return;
     }
@@ -167,13 +188,15 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
     AppLocalizations l10n,
   ) {
     final name = hotel.getName(lang);
-    final location =
-        [hotel.city, hotel.country].where((e) => e.isNotEmpty).join(', ');
+    final location = [
+      hotel.city,
+      hotel.country,
+    ].where((e) => e.isNotEmpty).join(', ');
     final shareText = location.isNotEmpty ? '$name - $location' : name;
     Clipboard.setData(ClipboardData(text: shareText));
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.hotelShareCopied(name))),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(l10n.hotelShareCopied(name))));
   }
 
   void _showAllMenuSheet(
@@ -247,15 +270,16 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                                     child: SizedBox(
                                       width: 64,
                                       height: 64,
-                                      child: item.imageUrl != null &&
+                                      child:
+                                          item.imageUrl != null &&
                                               item.imageUrl!.trim().isNotEmpty
                                           ? Image.network(
                                               item.imageUrl!,
                                               fit: BoxFit.cover,
                                               errorBuilder: (_, _, _) =>
                                                   _PlaceholderMediaBox(
-                                                index: index,
-                                              ),
+                                                    index: index,
+                                                  ),
                                             )
                                           : _PlaceholderMediaBox(index: index),
                                     ),
@@ -320,8 +344,12 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final lang =
-        context.watch<LanguageBloc>().state.locale.languageCode.toLowerCase();
+    final lang = context
+        .watch<LanguageBloc>()
+        .state
+        .locale
+        .languageCode
+        .toLowerCase();
 
     return Scaffold(
       backgroundColor: _bgColor,
@@ -329,6 +357,7 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
         listener: (context, state) {
           if (state is HotelDetailLoaded) {
             _cachedMenuItems = state.menuItems;
+            _recordHistory(state.hotel);
           }
         },
         builder: (context, state) {
@@ -364,11 +393,11 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                       ),
                       onPressed: () {
                         context.read<HotelBloc>().add(
-                              FetchHotelDetail(
-                                widget.hotelId,
-                                profileId: widget.profileId,
-                              ),
-                            );
+                          FetchHotelDetail(
+                            widget.hotelId,
+                            profileId: widget.profileId,
+                          ),
+                        );
                       },
                       child: Text(l10n.retry),
                     ),
@@ -397,15 +426,18 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
           final hotelName = hotel.getName(lang);
           final categoryText = hotel.getCategory(lang);
           final descriptionText = hotel.getDescription(lang);
-          final halalDesc = hotel.getHalalBreakfastDesc(lang) ??
+          final halalDesc =
+              hotel.getHalalBreakfastDesc(lang) ??
               (hotel.halalBreakfast
                   ? l10n.certifiedHalalBuffetAvailable
                   : l10n.halalBreakfastInfoUnavailable);
-          final familyDesc = hotel.getFamilyRoomDesc(lang) ??
+          final familyDesc =
+              hotel.getFamilyRoomDesc(lang) ??
               (hotel.familyRoomAvailable
                   ? l10n.connectingRoomsForFamilies
                   : l10n.familyRoomInfoUnavailable);
-          final prayerText = hotel.prayerFacilities != null &&
+          final prayerText =
+              hotel.prayerFacilities != null &&
                   hotel.prayerFacilities!.trim().isNotEmpty
               ? hotel.prayerFacilities!.trim()
               : l10n.prayerRoomAvailable;
@@ -462,7 +494,8 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                                 children: [
                                   _CircleOverlayButton(
                                     icon: Icons.arrow_back,
-                                    onTap: () => Navigator.of(context).maybePop(),
+                                    onTap: () =>
+                                        Navigator.of(context).maybePop(),
                                   ),
                                   Row(
                                     children: [
@@ -485,13 +518,13 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                                             : Colors.white,
                                         onTap: () {
                                           context.read<HotelBloc>().add(
-                                                ToggleHotelFavorite(
-                                                  hotelId: hotel.id,
-                                                  currentlyFavorite:
-                                                      hotel.isFavorite,
-                                                  profileId: widget.profileId,
-                                                ),
-                                              );
+                                            ToggleHotelFavorite(
+                                              hotelId: hotel.id,
+                                              currentlyFavorite:
+                                                  hotel.isFavorite,
+                                              profileId: widget.profileId,
+                                            ),
+                                          );
                                         },
                                       ),
                                     ],
@@ -587,7 +620,9 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                                       ),
                                       decoration: BoxDecoration(
                                         color: _primaryGreen,
-                                        borderRadius: BorderRadius.circular(999),
+                                        borderRadius: BorderRadius.circular(
+                                          999,
+                                        ),
                                       ),
                                       child: Text(
                                         hotel.priceRange!.trim(),
@@ -736,7 +771,8 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                                 GestureDetector(
                                   onTap: () {
                                     setState(
-                                      () => _isAboutExpanded = !_isAboutExpanded,
+                                      () =>
+                                          _isAboutExpanded = !_isAboutExpanded,
                                     );
                                   },
                                   child: Text(
@@ -760,11 +796,11 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                                 initialReviewCount: hotel.reviewCount,
                                 onRatingUpdated: (_) {
                                   context.read<HotelBloc>().add(
-                                        FetchHotelDetail(
-                                          widget.hotelId,
-                                          profileId: widget.profileId,
-                                        ),
-                                      );
+                                    FetchHotelDetail(
+                                      widget.hotelId,
+                                      profileId: widget.profileId,
+                                    ),
+                                  );
                                 },
                               ),
 
@@ -1082,8 +1118,9 @@ class _HotelOsmDirectionsPageState extends State<_HotelOsmDirectionsPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final activeRoute =
-        _routes.isNotEmpty ? _routes[_selectedRouteIndex] : null;
+    final activeRoute = _routes.isNotEmpty
+        ? _routes[_selectedRouteIndex]
+        : null;
 
     return Scaffold(
       body: Stack(
@@ -1282,127 +1319,123 @@ class _HotelOsmDirectionsPageState extends State<_HotelOsmDirectionsPage> {
                       ],
                     )
                   : _routeError != null
-                      ? Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              _routeError!,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                color: _textDark,
+                  ? Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          _routeError!,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: _textDark,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: _primaryGreen,
+                            foregroundColor: Colors.white,
+                          ),
+                          onPressed: _initOriginAndFetchRoutes,
+                          child: Text(l10n.retry),
+                        ),
+                      ],
+                    )
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (activeRoute != null)
+                          Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFE7EFE9),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: const Icon(
+                                  Icons.directions_car_filled_rounded,
+                                  color: _primaryGreen,
+                                  size: 22,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 10),
-                            ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: _primaryGreen,
-                                foregroundColor: Colors.white,
-                              ),
-                              onPressed: _initOriginAndFetchRoutes,
-                              child: Text(l10n.retry),
-                            ),
-                          ],
-                        )
-                      : Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (activeRoute != null)
-                              Row(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.all(10),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFFE7EFE9),
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: const Icon(
-                                      Icons.directions_car_filled_rounded,
-                                      color: _primaryGreen,
-                                      size: 22,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          activeRoute.formattedDuration,
-                                          style: const TextStyle(
-                                            fontSize: 18,
-                                            fontWeight: FontWeight.w800,
-                                            color: _textDark,
-                                          ),
-                                        ),
-                                        Text(
-                                          l10n.distanceLabel(
-                                            activeRoute.formattedDistance,
-                                          ),
-                                          style: const TextStyle(
-                                            fontSize: 13,
-                                            color: _textMuted,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  IconButton(
-                                    tooltip: l10n.centerRouteTooltip,
-                                    onPressed: _fitCameraToRoute,
-                                    icon: const Icon(
-                                      Icons.center_focus_strong_rounded,
-                                      color: _primaryGreen,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            if (_routes.length > 1) ...[
-                              const SizedBox(height: 12),
-                              SingleChildScrollView(
-                                scrollDirection: Axis.horizontal,
-                                child: Row(
-                                  children: List.generate(_routes.length, (i) {
-                                    final route = _routes[i];
-                                    final selected = i == _selectedRouteIndex;
-                                    return Padding(
-                                      padding: const EdgeInsets.only(right: 8),
-                                      child: ChoiceChip(
-                                        selected: selected,
-                                        showCheckmark: false,
-                                        selectedColor: _primaryGreen,
-                                        backgroundColor:
-                                            const Color(0xFFF2F4F2),
-                                        label: Text(
-                                          l10n.routeOptionLabel(
-                                            i + 1,
-                                            route.formattedDuration,
-                                            route.formattedDistance,
-                                          ),
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w600,
-                                            color: selected
-                                                ? Colors.white
-                                                : _textDark,
-                                          ),
-                                        ),
-                                        onSelected: (_) {
-                                          setState(
-                                            () => _selectedRouteIndex = i,
-                                          );
-                                          _fitCameraToRoute();
-                                        },
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      activeRoute.formattedDuration,
+                                      style: const TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w800,
+                                        color: _textDark,
                                       ),
-                                    );
-                                  }),
+                                    ),
+                                    Text(
+                                      l10n.distanceLabel(
+                                        activeRoute.formattedDistance,
+                                      ),
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        color: _textMuted,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              IconButton(
+                                tooltip: l10n.centerRouteTooltip,
+                                onPressed: _fitCameraToRoute,
+                                icon: const Icon(
+                                  Icons.center_focus_strong_rounded,
+                                  color: _primaryGreen,
                                 ),
                               ),
                             ],
-                          ],
-                        ),
+                          ),
+                        if (_routes.length > 1) ...[
+                          const SizedBox(height: 12),
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: List.generate(_routes.length, (i) {
+                                final route = _routes[i];
+                                final selected = i == _selectedRouteIndex;
+                                return Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: ChoiceChip(
+                                    selected: selected,
+                                    showCheckmark: false,
+                                    selectedColor: _primaryGreen,
+                                    backgroundColor: const Color(0xFFF2F4F2),
+                                    label: Text(
+                                      l10n.routeOptionLabel(
+                                        i + 1,
+                                        route.formattedDuration,
+                                        route.formattedDistance,
+                                      ),
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: selected
+                                            ? Colors.white
+                                            : _textDark,
+                                      ),
+                                    ),
+                                    onSelected: (_) {
+                                      setState(() => _selectedRouteIndex = i);
+                                      _fitCameraToRoute();
+                                    },
+                                  ),
+                                );
+                              }),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
             ),
           ),
         ],
@@ -1579,8 +1612,8 @@ class _MenuPreviewCard extends StatelessWidget {
     final subtitleText = item.price > 0
         ? CurrencyHelper.formatRupiah(item.price)
         : (desc != null && desc.trim().isNotEmpty
-            ? desc.trim()
-            : l10n.halalBreakfast);
+              ? desc.trim()
+              : l10n.halalBreakfast);
 
     return Material(
       color: Colors.white,
@@ -1594,13 +1627,14 @@ class _MenuPreviewCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ClipRRect(
-                borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(18)),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(18),
+                ),
                 child: SizedBox(
                   width: double.infinity,
                   height: 92,
-                  child: item.imageUrl != null &&
-                          item.imageUrl!.trim().isNotEmpty
+                  child:
+                      item.imageUrl != null && item.imageUrl!.trim().isNotEmpty
                       ? Image.network(
                           item.imageUrl!,
                           fit: BoxFit.cover,
